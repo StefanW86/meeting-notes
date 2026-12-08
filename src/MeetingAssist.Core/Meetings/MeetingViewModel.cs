@@ -3,6 +3,7 @@ using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MeetingAssist.Core.Abstractions;
+using MeetingAssist.Core.Audio;
 using MeetingAssist.Core.Data;
 using MeetingAssist.Core.Model;
 using MeetingAssist.Core.OpenAi;
@@ -86,7 +87,8 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         AppEnvironment environment,
         IOpenAiClient openAi,
         IClipboard clipboard,
-        IFileSaveDialog fileSave)
+        IFileSaveDialog fileSave,
+        IAudioPlayer player)
     {
         _id = meetingId;
         _meetings = meetings;
@@ -102,6 +104,7 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         _openAi = openAi;
         _clipboard = clipboard;
         _fileSave = fileSave;
+        Audio = new AudioBarViewModel(player, dispatcher, strings, time, _profileFolder);
         SummaryEdit = new SummaryEditViewModel(() => Summary, text =>
         {
             _meetings.SetSummary(_id, text, edited: true);
@@ -129,6 +132,8 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
 
     public MissingKeyViewModel MissingKey { get; }
 
+    public AudioBarViewModel Audio { get; }
+
     public SummaryEditViewModel SummaryEdit { get; }
 
     public TranscriptEditViewModel TranscriptEdit { get; }
@@ -150,6 +155,7 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
     {
         _queue.MeetingChanged -= _onChanged;
         _timer.Dispose();
+        Audio.Dispose();
     }
 
     /// <summary>Asks before unsaved changes are lost; leaving is allowed once the user agreed, else the list marks this meeting again.</summary>
@@ -333,6 +339,7 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
             Processing = null;
             Summary = meeting.Summary ?? string.Empty;
             Lines = [.. segments.Where(segment => !string.IsNullOrEmpty(segment.Text)).Select(Line)];
+            Audio.Refresh(meeting, _settings.AudioRetentionDays, Lines);
         }
         else
         {
@@ -343,8 +350,10 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
 
     private TranscriptLine Line(Segment segment) => new(
         segment.Id,
-        TimeSpan.FromMilliseconds(segment.StartMs).ToString(@"hh\:mm\:ss", System.Globalization.CultureInfo.InvariantCulture),
+        DurationFormat.Clock(TimeSpan.FromMilliseconds(segment.StartMs)),
         _strings.Get(segment.Track == Track.Me ? "Speaker_Me" : "Speaker_Others"),
         segment.Track == Track.Me,
-        segment.Text!);
+        segment.Text!,
+        segment.StartMs,
+        segment.EndMs);
 }

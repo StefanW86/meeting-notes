@@ -123,6 +123,12 @@ public sealed class MeetingRepository(Database database) : IMeetingRepository
         command.ExecuteNonQuery();
     }
 
+    public void MarkAudioDeleted(long id, DateTimeOffset deletedAt)
+    {
+        using var connection = database.Open();
+        Update(connection, "audio_deleted_at = $value", id, Database.ToText(deletedAt));
+    }
+
     public void Delete(long id)
     {
         using var connection = database.Open();

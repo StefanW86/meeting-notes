@@ -360,4 +360,25 @@
   <data name="DialogKeepEditing" xml:space="preserve">
     <value>Weiter bearbeiten</value>
   </data>
+  <data name="Audio_DeleteOn" xml:space="preserve">
+    <value>Audio wird am {0:d. MMMM yyyy} gelöscht</value>
+  </data>
+  <data name="Audio_Deleted" xml:space="preserve">
+    <value>Das Audio wurde am {0:d. MMMM yyyy} gelöscht.</value>
+  </data>
+  <data name="Audio_Missing" xml:space="preserve">
+    <value>Das Audio ist nicht mehr vorhanden.</value>
+  </data>
+  <data name="Audio_Play" xml:space="preserve">
+    <value>Wiedergabe</value>
+  </data>
+  <data name="Audio_Pause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="PlaySegmentText.Text" xml:space="preserve">
+    <value>Stelle anhören</value>
+  </data>
+  <data name="AudioSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Position in der Aufnahme</value>
+  </data>
 </root>

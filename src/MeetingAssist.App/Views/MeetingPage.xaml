@@ -195,6 +195,7 @@
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
           </Grid.RowDefinitions>
           <Grid ColumnSpacing="8">
             <Grid.ColumnDefinitions>
@@ -265,34 +266,53 @@
               </ItemsRepeater.Layout>
               <ItemsRepeater.ItemTemplate>
                 <DataTemplate x:DataType="meetings:TranscriptLine">
-                  <StackPanel
-                      AutomationProperties.Name="{x:Bind Text}"
-                      AutomationProperties.AutomationId="{x:Bind SegmentAutomationId}">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                      <TextBlock
-                          Text="{x:Bind Time}"
-                          Style="{StaticResource CaptionTextBlockStyle}"
-                          Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                      <TextBlock
-                          Text="{x:Bind Speaker}"
-                          FontWeight="SemiBold"
-                          Style="{StaticResource CaptionTextBlockStyle}"
-                          Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                          Visibility="{x:Bind IsMe}"
-                          AutomationProperties.AutomationId="{x:Bind SpeakerAutomationId}" />
-                      <TextBlock
-                          Text="{x:Bind Speaker}"
-                          FontWeight="SemiBold"
-                          Style="{StaticResource CaptionTextBlockStyle}"
-                          Visibility="{x:Bind app:Visibilities.Invert(IsMe)}"
-                          AutomationProperties.AutomationId="{x:Bind SpeakerAutomationId}" />
+                  <Grid Background="Transparent" Tag="{x:Bind Id}" Tapped="OnLineTapped">
+                    <Border
+                        CornerRadius="4"
+                        Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                        Visibility="{x:Bind IsHighlighted, Mode=OneWay}" />
+                    <StackPanel
+                        Margin="8"
+                        AutomationProperties.Name="{x:Bind Text}"
+                        AutomationProperties.AutomationId="{x:Bind SegmentAutomationId}">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock
+                            Text="{x:Bind Time}"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock
+                            Text="{x:Bind Speaker}"
+                            FontWeight="SemiBold"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                            Visibility="{x:Bind IsMe}"
+                            AutomationProperties.AutomationId="{x:Bind SpeakerAutomationId}" />
+                        <TextBlock
+                            Text="{x:Bind Speaker}"
+                            FontWeight="SemiBold"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Visibility="{x:Bind app:Visibilities.Invert(IsMe)}"
+                            AutomationProperties.AutomationId="{x:Bind SpeakerAutomationId}" />
+                      </StackPanel>
+                      <TextBlock Text="{x:Bind Text}" TextWrapping="Wrap" />
+                      <Button
+                          Margin="0,8,0,0"
+                          Tag="{x:Bind Id}"
+                          Click="OnPlaySegmentClick"
+                          Visibility="{x:Bind IsSelected, Mode=OneWay}"
+                          AutomationProperties.AutomationId="{x:Bind PlaySegmentAutomationId}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <FontIcon FontSize="14" Glyph="&#xE768;" />
+                          <TextBlock x:Uid="PlaySegmentText" />
+                        </StackPanel>
+                      </Button>
                     </StackPanel>
-                    <TextBlock Text="{x:Bind Text}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
-                  </StackPanel>
+                  </Grid>
                 </DataTemplate>
               </ItemsRepeater.ItemTemplate>
             </ItemsRepeater>
           </ScrollViewer>
+          <controls:AudioBar Grid.Row="2" ViewModel="{x:Bind ViewModel.Audio}" />
         </Grid>
       </Border>
     </Grid>

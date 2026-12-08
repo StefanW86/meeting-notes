@@ -299,5 +299,7 @@ internal sealed class HookedMeetings(IMeetingRepository inner, Action onList) : 
 
     public void MarkDone(long id, DateTimeOffset processedAt) => inner.MarkDone(id, processedAt);
 
+    public void MarkAudioDeleted(long id, DateTimeOffset deletedAt) => inner.MarkAudioDeleted(id, deletedAt);
+
     public void Delete(long id) => inner.Delete(id);
 }

@@ -27,6 +27,9 @@ public interface IMeetingRepository
     /// <summary>Status Done with the processing time; clears error, attempt and next attempt.</summary>
     void MarkDone(long id, DateTimeOffset processedAt);
 
+    /// <summary>Records that the audio files are gone; transcript and summary stay.</summary>
+    void MarkAudioDeleted(long id, DateTimeOffset deletedAt);
+
     /// <summary>Removes the meeting with its segments and search entries in one transaction.</summary>
     void Delete(long id);
 }

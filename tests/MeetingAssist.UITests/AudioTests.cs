@@ -26,7 +26,7 @@ public sealed class AudioTests
         var expected = Started.AddHours(1).AddDays(30).LocalDateTime.ToString("d. MMMM yyyy", CultureInfo.GetCultureInfo("de-DE"));
 
         Assert.AreEqual($"Audio wird am {expected} gelöscht", app.Element("AudioDeleteInfo").Name);
-        app.Element($"Segment_{ids[1]}").FindFirstDescendant(cf => cf.ByName("Hallo zusammen")).Click();
+        app.Element($"Segment_{ids[1]}").FindFirstDescendant(cf => cf.ByName("Hallo zusammen"))!.Click();
         app.Element($"PlaySegment_{ids[1]}").Click();
         Thread.Sleep(TimeSpan.FromSeconds(2));
 
@@ -51,7 +51,7 @@ public sealed class AudioTests
         using var app = AppDriver.Launch(profile);
 
         Assert.AreEqual($"Das Audio wurde am {deleted.LocalDateTime.ToString("d. MMMM yyyy", CultureInfo.GetCultureInfo("de-DE"))} gelöscht.", app.Element("AudioDeleteInfo").Name);
-        app.Element($"Segment_{ids[0]}").FindFirstDescendant(cf => cf.ByName("Guten Morgen")).Click();
+        app.Element($"Segment_{ids[0]}").FindFirstDescendant(cf => cf.ByName("Guten Morgen"))!.Click();
         Thread.Sleep(TimeSpan.FromSeconds(1));
 
         Assert.IsNull(app.Window.FindFirstDescendant(cf => cf.ByAutomationId($"PlaySegment_{ids[0]}")));
