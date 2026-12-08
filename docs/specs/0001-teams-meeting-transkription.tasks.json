@@ -70,9 +70,9 @@
     "REQ-51"
    ],
    "model": "sonnet",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "97aa346",
+   "notes": "Medium (Start-Rollback nur für 2 Ausnahmen) behoben; Stopp-Fehler setzt Zustand zurück, Meeting wird Failed ohne error-Code und ohne Dauer (T07: per 'Jetzt erneut versuchen' verarbeitbar halten). Titelvorschlag aus Teams-Fenster ohne automatischen Test (Abnahme). Neue Dialoge Start-/Stopp-Fehler nur per Unit-Test belegt. E2E nur im Standard-Theme gelaufen."
   },
   {
    "id": "T05",
