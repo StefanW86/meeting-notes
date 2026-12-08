@@ -4,7 +4,7 @@ namespace MeetingAssist.Core.Recording;
 
 /// <summary>
 /// Writes 16 kHz mono 16-bit PCM so that the position in the file follows the clock since construction:
-/// gaps are filled with silence, data arriving faster than the clock is appended.
+/// gaps are filled with silence, data running ahead of the clock by more than a tolerance is dropped.
 /// </summary>
 public sealed class TimelineWavWriter : IDisposable
 {
@@ -14,6 +14,7 @@ public sealed class TimelineWavWriter : IDisposable
 
     // Packets arrive with some jitter; only larger gaps are real ones.
     private static readonly TimeSpan GapTolerance = TimeSpan.FromMilliseconds(50);
+    private static readonly TimeSpan OverhangTolerance = TimeSpan.FromMilliseconds(50);
     private static readonly TimeSpan FlushInterval = TimeSpan.FromSeconds(1);
     private static readonly byte[] Silence = new byte[BytesPerSecond];
 
@@ -34,13 +35,16 @@ public sealed class TimelineWavWriter : IDisposable
 
     public void Write(ReadOnlySpan<byte> pcm)
     {
-        var dataStart = time.GetElapsedTime(start) - TimeSpan.FromSeconds((double)pcm.Length / BytesPerSecond);
+        var now = time.GetElapsedTime(start);
+        var dataStart = now - TimeSpan.FromSeconds((double)pcm.Length / BytesPerSecond);
         if (ByteOffset(dataStart) - DataLength > ByteOffset(GapTolerance))
         {
             WriteSilenceTo(dataStart);
         }
 
-        stream.Write(pcm);
+        // A burst of buffered packets after a delay, or a device clock faster than ours, must not shift the track.
+        var room = Math.Max(ByteOffset(now + OverhangTolerance) - DataLength, 0);
+        stream.Write(pcm[..(int)Math.Min(pcm.Length, room)]);
         FlushWhenDue();
     }
 
