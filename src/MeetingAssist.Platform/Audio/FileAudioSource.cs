@@ -43,7 +43,8 @@ internal sealed class FileAudioSource : IAudioSource
             var due = (int)Math.Min(pcm.Length, (long)(elapsed.TotalSeconds * TimelineWavWriter.SampleRate) * 2);
             if (due > delivered)
             {
-                onData(pcm.AsSpan(delivered, due - delivered));
+                var length = due - delivered;
+                onData(pcm.AsSpan(delivered, length), time.GetTimestamp() - (long)((double)length / (TimelineWavWriter.SampleRate * 2) * time.TimestampFrequency));
                 delivered = due;
             }
         }

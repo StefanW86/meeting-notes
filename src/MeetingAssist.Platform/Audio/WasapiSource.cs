@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
 
@@ -10,8 +11,10 @@ internal sealed class WasapiSource(WasapiRecorder recorder, MMDevice? device) : 
 
     public void Start(PcmHandler onData, Action onFailed)
     {
-        recorder.DataAvailable += (buffer, flags, _, _) =>
-            onData(flags.HasFlag(AudioClientBufferFlags.Silent) ? new byte[buffer.Length] : buffer);
+        recorder.DataAvailable += (buffer, flags, _, qpcPosition) =>
+            onData(
+                flags.HasFlag(AudioClientBufferFlags.Silent) ? new byte[buffer.Length] : buffer,
+                flags.HasFlag(AudioClientBufferFlags.TimestampError) ? null : ToTimestamp(qpcPosition));
         recorder.RecordingStopped += (_, e) =>
         {
             if (e.Exception is not null)
@@ -21,6 +24,10 @@ internal sealed class WasapiSource(WasapiRecorder recorder, MMDevice? device) : 
         };
         recorder.StartRecording();
     }
+
+    // WASAPI reports QPC in 100 ns units; TimeProvider.System counts Stopwatch ticks, which are QPC ticks.
+    private static long ToTimestamp(long qpcPosition) =>
+        (long)(qpcPosition * (decimal)Stopwatch.Frequency / 10_000_000m);
 
     public void Dispose()
     {

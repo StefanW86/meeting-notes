@@ -33,16 +33,19 @@ public sealed class TimelineWavWriter : IDisposable
 
     private long DataLength => stream.Length - HeaderSize;
 
-    public void Write(ReadOnlySpan<byte> pcm)
+    /// <param name="capturedAt">Start of the packet as a <see cref="TimeProvider.GetTimestamp"/> value; null if unknown, then the packet is taken to have just ended.</param>
+    public void Write(ReadOnlySpan<byte> pcm, long? capturedAt = null)
     {
         var now = time.GetElapsedTime(start);
-        var dataStart = now - TimeSpan.FromSeconds((double)pcm.Length / BytesPerSecond);
+        var dataStart = capturedAt is { } at
+            ? time.GetElapsedTime(start, at)
+            : now - TimeSpan.FromSeconds((double)pcm.Length / BytesPerSecond);
         if (ByteOffset(dataStart) - DataLength > ByteOffset(GapTolerance))
         {
             WriteSilenceTo(dataStart);
         }
 
-        // A burst of buffered packets after a delay, or a device clock faster than ours, must not shift the track.
+        // A device clock faster than ours must not shift the track.
         var room = Math.Max(ByteOffset(now + OverhangTolerance) - DataLength, 0);
         stream.Write(pcm[..(int)Math.Min(pcm.Length, room)]);
         FlushWhenDue();

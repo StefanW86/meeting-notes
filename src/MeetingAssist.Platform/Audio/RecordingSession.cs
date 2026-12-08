@@ -87,7 +87,7 @@ internal sealed class RecordingSession : IRecordingSession
         target.Exited += OnTargetExited;
         foreach (var channel in new[] { me, others })
         {
-            channel.Source.Start(pcm => channel.Write(pcm), () => Fail(channel));
+            channel.Source.Start((pcm, capturedAt) => channel.Write(pcm, capturedAt), () => Fail(channel));
         }
 
         if (target.HasExited)
@@ -120,7 +120,7 @@ internal sealed class RecordingSession : IRecordingSession
 
         public IAudioSource Source => source;
 
-        public void Write(ReadOnlySpan<byte> pcm)
+        public void Write(ReadOnlySpan<byte> pcm, long? capturedAt)
         {
             lock (gate)
             {
@@ -129,7 +129,7 @@ internal sealed class RecordingSession : IRecordingSession
                     return;
                 }
 
-                writer.Write(pcm);
+                writer.Write(pcm, capturedAt);
                 foreach (var sample in MemoryMarshal.Cast<byte, short>(pcm))
                 {
                     peak = Math.Max(peak, Math.Abs(sample / 32768.0));
