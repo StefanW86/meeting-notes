@@ -2,11 +2,14 @@ using System.Runtime.InteropServices;
 using MeetingAssist.App.Views;
 using MeetingAssist.Core.Meetings;
 using MeetingAssist.Core.Model;
+using MeetingAssist.Core.Search;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.Windows.ApplicationModel.Resources;
 using Windows.Graphics;
+using Windows.System;
 
 namespace MeetingAssist.App;
 
@@ -14,6 +17,7 @@ public sealed partial class MainWindow : Window
 {
     public MainWindow()
     {
+        Search = App.Services.GetRequiredService<SearchViewModel>();
         InitializeComponent();
         Title = new ResourceLoader().GetString("AppTitle");
         ExtendsContentIntoTitleBar = true;
@@ -34,6 +38,21 @@ public sealed partial class MainWindow : Window
         var presenter = (OverlappedPresenter)AppWindow.Presenter;
         presenter.PreferredMinimumWidth = (int)(900 * scale);
         presenter.PreferredMinimumHeight = (int)(600 * scale);
+    }
+
+    public SearchViewModel Search { get; }
+
+    // The box handles Esc itself (closing its suggestions) and marks it as handled.
+    private void OnSearchBoxLoaded(object sender, RoutedEventArgs e) =>
+        ((UIElement)sender).AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(OnSearchKeyDown), handledEventsToo: true);
+
+    private void OnSearchKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key == VirtualKey.Escape)
+        {
+            Search.ClearCommand.Execute(null);
+            e.Handled = true;
+        }
     }
 
     private void ApplyCaptionButtonTheme(FrameworkElement root) =>

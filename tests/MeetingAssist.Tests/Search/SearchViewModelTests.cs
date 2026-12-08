@@ -1,8 +1,8 @@
-using MeetingAssist.Tests.Meetings;
 using MeetingAssist.Core.Model;
 using MeetingAssist.Core.Navigation;
 using MeetingAssist.Core.Recording;
 using MeetingAssist.Core.Search;
+using MeetingAssist.Tests.Meetings;
 
 namespace MeetingAssist.Tests.Search;
 
@@ -131,6 +131,7 @@ public sealed class SearchViewModelTests : MeetingsTestBase
     public void ClickingASegmentHitOpensTheMeetingAtTheSectionAndMarksTheQuery()
     {
         var id = AddWithSegments("Planung", Now, Seg(Track.Me, 0, "Guten Morgen"), Seg(Track.Others, 5000, "Die Freigabe liegt bei der Lizenzabteilung."));
+        Meetings.MarkDone(id, Now);
         var late = Segments.GetByMeeting(id)[1];
         var audio = new MeetingAudio(ProfileFolder, id);
         Directory.CreateDirectory(audio.Folder);

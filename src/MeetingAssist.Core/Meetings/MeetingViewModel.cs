@@ -9,6 +9,7 @@ using MeetingAssist.Core.Model;
 using MeetingAssist.Core.OpenAi;
 using MeetingAssist.Core.Processing;
 using MeetingAssist.Core.Recording;
+using MeetingAssist.Core.Search;
 
 namespace MeetingAssist.Core.Meetings;
 
@@ -34,6 +35,7 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
     private readonly IFileSaveDialog _fileSave;
     private readonly string _profileFolder;
     private readonly EventHandler<long> _onChanged;
+    private readonly SearchViewModel _search;
     private readonly ITimer _timer;
 
     [ObservableProperty]
@@ -89,8 +91,10 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         IClipboard clipboard,
         IFileSaveDialog fileSave,
         IAudioPlayer player,
-        RecordingService recording)
+        RecordingService recording,
+        SearchViewModel search)
     {
+        _search = search;
         _id = meetingId;
         _meetings = meetings;
         _segments = segments;
@@ -110,15 +114,24 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         {
             _meetings.SetSummary(_id, text, edited: true);
             Load();
+            _search.Refresh();
         });
         TranscriptEdit = new TranscriptEditViewModel(() => Lines, changes =>
         {
             _segments.SetTexts(changes.Select(change => (change.Id, (string?)change.Text)));
             Load();
+            _search.Refresh();
         });
         SummaryEdit.PropertyChanged += OnEditingChanged;
         TranscriptEdit.PropertyChanged += OnEditingChanged;
         Load();
+        if (search.TakeJumpSegment(meetingId) is { } segmentId)
+        {
+            JumpSegmentId = segmentId;
+            Audio.Select(segmentId);
+        }
+
+        search.PropertyChanged += OnSearchChanged;
         _onChanged = (_, changed) =>
         {
             if (changed == meetingId)
@@ -139,6 +152,9 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
 
     public TranscriptEditViewModel TranscriptEdit { get; }
 
+    /// <summary>The section that a search hit pointed to; the view scrolls to it.</summary>
+    public long? JumpSegmentId { get; }
+
     public bool HasUnsavedChanges => SummaryEdit.HasChanges || TranscriptEdit.HasChanges;
 
     /// <summary>Regenerating, copying and exporting wait until the editing and the regenerating are done.</summary>
@@ -155,6 +171,7 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
     public void Dispose()
     {
         _queue.MeetingChanged -= _onChanged;
+        _search.PropertyChanged -= OnSearchChanged;
         _timer.Dispose();
         Audio.Dispose();
     }
@@ -185,7 +202,12 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
 
     protected override bool SaveTitle(string title) => _meetings.SetTitle(_id, title);
 
-    protected override void TitleSaved() => _list.Refresh();
+    protected override void TitleSaved()
+    {
+        _list.Refresh();
+        _search.Refresh();
+        TitleHighlights = Ranges(Title);
+    }
 
     [RelayCommand]
     private void RetryNow()
@@ -209,6 +231,7 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
             var summary = await _openAi.SummarizeAsync(TranscriptFormatter.Format(_segments.GetByMeeting(_id)), _settings.SummaryPrompt);
             _meetings.SetSummary(_id, summary);
             Load();
+            _search.Refresh();
         }
         catch (OpenAiException ex)
         {
@@ -301,6 +324,7 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         _meetings.Delete(_id);
         await DeleteFolderAsync(new MeetingAudio(_profileFolder, _id).Folder);
         _list.ShowAfterRemoval(_id);
+        _search.Refresh();
     }
 
     /// <summary>Retries briefly (a virus scanner or player may hold a file); a folder left over is removed at the next start.</summary>
@@ -334,6 +358,7 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         var segments = _segments.GetByMeeting(_id);
         var start = MeetingGrouping.Local(meeting, _time);
         Title = meeting.Title;
+        TitleHighlights = Ranges(Title);
         DateText = _strings.Format("Meeting_Date", start, start.AddMilliseconds(meeting.DurationMs));
         if (meeting.Status == MeetingStatus.Done)
         {
@@ -352,9 +377,28 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
     private TranscriptLine Line(Segment segment) => new(
         segment.Id,
         DurationFormat.Clock(TimeSpan.FromMilliseconds(segment.StartMs)),
-        _strings.Get(segment.Track == Track.Me ? "Speaker_Me" : "Speaker_Others"),
+        SpeakerNames.Get(_strings, segment.Track),
         segment.Track == Track.Me,
         segment.Text!,
         segment.StartMs,
-        segment.EndMs);
+        segment.EndMs)
+    {
+        Highlights = Ranges(segment.Text!),
+    };
+
+    private IReadOnlyList<TextRange> Ranges(string text) => _search.ActiveQuery is { } query ? SearchHighlighter.FindRanges(text, query) : [];
+
+    private void OnSearchChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(SearchViewModel.ActiveQuery))
+        {
+            return;
+        }
+
+        TitleHighlights = Ranges(Title);
+        foreach (var line in Lines)
+        {
+            line.Highlights = Ranges(line.Text);
+        }
+    }
 }

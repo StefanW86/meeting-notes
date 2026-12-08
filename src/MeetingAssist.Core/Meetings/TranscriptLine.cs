@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using MeetingAssist.Core.Search;
 
 namespace MeetingAssist.Core.Meetings;
 
@@ -34,4 +35,8 @@ public sealed partial class TranscriptLine(long id, string time, string speaker,
     public partial bool IsActive { get; set; }
 
     public bool IsHighlighted => IsSelected || IsActive;
+
+    /// <summary>Where the search query occurs in <see cref="Text"/>.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<TextRange> Highlights { get; set; } = [];
 }

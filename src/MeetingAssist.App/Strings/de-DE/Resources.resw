@@ -381,4 +381,31 @@
   <data name="AudioSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Position in der Aufnahme</value>
   </data>
+  <data name="SearchBox.PlaceholderText" xml:space="preserve">
+    <value>Meetings durchsuchen</value>
+  </data>
+  <data name="Search_CountOneMeeting" xml:space="preserve">
+    <value>{0} Treffer in 1 Meeting</value>
+  </data>
+  <data name="Search_CountMeetings" xml:space="preserve">
+    <value>{0} Treffer in {1} Meetings</value>
+  </data>
+  <data name="Search_NoResults" xml:space="preserve">
+    <value>Keine Treffer für ‚{0}‘.</value>
+  </data>
+  <data name="Search_More" xml:space="preserve">
+    <value>Weitere Treffer vorhanden. Verfeinere die Suche.</value>
+  </data>
+  <data name="Search_Date" xml:space="preserve">
+    <value>{0:ddd}., {0:d. MMM}</value>
+  </data>
+  <data name="Search_LocationSegment" xml:space="preserve">
+    <value>{0} · {1} · {2}</value>
+  </data>
+  <data name="Search_LocationSummary" xml:space="preserve">
+    <value>{0} · Zusammenfassung</value>
+  </data>
+  <data name="Search_LocationTitle" xml:space="preserve">
+    <value>{0} · Titel</value>
+  </data>
 </root>

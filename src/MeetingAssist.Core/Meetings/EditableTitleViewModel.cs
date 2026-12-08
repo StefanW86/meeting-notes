@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MeetingAssist.Core.Search;
 
 namespace MeetingAssist.Core.Meetings;
 
@@ -8,6 +9,10 @@ public abstract partial class EditableTitleViewModel : ObservableObject
 {
     [ObservableProperty]
     public partial string Title { get; protected set; } = string.Empty;
+
+    /// <summary>Where the search query occurs in <see cref="Title"/>.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<TextRange> TitleHighlights { get; protected set; } = [];
 
     [ObservableProperty]
     public partial bool IsEditingTitle { get; protected set; }

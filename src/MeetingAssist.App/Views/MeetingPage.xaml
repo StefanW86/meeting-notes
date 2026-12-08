@@ -260,7 +260,7 @@
               Grid.Row="1"
               Visibility="{x:Bind app:Visibilities.Invert(ViewModel.TranscriptEdit.IsEditing), Mode=OneWay}"
               AutomationProperties.AutomationId="TranscriptList">
-            <ItemsRepeater ItemsSource="{x:Bind ViewModel.Lines, Mode=OneWay}">
+            <ItemsRepeater x:Name="TranscriptRepeater" ItemsSource="{x:Bind ViewModel.Lines, Mode=OneWay}">
               <ItemsRepeater.Layout>
                 <StackLayout Spacing="12" />
               </ItemsRepeater.Layout>
@@ -294,7 +294,11 @@
                             Visibility="{x:Bind app:Visibilities.Invert(IsMe)}"
                             AutomationProperties.AutomationId="{x:Bind SpeakerAutomationId}" />
                       </StackPanel>
-                      <TextBlock Text="{x:Bind Text}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                      <TextBlock
+                          Text="{x:Bind Text}"
+                          TextWrapping="Wrap"
+                          IsTextSelectionEnabled="True"
+                          controls:HighlightText.Ranges="{x:Bind Highlights, Mode=OneWay}" />
                       <Button
                           Margin="0,8,0,0"
                           Tag="{x:Bind Id}"

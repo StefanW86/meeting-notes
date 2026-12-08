@@ -1,5 +1,6 @@
 using MeetingAssist.Core.Abstractions;
 using MeetingAssist.Core.Meetings;
+using MeetingAssist.Core.Search;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Dispatching;
 
@@ -12,6 +13,7 @@ public static class UiServices
         .AddSingleton<IDispatcher>(_ => new DispatcherQueueDispatcher(DispatcherQueue.GetForCurrentThread()))
         .AddSingleton<IStrings, ResourceStrings>()
         .AddSingleton<MeetingListViewModel>()
+        .AddSingleton<SearchViewModel>()
         .AddSingleton<MissingKeyViewModel>()
         .AddSingleton<IFileSaveDialog>(sp => new FileSaveDialog(() => sp.GetRequiredService<MainWindow>()))
         .AddSingleton<IDialogService>(sp => new DialogService(() => sp.GetRequiredService<MainWindow>().Content.XamlRoot));

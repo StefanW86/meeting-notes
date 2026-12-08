@@ -18,6 +18,25 @@ public sealed partial class MeetingPage : Page
     {
         ViewModel = ActivatorUtilities.CreateInstance<MeetingViewModel>(App.Services, ((Meeting)e.Parameter).Id);
         Bindings.Update();
+        if (ViewModel.JumpSegmentId is { } segmentId)
+        {
+            ScrollToSection(segmentId);
+        }
+    }
+
+    // The sections are realized on demand; the layout has to know the section before it can be brought into view.
+    private void ScrollToSection(long segmentId)
+    {
+        var index = ViewModel.Lines.ToList().FindIndex(line => line.Id == segmentId);
+        if (index < 0)
+        {
+            return;
+        }
+
+        UpdateLayout();
+        var section = TranscriptRepeater.GetOrCreateElement(index);
+        TranscriptRepeater.UpdateLayout();
+        section.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false });
     }
 
     protected override async void OnNavigatingFrom(NavigatingCancelEventArgs e)
