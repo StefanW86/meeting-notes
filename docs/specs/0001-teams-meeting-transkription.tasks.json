@@ -198,9 +198,9 @@
     "REQ-35"
    ],
    "model": "sonnet",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "dec338a",
+   "notes": "Behoben: Trefferliste bleibt bei gleichem Ergebnis unverändert, eine Suche je Änderung, Ausschnitt beginnt am Wortanfang; zweiter Treffer im geöffneten Meeting springt (E2E belegt). Zusammenfassung ohne Markierung (MarkdownTextBlock ohne Highlight-API, in Aufgabe vorgesehen). Für Abnahme fragen: ae/oe/ue für ä/ö/ü und ss für ß werden nicht gefunden (Spec nennt nur uber→Über). Low: ohne Audio wird beim Sprung der Abschnitt nicht ausgewählt (nur gerollt, Suchwort markiert); Suche läuft synchron im UI-Thread (Last bei großen Beständen ungemessen)."
   },
   {
    "id": "T12",
