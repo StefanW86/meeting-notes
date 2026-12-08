@@ -16,6 +16,7 @@ public sealed class ProcessingQueue(
     private readonly SemaphoreSlim _wake = new(0);
     private readonly CancellationTokenSource _stopping = new();
     private readonly Lock _lock = new();
+    private readonly HashSet<long> _cancelled = [];
     private (long MeetingId, CancellationTokenSource Cancellation, Task Finished)? _running;
     private Task _loop = Task.CompletedTask;
 
@@ -28,7 +29,11 @@ public sealed class ProcessingQueue(
         _loop = Task.Run(RunAsync);
     }
 
-    public void Enqueue(long meetingId) => _wake.Release();
+    public void Enqueue(long meetingId)
+    {
+        Revive(meetingId);
+        _wake.Release();
+    }
 
     public void RetryNow(long meetingId)
     {
@@ -37,6 +42,7 @@ public sealed class ProcessingQueue(
             return;
         }
 
+        Revive(meetingId);
         meetings.SetRetry(meetingId, 0, null);
         Requeue(meetingId);
         _wake.Release();
@@ -46,6 +52,8 @@ public sealed class ProcessingQueue(
     {
         lock (_lock)
         {
+            // Also when it has not started yet: the loop must not pick it up before the caller has removed it.
+            _cancelled.Add(meetingId);
             if (_running is { } running && running.MeetingId == meetingId)
             {
                 running.Cancellation.Cancel();
@@ -54,6 +62,14 @@ public sealed class ProcessingQueue(
         }
 
         return Task.CompletedTask;
+    }
+
+    private void Revive(long meetingId)
+    {
+        lock (_lock)
+        {
+            _cancelled.Remove(meetingId);
+        }
     }
 
     public async ValueTask DisposeAsync()
@@ -67,8 +83,10 @@ public sealed class ProcessingQueue(
 
     private void RecoverInterrupted()
     {
+        // The folders first: a recording that starts in between has a folder, but is not in the list read afterwards.
+        var folders = ListAudioFolders();
         var all = meetings.List();
-        RemoveOrphanedAudio(all);
+        RemoveOrphanedAudio(folders, all);
         foreach (var meeting in all)
         {
             try
@@ -91,17 +109,17 @@ public sealed class ProcessingQueue(
         }
     }
 
-    /// <summary>A deleted meeting whose folder could not be removed at the time leaves it behind.</summary>
-    private void RemoveOrphanedAudio(IEnumerable<Meeting> all)
+    private List<string> ListAudioFolders()
     {
         var audioFolder = Path.Combine(profileFolder, "audio");
-        if (!Directory.Exists(audioFolder))
-        {
-            return;
-        }
+        return Directory.Exists(audioFolder) ? [.. Directory.EnumerateDirectories(audioFolder)] : [];
+    }
 
+    /// <summary>A deleted meeting whose folder could not be removed at the time leaves it behind.</summary>
+    private void RemoveOrphanedAudio(List<string> folders, IEnumerable<Meeting> all)
+    {
         var known = all.Select(meeting => Path.GetFileName(new MeetingAudio(profileFolder, meeting.Id).Folder)).ToHashSet();
-        foreach (var folder in Directory.EnumerateDirectories(audioFolder).Where(folder => !known.Contains(Path.GetFileName(folder))))
+        foreach (var folder in folders.Where(folder => !known.Contains(Path.GetFileName(folder))))
         {
             try
             {
@@ -165,7 +183,14 @@ public sealed class ProcessingQueue(
             {
                 var now = time.GetUtcNow();
                 var all = meetings.List();
-                var next = all
+                HashSet<long> cancelled;
+                lock (_lock)
+                {
+                    cancelled = [.. _cancelled];
+                }
+
+                var active = all.Where(meeting => !cancelled.Contains(meeting.Id)).ToList();
+                var next = active
                     .Where(meeting => meeting.Status == MeetingStatus.Queued || (meeting.Status == MeetingStatus.Failed && meeting.NextAttemptAt <= now))
                     .OrderBy(meeting => meeting.StartedAt)
                     .ThenBy(meeting => meeting.Id)
@@ -176,7 +201,7 @@ public sealed class ProcessingQueue(
                     continue;
                 }
 
-                await WaitAsync(all.Where(meeting => meeting.Status == MeetingStatus.Failed).Min(meeting => meeting.NextAttemptAt));
+                await WaitAsync(active.Where(meeting => meeting.Status == MeetingStatus.Failed).Min(meeting => meeting.NextAttemptAt));
             }
         }
         catch (OperationCanceledException) when (_stopping.IsCancellationRequested)
@@ -206,6 +231,11 @@ public sealed class ProcessingQueue(
         var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         lock (_lock)
         {
+            if (_cancelled.Contains(meeting.Id))
+            {
+                return;
+            }
+
             _running = (meeting.Id, cancellation, finished.Task);
         }
 

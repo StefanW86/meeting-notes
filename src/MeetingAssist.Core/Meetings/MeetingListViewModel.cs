@@ -95,9 +95,15 @@ public sealed partial class MeetingListViewModel : ObservableObject
         }
     }
 
-    /// <summary>Shows the meeting after the removed one (else the one before it), or the empty page.</summary>
+    /// <summary>Refreshes the list; if the removed meeting is still the one shown, shows the one after it (else the one before it), or the empty page.</summary>
     public void ShowAfterRemoval(long removedId)
     {
+        if (_selectedId != removedId)
+        {
+            Refresh();
+            return;
+        }
+
         var before = Groups.SelectMany(group => group).ToList();
         var index = before.FindIndex(item => item.Id == removedId);
         var neighbour = before.Skip(index + 1).FirstOrDefault() ?? before.Take(index).LastOrDefault();

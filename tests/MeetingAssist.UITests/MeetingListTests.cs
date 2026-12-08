@@ -95,20 +95,25 @@ public sealed class MeetingListTests
         app.Element($"MeetingItem_{older}");
     }
 
-    /// <summary>The info bar slides in; a click during that lands beside the button.</summary>
+    /// <summary>The page slides in for about 300 ms after the element appears; a click during that, or right before it starts, lands beside the button.</summary>
     private static void ClickWhenSettled(AutomationElement element)
     {
+        var interval = TimeSpan.FromMilliseconds(500);
+        var deadline = DateTime.UtcNow.AddSeconds(10);
         var previous = element.BoundingRectangle;
-        Retry.WhileFalse(
-            () =>
+        while (true)
+        {
+            Thread.Sleep(interval);
+            var current = element.BoundingRectangle;
+            if (current == previous)
             {
-                var current = element.BoundingRectangle;
-                var settled = current == previous;
-                previous = current;
-                return settled;
-            },
-            TimeSpan.FromSeconds(5),
-            TimeSpan.FromMilliseconds(300));
+                break;
+            }
+
+            Assert.IsLessThan(deadline, DateTime.UtcNow, "The element keeps moving.");
+            previous = current;
+        }
+
         element.Click();
     }
 
