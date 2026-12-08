@@ -73,4 +73,18 @@ public sealed class AppEnvironmentTests
         Assert.AreEqual("powershell", environment.TargetProcess);
         Assert.AreEqual(@"D:\Audio", environment.AudioFiles);
     }
+
+    [TestMethod]
+    public void OpenAiBaseUrlDefaultsToOpenAi()
+    {
+        Assert.AreEqual("https://api.openai.com", AppEnvironment.Read(_ => null, null).OpenAiBaseUrl);
+    }
+
+    [TestMethod]
+    public void OpenAiBaseUrlVariableOverridesTheDefault()
+    {
+        var environment = AppEnvironment.Read(name => name == "MEETINGASSIST_OPENAI_BASEURL" ? "http://127.0.0.1:5000" : null, null);
+
+        Assert.AreEqual("http://127.0.0.1:5000", environment.OpenAiBaseUrl);
+    }
 }
