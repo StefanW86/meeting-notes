@@ -41,10 +41,15 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
     [ObservableProperty]
     public partial string Summary { get; private set; } = string.Empty;
 
+    partial void OnSummaryChanged(string value) => NotifyShareCommands();
+
+    partial void OnIsRegeneratingChanged(bool value) => NotifyShareCommands();
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowResult), nameof(ShowNoSpeech))]
-    [NotifyCanExecuteChangedFor(nameof(RegenerateSummaryCommand))]
     public partial IReadOnlyList<TranscriptLine> Lines { get; private set; } = [];
+
+    partial void OnLinesChanged(IReadOnlyList<TranscriptLine> value) => NotifyShareCommands();
 
     /// <summary>Null once the meeting is done.</summary>
     [ObservableProperty]
@@ -52,7 +57,7 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
     public partial ProcessingViewModel? Processing { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanEdit))]
+    [NotifyPropertyChangedFor(nameof(CanEdit), nameof(CanShare))]
     public partial bool IsRegenerating { get; private set; }
 
     /// <summary>Null when the last attempt to regenerate the summary worked.</summary>
@@ -130,8 +135,8 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
 
     public bool HasUnsavedChanges => SummaryEdit.HasChanges || TranscriptEdit.HasChanges;
 
-    /// <summary>Regenerating, copying and exporting wait until the editing is done.</summary>
-    public bool CanShare => !SummaryEdit.IsEditing && !TranscriptEdit.IsEditing;
+    /// <summary>Regenerating, copying and exporting wait until the editing and the regenerating are done.</summary>
+    public bool CanShare => !SummaryEdit.IsEditing && !TranscriptEdit.IsEditing && !IsRegenerating;
 
     public bool CanEdit => !IsRegenerating;
 
@@ -161,9 +166,14 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
             return false;
         }
 
+        DiscardEdits();
+        return true;
+    }
+
+    private void DiscardEdits()
+    {
         SummaryEdit.CancelCommand.Execute(null);
         TranscriptEdit.CancelCommand.Execute(null);
-        return true;
     }
 
     protected override bool SaveTitle(string title) => _meetings.SetTitle(_id, title);
@@ -211,6 +221,11 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         }
 
         OnPropertyChanged(nameof(CanShare));
+        NotifyShareCommands();
+    }
+
+    private void NotifyShareCommands()
+    {
         RegenerateSummaryCommand.NotifyCanExecuteChanged();
         CopySummaryCommand.NotifyCanExecuteChanged();
         CopyTranscriptCommand.NotifyCanExecuteChanged();
@@ -220,13 +235,19 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
 
     private bool CanRegenerate() => CanShare && Lines.Count > 0;
 
-    [RelayCommand(CanExecute = nameof(CanShare))]
+    private bool CanCopySummary() => CanShare && !string.IsNullOrWhiteSpace(Summary);
+
+    private bool CanCopyTranscript() => CanShare && Lines.Count > 0;
+
+    private bool CanCopyBoth() => CanCopySummary() || CanCopyTranscript();
+
+    [RelayCommand(CanExecute = nameof(CanCopySummary))]
     private Task CopySummaryAsync() => CopyAsync(ExportParts.Summary);
 
-    [RelayCommand(CanExecute = nameof(CanShare))]
+    [RelayCommand(CanExecute = nameof(CanCopyTranscript))]
     private Task CopyTranscriptAsync() => CopyAsync(ExportParts.Transcript);
 
-    [RelayCommand(CanExecute = nameof(CanShare))]
+    [RelayCommand(CanExecute = nameof(CanCopyBoth))]
     private Task CopyBothAsync() => CopyAsync(ExportParts.Both);
 
     private async Task CopyAsync(ExportParts parts)
@@ -268,6 +289,7 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
             return;
         }
 
+        DiscardEdits();
         await _queue.CancelAsync(_id);
         _meetings.Delete(_id);
         await DeleteFolderAsync(new MeetingAudio(_profileFolder, _id).Folder);

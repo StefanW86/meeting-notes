@@ -25,7 +25,10 @@ public static partial class MeetingExport
         };
     }
 
-    public static string ToHtml(string markdown) => Markdown.ToHtml(markdown);
+    private static readonly MarkdownPipeline HtmlPipeline = new MarkdownPipelineBuilder().DisableHtml().Build();
+
+    /// <summary>Raw HTML in the texts is shown as text, not passed on.</summary>
+    public static string ToHtml(string markdown) => Markdown.ToHtml(markdown, HtmlPipeline);
 
     [GeneratedRegex("^## ", RegexOptions.Multiline)]
     private static partial Regex SummaryHeading();
