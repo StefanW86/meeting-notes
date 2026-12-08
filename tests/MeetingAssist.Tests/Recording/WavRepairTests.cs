@@ -12,13 +12,11 @@ public sealed class WavRepairTests
         using var profile = TestProfile.Create();
         var path = Path.Combine(profile.Folder, "broken.wav");
         TestAudio.WriteWav(path, (440, 3));
-        using (var stream = File.OpenWrite(path))
-        {
-            stream.Position = 4;
-            stream.Write(new byte[4]);
-            stream.Position = 40;
-            stream.Write(new byte[4]);
-        }
+        var bytes = File.ReadAllBytes(path);
+        var dataSizeOffset = bytes.AsSpan().IndexOf("data"u8) + 4;
+        bytes.AsSpan(4, 4).Clear();
+        bytes.AsSpan(dataSizeOffset, 4).Clear();
+        File.WriteAllBytes(path, bytes);
 
         WavRepair.Repair(path);
 

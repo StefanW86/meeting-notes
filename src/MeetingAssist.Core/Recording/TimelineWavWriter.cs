@@ -1,13 +1,106 @@
-#pragma warning disable CS9113 // Red-Stub
+using System.Buffers.Binary;
+
 namespace MeetingAssist.Core.Recording;
 
-public sealed class TimelineWavWriter(string path, TimeProvider time) : IDisposable
+/// <summary>
+/// Writes 16 kHz mono 16-bit PCM so that the position in the file follows the clock since construction:
+/// gaps are filled with silence, data arriving faster than the clock is appended.
+/// </summary>
+public sealed class TimelineWavWriter : IDisposable
 {
-    public void Write(ReadOnlySpan<byte> pcm) => throw new NotImplementedException();
+    public const int SampleRate = 16000;
+    private const int BytesPerSecond = SampleRate * 2;
+    private const int HeaderSize = 44;
 
-    public void FillSilence() => throw new NotImplementedException();
+    // Packets arrive with some jitter; only larger gaps are real ones.
+    private static readonly TimeSpan GapTolerance = TimeSpan.FromMilliseconds(50);
+    private static readonly TimeSpan FlushInterval = TimeSpan.FromSeconds(1);
+    private static readonly byte[] Silence = new byte[BytesPerSecond];
+
+    private readonly FileStream stream;
+    private readonly TimeProvider time;
+    private readonly long start;
+    private long lastFlush;
+
+    public TimelineWavWriter(string path, TimeProvider time)
+    {
+        this.time = time;
+        stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.Read);
+        stream.Write(Header());
+        start = lastFlush = time.GetTimestamp();
+    }
+
+    private long DataLength => stream.Length - HeaderSize;
+
+    public void Write(ReadOnlySpan<byte> pcm)
+    {
+        var dataStart = time.GetElapsedTime(start) - TimeSpan.FromSeconds((double)pcm.Length / BytesPerSecond);
+        if (ByteOffset(dataStart) - DataLength > ByteOffset(GapTolerance))
+        {
+            WriteSilenceTo(dataStart);
+        }
+
+        stream.Write(pcm);
+        FlushWhenDue();
+    }
+
+    /// <summary>Fills the track with silence up to the current time.</summary>
+    public void FillSilence()
+    {
+        WriteSilenceTo(time.GetElapsedTime(start));
+        FlushWhenDue();
+    }
 
     public void Dispose()
     {
+        Flush();
+        stream.Dispose();
+    }
+
+    private static long ByteOffset(TimeSpan position) => (long)(position.TotalSeconds * SampleRate) * 2;
+
+    private void WriteSilenceTo(TimeSpan position)
+    {
+        for (var missing = ByteOffset(position) - DataLength; missing > 0; missing -= Silence.Length)
+        {
+            stream.Write(Silence, 0, (int)Math.Min(missing, Silence.Length));
+        }
+    }
+
+    private void FlushWhenDue()
+    {
+        if (time.GetElapsedTime(lastFlush) >= FlushInterval)
+        {
+            Flush();
+        }
+    }
+
+    private void Flush()
+    {
+        var end = stream.Position;
+        stream.Position = 0;
+        stream.Write(Header());
+        stream.Position = end;
+        stream.Flush();
+        lastFlush = time.GetTimestamp();
+    }
+
+    private byte[] Header()
+    {
+        var header = new byte[HeaderSize];
+        var data = (uint)Math.Max(DataLength, 0);
+        "RIFF"u8.CopyTo(header);
+        BinaryPrimitives.WriteUInt32LittleEndian(header.AsSpan(4), data + HeaderSize - 8);
+        "WAVEfmt "u8.CopyTo(header.AsSpan(8));
+        BinaryPrimitives.WriteUInt32LittleEndian(header.AsSpan(16), 16);
+        BinaryPrimitives.WriteUInt16LittleEndian(header.AsSpan(20), 1);
+        BinaryPrimitives.WriteUInt16LittleEndian(header.AsSpan(22), 1);
+        BinaryPrimitives.WriteUInt32LittleEndian(header.AsSpan(24), SampleRate);
+        BinaryPrimitives.WriteUInt32LittleEndian(header.AsSpan(28), BytesPerSecond);
+        BinaryPrimitives.WriteUInt16LittleEndian(header.AsSpan(32), 2);
+        BinaryPrimitives.WriteUInt16LittleEndian(header.AsSpan(34), 16);
+        "data"u8.CopyTo(header.AsSpan(36));
+        BinaryPrimitives.WriteUInt32LittleEndian(header.AsSpan(40), data);
+        return header;
     }
 }
