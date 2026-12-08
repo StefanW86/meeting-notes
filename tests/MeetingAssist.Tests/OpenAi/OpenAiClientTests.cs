@@ -222,4 +222,103 @@ public sealed class OpenAiClientTests
 
         Assert.AreEqual(KeyValidationResult.Unreachable, await client.ValidateKeyAsync("sk-candidate"));
     }
+
+    [TestMethod]
+    public async Task CancellingDuringTranscribeThrowsOperationCanceledPromptly()
+    {
+        using var profile = TestProfile.Create();
+        using var stub = new OpenAiStub();
+        stub.Enqueue(Transcriptions, 200, """{"text":"late"}""", delay: TimeSpan.FromSeconds(10));
+        using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+
+        await Assert.ThrowsAsync<OperationCanceledException>(
+            () => CreateClient(stub, profile).TranscribeAsync(Wav(), previousText: null, cts.Token));
+
+        Assert.IsLessThan(1000, watch.ElapsedMilliseconds);
+    }
+
+    [TestMethod]
+    public async Task CancellingDuringSummarizeThrowsOperationCanceledPromptly()
+    {
+        using var profile = TestProfile.Create();
+        using var stub = new OpenAiStub();
+        stub.Enqueue(Responses, 200, "{}", delay: TimeSpan.FromSeconds(10));
+        using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+
+        await Assert.ThrowsAsync<OperationCanceledException>(
+            () => CreateClient(stub, profile).SummarizeAsync("t", "i", cts.Token));
+
+        Assert.IsLessThan(1000, watch.ElapsedMilliseconds);
+    }
+
+    [TestMethod]
+    public async Task CancellingDuringValidateKeyThrowsOperationCanceledPromptly()
+    {
+        using var profile = TestProfile.Create();
+        using var stub = new OpenAiStub();
+        stub.Enqueue(Models, 200, "{}", delay: TimeSpan.FromSeconds(10));
+        var client = new OpenAiClient(stub.BaseUrl, profile.ApiKeys, timeout: null);
+        using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() => client.ValidateKeyAsync("sk-candidate", cts.Token));
+
+        Assert.IsLessThan(1000, watch.ElapsedMilliseconds);
+    }
+
+    [TestMethod]
+    public async Task KeyWithSurroundingWhitespaceIsTrimmedBeforeSending()
+    {
+        using var profile = TestProfile.Create();
+        using var stub = new OpenAiStub();
+        stub.Enqueue(Models, 200, "{}");
+        var client = new OpenAiClient(stub.BaseUrl, profile.ApiKeys, timeout: null);
+
+        var result = await client.ValidateKeyAsync("  sk-candidate\r\n");
+
+        Assert.AreEqual(KeyValidationResult.Valid, result);
+        Assert.AreEqual("Bearer sk-candidate", stub.Requests.Single().Authorization);
+    }
+
+    [TestMethod]
+    public async Task ValidateKeyWithLineBreakInsideIsInvalidAndNothingIsSent()
+    {
+        using var profile = TestProfile.Create();
+        using var stub = new OpenAiStub();
+        var client = new OpenAiClient(stub.BaseUrl, profile.ApiKeys, timeout: null);
+
+        Assert.AreEqual(KeyValidationResult.Invalid, await client.ValidateKeyAsync("sk-can\ndidate"));
+        Assert.IsEmpty(stub.Requests);
+    }
+
+    [TestMethod]
+    public async Task StoredKeyWithTrailingNewlineIsSentTrimmed()
+    {
+        using var profile = TestProfile.Create();
+        using var stub = new OpenAiStub();
+        profile.ApiKeys.Set("sk-test\n");
+        stub.Enqueue(Responses, 200, """{"output":[{"content":[{"type":"output_text","text":"ok"}]}]}""");
+        var client = new OpenAiClient(stub.BaseUrl, profile.ApiKeys, timeout: null);
+
+        await client.SummarizeAsync("t", "i");
+
+        Assert.AreEqual("Bearer sk-test", stub.Requests.Single().Authorization);
+    }
+
+    [TestMethod]
+    public async Task StoredKeyWithLineBreakInsideIsNonRetryableInvalidKey()
+    {
+        using var profile = TestProfile.Create();
+        using var stub = new OpenAiStub();
+        profile.ApiKeys.Set("sk-te\nst");
+        var client = new OpenAiClient(stub.BaseUrl, profile.ApiKeys, timeout: null);
+
+        var ex = await Assert.ThrowsExactlyAsync<OpenAiException>(() => client.SummarizeAsync("t", "i"));
+
+        Assert.AreEqual(ProcessingError.InvalidKey, ex.Error);
+        Assert.IsFalse(ex.IsRetryable);
+        Assert.IsEmpty(stub.Requests);
+    }
 }
