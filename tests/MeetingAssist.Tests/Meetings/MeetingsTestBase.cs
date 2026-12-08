@@ -4,8 +4,10 @@ using MeetingAssist.Core.Meetings;
 using MeetingAssist.Core.Model;
 using MeetingAssist.Core.OpenAi;
 using MeetingAssist.Core.Recording;
+using MeetingAssist.Core.Search;
 using MeetingAssist.Tests.Audio;
 using MeetingAssist.Tests.Recording;
+using MeetingAssist.Tests.Search;
 using MeetingAssist.TestSupport;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Time.Testing;
@@ -51,6 +53,10 @@ public abstract class MeetingsTestBase
 
     internal RecordingService Recording { get; private set; } = null!;
 
+    internal CountingSearchService SearchCalls { get; private set; } = null!;
+
+    internal SearchViewModel Search { get; private set; } = null!;
+
     [TestInitialize]
     public void CreateProfile()
     {
@@ -71,6 +77,8 @@ public abstract class MeetingsTestBase
         SaveDialog = new FakeFileSaveDialog();
         MissingKey = new MissingKeyViewModel(Keys, Navigation, new InlineDispatcher());
         List = new MeetingListViewModel(Meetings, Queue, ResxStrings.Instance, Time, new InlineDispatcher(), Navigation);
+        SearchCalls = new CountingSearchService(new SearchService(database));
+        Search = new SearchViewModel(SearchCalls, Meetings, Segments, Queue, ResxStrings.Instance, Time, new InlineDispatcher(), Navigation);
     }
 
     [TestCleanup]
@@ -108,5 +116,6 @@ public abstract class MeetingsTestBase
         Clipboard,
         SaveDialog,
         Player,
-        Recording);
+        Recording,
+        Search);
 }
