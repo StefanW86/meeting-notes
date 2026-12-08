@@ -50,7 +50,7 @@ public sealed class RecordingService(
             var (title, fromTeams) = MeetingTitle.Suggest(windowTitle.FindTitles(target.ProcessId), time.GetLocalNow());
             var startedAt = time.GetUtcNow();
             meetingId = meetings.Create(title, startedAt);
-            folder = Path.Combine(profileFolder, "audio", meetingId.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            folder = new MeetingAudio(profileFolder, meetingId.Value).Folder;
             Directory.CreateDirectory(folder);
             var session = await recorder.StartAsync(target, folder);
             session.Levels += (_, levels) => Levels?.Invoke(this, levels);

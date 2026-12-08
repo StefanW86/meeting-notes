@@ -1,22 +1,215 @@
-#pragma warning disable CS9113, CS0067 // skeleton until implemented
 using MeetingAssist.Core.Abstractions;
 using MeetingAssist.Core.Data;
+using MeetingAssist.Core.Model;
+using MeetingAssist.Core.OpenAi;
+using MeetingAssist.Core.Recording;
 
 namespace MeetingAssist.Core.Processing;
 
+/// <summary>Picks the next due meeting from the database (oldest first) and processes one at a time.</summary>
 public sealed class ProcessingQueue(
     MeetingProcessor processor, IMeetingRepository meetings, IApiKeyStore apiKeys, TimeProvider time, string profileFolder)
     : IProcessingQueue, IAsyncDisposable
 {
+    private const long MinRecordingMs = 1000;
+
+    private readonly SemaphoreSlim _wake = new(0);
+    private readonly CancellationTokenSource _stopping = new();
+    private readonly Lock _lock = new();
+    private (long MeetingId, CancellationTokenSource Cancellation)? _running;
+    private Task _loop = Task.CompletedTask;
+
     public event EventHandler<long>? MeetingChanged;
 
-    public Task StartAsync() => throw new NotImplementedException();
+    public async Task StartAsync()
+    {
+        await Task.Run(RecoverInterrupted);
+        apiKeys.Changed += OnApiKeyChanged;
+        _loop = Task.Run(RunAsync);
+    }
 
-    public void Enqueue(long meetingId) => throw new NotImplementedException();
+    public void Enqueue(long meetingId) => _wake.Release();
 
-    public void RetryNow(long meetingId) => throw new NotImplementedException();
+    public void RetryNow(long meetingId)
+    {
+        if (meetings.Get(meetingId)?.Status != MeetingStatus.Failed)
+        {
+            return;
+        }
 
-    public void Cancel(long meetingId) => throw new NotImplementedException();
+        meetings.SetRetry(meetingId, 0, null);
+        Requeue(meetingId);
+        _wake.Release();
+    }
 
-    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    public void Cancel(long meetingId)
+    {
+        lock (_lock)
+        {
+            if (_running?.MeetingId == meetingId)
+            {
+                _running.Value.Cancellation.Cancel();
+            }
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        apiKeys.Changed -= OnApiKeyChanged;
+        await _stopping.CancelAsync();
+        await _loop;
+        _stopping.Dispose();
+        _wake.Dispose();
+    }
+
+    private void RecoverInterrupted()
+    {
+        foreach (var meeting in meetings.List())
+        {
+            switch (meeting.Status)
+            {
+                case MeetingStatus.Recording:
+                    RecoverRecording(meeting.Id);
+                    break;
+                case MeetingStatus.Transcribing or MeetingStatus.Summarizing:
+                    meetings.SetStatus(meeting.Id, MeetingStatus.Queued);
+                    break;
+            }
+        }
+    }
+
+    private void RecoverRecording(long meetingId)
+    {
+        var audio = new MeetingAudio(profileFolder, meetingId);
+        var durationMs = audio.RepairWavs();
+        if (durationMs < MinRecordingMs)
+        {
+            meetings.Delete(meetingId);
+            if (Directory.Exists(audio.Folder))
+            {
+                Directory.Delete(audio.Folder, recursive: true);
+            }
+
+            return;
+        }
+
+        meetings.SetDuration(meetingId, durationMs);
+        meetings.SetStatus(meetingId, MeetingStatus.Queued);
+    }
+
+    private void OnApiKeyChanged(object? sender, EventArgs e)
+    {
+        if (apiKeys.Get() is null)
+        {
+            return;
+        }
+
+        foreach (var meeting in meetings.List())
+        {
+            if (meeting is { Status: MeetingStatus.Failed, Error: ProcessingError.MissingKey or ProcessingError.InvalidKey })
+            {
+                Requeue(meeting.Id);
+            }
+        }
+
+        _wake.Release();
+    }
+
+    private void Requeue(long meetingId)
+    {
+        meetings.SetStatus(meetingId, MeetingStatus.Queued);
+        MeetingChanged?.Invoke(this, meetingId);
+    }
+
+    private async Task RunAsync()
+    {
+        try
+        {
+            while (true)
+            {
+                var now = time.GetUtcNow();
+                var all = meetings.List();
+                var next = all
+                    .Where(meeting => meeting.Status == MeetingStatus.Queued || (meeting.Status == MeetingStatus.Failed && meeting.NextAttemptAt <= now))
+                    .OrderBy(meeting => meeting.StartedAt)
+                    .ThenBy(meeting => meeting.Id)
+                    .FirstOrDefault();
+                if (next is not null)
+                {
+                    await ProcessAsync(next);
+                    continue;
+                }
+
+                await WaitAsync(all.Where(meeting => meeting.Status == MeetingStatus.Failed).Min(meeting => meeting.NextAttemptAt));
+            }
+        }
+        catch (OperationCanceledException) when (_stopping.IsCancellationRequested)
+        {
+        }
+    }
+
+    /// <summary>Waits for <see cref="_wake"/> or until <paramref name="dueAt"/>.</summary>
+    private async Task WaitAsync(DateTimeOffset? dueAt)
+    {
+        using var waiting = CancellationTokenSource.CreateLinkedTokenSource(_stopping.Token);
+        var woken = _wake.WaitAsync(waiting.Token);
+        var due = dueAt is { } at ? Task.Delay(at - time.GetUtcNow() is { Ticks: > 0 } wait ? wait : TimeSpan.Zero, time, waiting.Token) : Task.Delay(Timeout.Infinite, waiting.Token);
+        // The delay counts from its creation; time that passed since dueAt was read would otherwise be waited twice.
+        if (dueAt is null || time.GetUtcNow() < dueAt)
+        {
+            await Task.WhenAny(woken, due);
+        }
+
+        await waiting.CancelAsync();
+        _stopping.Token.ThrowIfCancellationRequested();
+    }
+
+    private async Task ProcessAsync(Meeting meeting)
+    {
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_stopping.Token);
+        lock (_lock)
+        {
+            _running = (meeting.Id, cancellation);
+        }
+
+        try
+        {
+            await processor.ProcessAsync(meeting.Id, () => MeetingChanged?.Invoke(this, meeting.Id), cancellation.Token);
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+            // Cancelled for deletion or app exit: the status stays, a restart continues.
+        }
+        catch (OpenAiException ex)
+        {
+            Fail(meeting.Id, ex.Error, ex.IsRetryable, ex.RetryAfter);
+        }
+        catch (Exception)
+        {
+            Fail(meeting.Id, ProcessingError.Unknown, retryable: false, retryAfter: null);
+        }
+        finally
+        {
+            lock (_lock)
+            {
+                _running = null;
+            }
+        }
+
+        _stopping.Token.ThrowIfCancellationRequested();
+    }
+
+    private void Fail(long meetingId, ProcessingError error, bool retryable, TimeSpan? retryAfter)
+    {
+        if (meetings.Get(meetingId) is not { } meeting)
+        {
+            return;
+        }
+
+        var attempt = retryable ? meeting.Attempt + 1 : meeting.Attempt;
+        var wait = retryable ? RetryPolicy.Delay(attempt, retryAfter) : null;
+        meetings.SetRetry(meetingId, attempt, time.GetUtcNow() + wait);
+        meetings.SetStatus(meetingId, MeetingStatus.Failed, error);
+        MeetingChanged?.Invoke(this, meetingId);
+    }
 }

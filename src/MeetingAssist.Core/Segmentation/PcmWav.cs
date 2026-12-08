@@ -36,7 +36,7 @@ internal static class PcmWav
 
     /// <summary>Moves the stream to the start of the samples and returns their length in bytes.</summary>
     /// <exception cref="InvalidDataException">The file is no WAV in the recording format.</exception>
-    private static long SeekData(Stream stream)
+    internal static long SeekData(Stream stream)
     {
         using var reader = new BinaryReader(stream, Encoding.ASCII, leaveOpen: true);
         if (Encoding.ASCII.GetString(reader.ReadBytes(4)) != "RIFF" || reader.ReadInt32() < 0 || Encoding.ASCII.GetString(reader.ReadBytes(4)) != "WAVE")

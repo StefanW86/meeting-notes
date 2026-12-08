@@ -98,9 +98,28 @@ public sealed class MeetingRepository(Database database) : IMeetingRepository
         transaction.Commit();
     }
 
-    public void SetRetry(long id, int attempt, DateTimeOffset? nextAttemptAt) => throw new NotImplementedException();
+    public void SetRetry(long id, int attempt, DateTimeOffset? nextAttemptAt)
+    {
+        using var connection = database.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "UPDATE meetings SET attempt = $attempt, next_attempt_at = $next WHERE id = $id";
+        command.Parameters.AddWithValue("$id", id);
+        command.Parameters.AddWithValue("$attempt", attempt);
+        command.Parameters.AddWithValue("$next", nextAttemptAt is { } next ? Database.ToText(next) : DBNull.Value);
+        command.ExecuteNonQuery();
+    }
 
-    public void MarkDone(long id, DateTimeOffset processedAt) => throw new NotImplementedException();
+    public void MarkDone(long id, DateTimeOffset processedAt)
+    {
+        using var connection = database.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText =
+            "UPDATE meetings SET status = $status, error = NULL, attempt = 0, next_attempt_at = NULL, processed_at = $processed WHERE id = $id";
+        command.Parameters.AddWithValue("$id", id);
+        command.Parameters.AddWithValue("$status", MeetingStatus.Done.ToString());
+        command.Parameters.AddWithValue("$processed", Database.ToText(processedAt));
+        command.ExecuteNonQuery();
+    }
 
     public void Delete(long id)
     {

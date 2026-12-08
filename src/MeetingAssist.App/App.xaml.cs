@@ -1,6 +1,7 @@
 using MeetingAssist.App.Composition;
 using MeetingAssist.Core;
 using MeetingAssist.Core.Navigation;
+using MeetingAssist.Core.Processing;
 using MeetingAssist.Platform;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
@@ -36,8 +37,9 @@ public partial class App : Application
         InitializeComponent();
     }
 
-    protected override void OnLaunched(LaunchActivatedEventArgs args)
+    protected override async void OnLaunched(LaunchActivatedEventArgs args)
     {
         _services.GetRequiredService<MainWindow>().Activate();
+        await _services.GetRequiredService<IProcessingQueue>().StartAsync();
     }
 }
