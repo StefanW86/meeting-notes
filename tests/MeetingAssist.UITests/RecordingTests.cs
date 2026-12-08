@@ -13,7 +13,7 @@ namespace MeetingAssist.UITests;
 public sealed class RecordingTests
 {
     [TestMethod]
-    public void RecordsWithTitleAndNoticeAndQueuesMeeting()
+    public void RecordsWithTitleAndNoticeAndSavesMeeting()
     {
         using var profile = TestProfile.Create();
         using var audio = TestProfile.Create();
@@ -48,13 +48,26 @@ public sealed class RecordingTests
         app.Element("StopRecordingButton").Click();
         app.Element("StartRecordingButton");
 
+        // Processing starts at once, so the status and the files depend on how far it got.
+        Assert.AreEqual("E2E-Meeting", app.Element("MeetingTitle").Name);
         var meeting = Assert.ContainsSingle(Meetings(profile));
         Assert.AreEqual("E2E-Meeting", meeting.Title);
-        Assert.AreEqual(MeetingStatus.Queued, meeting.Status);
-        foreach (var file in new[] { "me.wav", "others.wav" })
+        Assert.AreNotEqual(MeetingStatus.Recording, meeting.Status);
+        Assert.IsGreaterThanOrEqualTo(2000, meeting.DurationMs);
+        Assert.IsTrue(HasAudio(Path.Combine(profile.Folder, "audio", meeting.Id.ToString())));
+    }
+
+    /// <summary>The raw WAVs of at least 2 s, or, once processing replaced them, the compressed file.</summary>
+    private static bool HasAudio(string folder)
+    {
+        try
         {
-            var path = Path.Combine(profile.Folder, "audio", meeting.Id.ToString(), file);
-            Assert.IsGreaterThanOrEqualTo(2.0, TestAudio.Duration(path).TotalSeconds, file);
+            return new[] { "me.wav", "others.wav" }.All(file => TestAudio.Duration(Path.Combine(folder, file)).TotalSeconds >= 2.0);
+        }
+        catch (IOException)
+        {
+            // The compressed file exists before the WAVs are deleted.
+            return File.Exists(Path.Combine(folder, "audio.m4a"));
         }
     }
 

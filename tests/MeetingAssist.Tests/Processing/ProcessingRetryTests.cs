@@ -91,7 +91,7 @@ public sealed class ProcessingRetryTests : ProcessingTestBase
     [TestMethod]
     public async Task MissingKeyWaitsForAKeyAndThenProcesses()
     {
-        Profile.ApiKeys.Clear();
+        ApiKeys.Clear();
         var id = AddMeeting(Start, Me(1000, 2000));
         AnswerTranscription("Eins");
         AnswerSummary("ok");
@@ -104,7 +104,7 @@ public sealed class ProcessingRetryTests : ProcessingTestBase
         Assert.AreEqual(0, Meeting(id).Attempt);
         Assert.IsEmpty(Stub.Requests);
 
-        Profile.StoreStubKey();
+        ApiKeys.Set("sk-test");
         await WaitForStatus(id, MeetingStatus.Done);
     }
 

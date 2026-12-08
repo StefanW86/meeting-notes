@@ -23,6 +23,8 @@ public abstract class ProcessingTestBase
 
     protected TestProfile Profile { get; private set; } = null!;
 
+    protected MemoryApiKeyStore ApiKeys { get; private set; } = null!;
+
     protected OpenAiStub Stub { get; private set; } = null!;
 
     protected FakeTimeProvider Time { get; private set; } = null!;
@@ -45,7 +47,7 @@ public abstract class ProcessingTestBase
     public void CreateProfile()
     {
         Profile = TestProfile.Create();
-        Profile.StoreStubKey();
+        ApiKeys = new MemoryApiKeyStore("sk-test");
         Stub = new OpenAiStub();
         Time = new FakeTimeProvider(Start);
         var database = new Database(Profile.Folder);
@@ -76,7 +78,7 @@ public abstract class ProcessingTestBase
 
     protected async Task<ProcessingQueue> StartQueueAsync(IApiKeyStore? apiKeys = null)
     {
-        apiKeys ??= Profile.ApiKeys;
+        apiKeys ??= ApiKeys;
         var processor = new MeetingProcessor(
             Meetings, Segments, Segmenter, new OpenAiClient(Stub.BaseUrl, apiKeys, timeout: null), Settings, Compressor, Time, Profile.Folder);
         var queue = new ProcessingQueue(processor, Meetings, apiKeys, Time, Profile.Folder);
