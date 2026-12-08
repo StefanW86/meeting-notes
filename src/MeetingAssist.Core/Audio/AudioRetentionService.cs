@@ -27,7 +27,8 @@ public sealed class AudioRetentionService(
         foreach (var meeting in meetings.List().Where(meeting => IsDue(meeting, days, now)))
         {
             var audio = new MeetingAudio(profileFolder, meeting.Id);
-            if (player.IsPlaying && player.Source?.StartsWith(audio.Folder, StringComparison.OrdinalIgnoreCase) == true)
+            // Open, playing or not: the bar would offer a deleted file. The player does not lock it, so only this check protects it.
+            if (player.Source is { } source && string.Equals(Path.GetDirectoryName(source), audio.Folder, StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }

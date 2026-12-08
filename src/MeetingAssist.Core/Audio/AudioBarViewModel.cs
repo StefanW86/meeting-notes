@@ -11,6 +11,7 @@ namespace MeetingAssist.Core.Audio;
 public sealed partial class AudioBarViewModel : ObservableObject, IDisposable
 {
     private readonly IAudioPlayer _player;
+    private readonly RecordingService _recording;
     private readonly IDispatcher _dispatcher;
     private readonly IStrings _strings;
     private readonly TimeProvider _time;
@@ -22,11 +23,13 @@ public sealed partial class AudioBarViewModel : ObservableObject, IDisposable
     public AudioBarViewModel(IAudioPlayer player, IDispatcher dispatcher, IStrings strings, TimeProvider time, string profileFolder, RecordingService recording)
     {
         _player = player;
+        _recording = recording;
         _strings = strings;
         _time = time;
         _profileFolder = profileFolder;
         _dispatcher = dispatcher;
         _player.Changed += OnPlayerChanged;
+        _recording.RecordingStarted += OnRecordingStarted;
     }
 
     /// <summary>False when the audio is deleted or missing; then only <see cref="DeleteInfo"/> shows.</summary>
@@ -54,6 +57,7 @@ public sealed partial class AudioBarViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         _player.Changed -= OnPlayerChanged;
+        _recording.RecordingStarted -= OnRecordingStarted;
         _player.Pause();
         _player.Close();
     }
@@ -118,6 +122,11 @@ public sealed partial class AudioBarViewModel : ObservableObject, IDisposable
         }
         else
         {
+            if (_player.Position >= _player.Duration)
+            {
+                _player.Seek(TimeSpan.Zero);
+            }
+
             _player.Play();
         }
     }
@@ -133,6 +142,8 @@ public sealed partial class AudioBarViewModel : ObservableObject, IDisposable
             _player.Close();
         }
     }
+
+    private void OnRecordingStarted(object? sender, EventArgs e) => _player.Pause();
 
     private void OnPlayerChanged(object? sender, EventArgs e) => _dispatcher.Post(Update);
 

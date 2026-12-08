@@ -266,7 +266,7 @@
               </ItemsRepeater.Layout>
               <ItemsRepeater.ItemTemplate>
                 <DataTemplate x:DataType="meetings:TranscriptLine">
-                  <Grid Background="Transparent" Tag="{x:Bind Id}" Tapped="OnLineTapped">
+                  <Grid Background="Transparent" Tag="{x:Bind Id}" Loaded="OnLineLoaded">
                     <Border
                         CornerRadius="4"
                         Background="{ThemeResource SubtleFillColorSecondaryBrush}"
@@ -294,7 +294,7 @@
                             Visibility="{x:Bind app:Visibilities.Invert(IsMe)}"
                             AutomationProperties.AutomationId="{x:Bind SpeakerAutomationId}" />
                       </StackPanel>
-                      <TextBlock Text="{x:Bind Text}" TextWrapping="Wrap" />
+                      <TextBlock Text="{x:Bind Text}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
                       <Button
                           Margin="0,8,0,0"
                           Tag="{x:Bind Id}"

@@ -35,6 +35,10 @@ public sealed partial class MeetingPage : Page
         }
     }
 
+    // Selectable text marks Tapped as handled; a plain click must still select the section, a drag to select must not.
+    private void OnLineLoaded(object sender, RoutedEventArgs e) =>
+        ((UIElement)sender).AddHandler(TappedEvent, new TappedEventHandler(OnLineTapped), handledEventsToo: true);
+
     private void OnLineTapped(object sender, TappedRoutedEventArgs e) => ViewModel.Audio.Select((long)((FrameworkElement)sender).Tag);
 
     private void OnPlaySegmentClick(object sender, RoutedEventArgs e) => ViewModel.Audio.PlaySegment((long)((FrameworkElement)sender).Tag);
