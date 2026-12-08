@@ -6,4 +6,5 @@ public enum RecordingStartResult
     AlreadyRecording,
     TargetProcessNotFound,
     MicrophoneNotFound,
+    Failed,
 }

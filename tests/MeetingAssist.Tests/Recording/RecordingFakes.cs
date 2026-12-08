@@ -19,7 +19,9 @@ internal sealed class FakeSession : IRecordingSession
 
     public void RaiseTrackFailed(Track track) => TrackFailed?.Invoke(this, track);
 
-    public Task<TimeSpan> StopAsync() => Task.FromResult(Elapsed);
+    public Exception? StopFailWith { get; set; }
+
+    public Task<TimeSpan> StopAsync() => StopFailWith is null ? Task.FromResult(Elapsed) : Task.FromException<TimeSpan>(StopFailWith);
 }
 
 internal sealed class FakeRecorder : IAudioRecorder
@@ -77,6 +79,8 @@ internal sealed class FakeDialogs : IDialogService
 {
     public List<RecordingStartResult> Shown { get; } = [];
 
+    public int StopFailedShown { get; private set; }
+
     public bool Retry { get; set; }
 
     public Action? OnShown { get; set; }
@@ -86,6 +90,12 @@ internal sealed class FakeDialogs : IDialogService
         Shown.Add(failure);
         OnShown?.Invoke();
         return Task.FromResult(Retry);
+    }
+
+    public Task ShowStopFailedAsync()
+    {
+        StopFailedShown++;
+        return Task.CompletedTask;
     }
 }
 

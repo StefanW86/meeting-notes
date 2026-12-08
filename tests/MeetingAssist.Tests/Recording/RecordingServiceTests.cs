@@ -31,6 +31,37 @@ public sealed class RecordingServiceTests : RecordingServiceTestBase
     }
 
     [TestMethod]
+    public async Task StartFailingWithAnyErrorRollsBackMeetingAndFolder()
+    {
+        Recorder.FailWith = new IOException("device busy");
+
+        var result = await Service.StartAsync();
+
+        Assert.AreEqual(RecordingStartResult.Failed, result);
+        Assert.IsFalse(Service.IsRecording);
+        Assert.IsEmpty(Meetings.List());
+        Assert.IsFalse(Directory.Exists(Recorder.Folder));
+        Recorder.FailWith = null;
+        Assert.AreEqual(RecordingStartResult.Started, await Service.StartAsync());
+    }
+
+    [TestMethod]
+    public async Task StopFailingStillEndsTheRecordingAndRethrows()
+    {
+        var stopped = new List<long>();
+        Service.RecordingStopped += (_, id) => stopped.Add(id);
+        await Service.StartAsync();
+        var id = Service.Current!.MeetingId;
+        Session.StopFailWith = new IOException("disk full");
+
+        await Assert.ThrowsExactlyAsync<IOException>(Service.StopAsync);
+
+        Assert.IsFalse(Service.IsRecording);
+        Assert.AreEqual(id, Assert.ContainsSingle(stopped));
+        Assert.AreEqual(MeetingStatus.Failed, Meetings.Get(id)!.Status);
+    }
+
+    [TestMethod]
     public async Task StartWhileRecordingIsRejected()
     {
         await Service.StartAsync();

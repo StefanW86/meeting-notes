@@ -69,6 +69,30 @@ public sealed class SidebarRecordingViewModelTests : RecordingServiceTestBase
     }
 
     [TestMethod]
+    public async Task FailedStopShowsMessageAndEndsRecordingState()
+    {
+        await viewModel.StartCommand.ExecuteAsync(null);
+        Session.StopFailWith = new IOException("disk full");
+
+        await viewModel.StopCommand.ExecuteAsync(null);
+
+        Assert.AreEqual(1, dialogs.StopFailedShown);
+        Assert.IsFalse(viewModel.IsRecording);
+        Assert.AreEqual(NavigationTarget.Recording, navigation.Visited[^1].Target);
+    }
+
+    [TestMethod]
+    public async Task FailedStartShowsTheStartFailedDialog()
+    {
+        Recorder.FailWith = new IOException("device busy");
+
+        await viewModel.StartCommand.ExecuteAsync(null);
+
+        Assert.AreEqual(RecordingStartResult.Failed, Assert.ContainsSingle(dialogs.Shown));
+        Assert.IsFalse(viewModel.IsRecording);
+    }
+
+    [TestMethod]
     public void ShowsHotkeyOfTheSettings()
     {
         Assert.AreEqual("Ctrl+Alt+R", viewModel.HotkeyText);
