@@ -168,9 +168,9 @@
     "REQ-33"
    ],
    "model": "sonnet",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "882e23f",
+   "notes": "Behoben: rohes HTML in der Zwischenablage maskiert (Markdig DisableHtml), Löschen verwirft offene Bearbeitungen, Sperre von Kopieren/Export/Bearbeiten beim Neu-Erzeugen, leere Kopier-Einträge deaktiviert. Auslegungen: Kopieren einzelner Teile ohne Titel/Datum; ungespeicherte Änderungen erst bei abweichendem Text; „Beides“ aktiv, wenn ein Teil Inhalt hat. Offen für UI-Walk: Sichtprüfung gegen Artboards (Bearbeiten-Zustände, Menü) nur per Screenshot ohne Artboard. Low: gemeinsamer „Kopiert“-Anzeiger kann bei zwei Kopiervorgängen die 2 s verkürzen; Markdown-Zeichen im Nutzertext wirken im HTML als Formatierung."
   },
   {
    "id": "T10",
