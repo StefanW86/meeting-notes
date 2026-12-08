@@ -147,7 +147,7 @@
                     AutomationProperties.AutomationId="RegenerateSummaryButton" />
                 <Button
                     x:Uid="EditButton"
-                    IsEnabled="{x:Bind ViewModel.CanEditSummary, Mode=OneWay}"
+                    IsEnabled="{x:Bind ViewModel.CanEdit, Mode=OneWay}"
                     Command="{x:Bind ViewModel.SummaryEdit.BeginCommand}"
                     AutomationProperties.AutomationId="EditSummaryButton" />
               </StackPanel>

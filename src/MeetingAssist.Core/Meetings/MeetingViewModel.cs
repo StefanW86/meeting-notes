@@ -52,7 +52,7 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
     public partial ProcessingViewModel? Processing { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanEditSummary))]
+    [NotifyPropertyChangedFor(nameof(CanEdit))]
     public partial bool IsRegenerating { get; private set; }
 
     /// <summary>Null when the last attempt to regenerate the summary worked.</summary>
@@ -133,7 +133,7 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
     /// <summary>Regenerating, copying and exporting wait until the editing is done.</summary>
     public bool CanShare => !SummaryEdit.IsEditing && !TranscriptEdit.IsEditing;
 
-    public bool CanEditSummary => !IsRegenerating;
+    public bool CanEdit => !IsRegenerating;
 
     public bool ShowProcessing => Processing is not null;
 

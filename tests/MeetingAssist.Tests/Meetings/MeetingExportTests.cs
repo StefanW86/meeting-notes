@@ -52,4 +52,22 @@ public sealed class MeetingExportTests
         StringAssert.Contains(html, "<h2>Titel</h2>");
         StringAssert.Contains(html, "<strong>fett</strong>");
     }
+
+    [TestMethod]
+    public void HtmlShowsRawHtmlFromTheTextsAsVisibleTextAndKeepsTheFormatting()
+    {
+        var lines = new TranscriptLine[] { new(1, "00:00:01", "Ich", true, "<script>alert(1)</script> <img src=\"http://x/y.png\">") };
+        var markdown = MeetingExport.ToMarkdown(ExportParts.Both, "Titel", Date, "## Plan\n- <b>fett</b>", lines);
+
+        var html = MeetingExport.ToHtml(markdown);
+
+        Assert.DoesNotContain("<script>", html);
+        Assert.DoesNotContain("<img", html);
+        Assert.DoesNotContain("<b>", html);
+        StringAssert.Contains(html, "&lt;script&gt;");
+        StringAssert.Contains(html, "&lt;b&gt;fett&lt;/b&gt;");
+        StringAssert.Contains(html, "<h3>Plan</h3>");
+        StringAssert.Contains(html, "<li>");
+        StringAssert.Contains(html, "<strong>[00:00:01] Ich:</strong>");
+    }
 }

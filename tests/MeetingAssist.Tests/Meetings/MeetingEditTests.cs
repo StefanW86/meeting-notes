@@ -233,4 +233,77 @@ public sealed class MeetingEditTests : MeetingsTestBase
         Assert.AreEqual(2, Dialogs.DiscardPrompts);
         Assert.IsFalse(viewModel.HasUnsavedChanges);
     }
+
+    [TestMethod]
+    public async Task CopyingTheTranscriptPutsOnlyTheTranscriptOnTheClipboard()
+    {
+        var viewModel = Open(AddDone());
+
+        var copying = viewModel.CopyTranscriptCommand.ExecuteAsync(null);
+        Time.Advance(TimeSpan.FromSeconds(2));
+        await copying;
+
+        Assert.AreEqual("**[00:00:01] Ich:** Guten Tag\n\n**[00:00:05] Andere:** Hallo\n\n**[00:00:09] Ich:** Drittens", Clipboard.Text);
+    }
+
+    [TestMethod]
+    public void CopyingTheSummaryIsOffWithoutSummaryAndTheTranscriptOffWithoutText()
+    {
+        var id = AddDone();
+        Meetings.SetSummary(id, string.Empty);
+        var withoutSummary = Open(id);
+        Assert.IsFalse(withoutSummary.CopySummaryCommand.CanExecute(null));
+        Assert.IsTrue(withoutSummary.CopyTranscriptCommand.CanExecute(null));
+        Assert.IsTrue(withoutSummary.CopyBothCommand.CanExecute(null));
+
+        Segments.Replace(id, [Seg(Track.Me, 1000, string.Empty)]);
+        Meetings.SetSummary(id, Summary);
+        var withoutText = Open(id);
+        Assert.IsTrue(withoutText.CopySummaryCommand.CanExecute(null));
+        Assert.IsFalse(withoutText.CopyTranscriptCommand.CanExecute(null));
+        Assert.IsTrue(withoutText.CopyBothCommand.CanExecute(null));
+    }
+
+    [TestMethod]
+    public async Task EverythingButDeletingIsOffWhileTheSummaryIsRegenerated()
+    {
+        var viewModel = Open(AddDone());
+        Stub.Enqueue("/v1/responses", 200, JsonSerializer.Serialize(new { output = new[] { new { type = "message", content = new[] { new { type = "output_text", text = "## Neu" } } } } }), delay: TimeSpan.FromMilliseconds(300));
+
+        var regenerating = viewModel.RegenerateSummaryCommand.ExecuteAsync(null);
+
+        Assert.IsTrue(viewModel.IsRegenerating);
+        Assert.IsFalse(viewModel.CanEdit);
+        Assert.IsFalse(viewModel.CanShare);
+        Assert.IsFalse(viewModel.CopyBothCommand.CanExecute(null));
+        Assert.IsFalse(viewModel.CopySummaryCommand.CanExecute(null));
+        Assert.IsFalse(viewModel.CopyTranscriptCommand.CanExecute(null));
+        Assert.IsFalse(viewModel.ExportCommand.CanExecute(null));
+        Assert.IsFalse(viewModel.RegenerateSummaryCommand.CanExecute(null));
+        await regenerating;
+        Assert.IsTrue(viewModel.CanEdit);
+        Assert.IsTrue(viewModel.CanShare);
+        Assert.IsTrue(viewModel.CopyBothCommand.CanExecute(null));
+        Assert.IsTrue(viewModel.ExportCommand.CanExecute(null));
+        Assert.IsTrue(viewModel.RegenerateSummaryCommand.CanExecute(null));
+    }
+
+    [TestMethod]
+    public async Task DeletingDiscardsOpenEditsWithoutAskingAgain()
+    {
+        var id = AddDone();
+        var viewModel = Open(id);
+        viewModel.SummaryEdit.BeginCommand.Execute(null);
+        viewModel.SummaryEdit.Text = "geändert";
+        Dialogs.ConfirmDelete = true;
+        Dialogs.ConfirmDiscard = false;
+
+        await viewModel.DeleteCommand.ExecuteAsync(null);
+
+        Assert.IsNull(Meetings.Get(id));
+        Assert.IsFalse(viewModel.HasUnsavedChanges);
+        Assert.IsFalse(viewModel.SummaryEdit.IsEditing);
+        Assert.IsTrue(await viewModel.ConfirmLeaveAsync());
+        Assert.AreEqual(0, Dialogs.DiscardPrompts);
+    }
 }
