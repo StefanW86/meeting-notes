@@ -49,6 +49,8 @@ public abstract class MeetingsTestBase
 
     internal FakeAudioPlayer Player { get; private set; } = null!;
 
+    internal RecordingService Recording { get; private set; } = null!;
+
     [TestInitialize]
     public void CreateProfile()
     {
@@ -59,6 +61,7 @@ public abstract class MeetingsTestBase
         Settings = new SettingsStore(database);
         Time = new FakeTimeProvider(Now);
         Player = new FakeAudioPlayer();
+        Recording = new RecordingService(Meetings, Settings, new FakeRecorder(), new FakeLocator(), new FakeWindowTitle(), new FakeDevices(), Time, _profile.Folder);
         Queue = new FakeQueue();
         Dialogs = new FakeDialogs();
         Navigation = new FakeNavigation();
@@ -104,5 +107,6 @@ public abstract class MeetingsTestBase
         new OpenAiClient(Stub.BaseUrl, Keys, timeout: null),
         Clipboard,
         SaveDialog,
-        Player);
+        Player,
+        Recording);
 }

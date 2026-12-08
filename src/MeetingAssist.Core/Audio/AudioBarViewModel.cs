@@ -19,7 +19,7 @@ public sealed partial class AudioBarViewModel : ObservableObject, IDisposable
     private string? _opened;
     private long? _selectedId;
 
-    public AudioBarViewModel(IAudioPlayer player, IDispatcher dispatcher, IStrings strings, TimeProvider time, string profileFolder)
+    public AudioBarViewModel(IAudioPlayer player, IDispatcher dispatcher, IStrings strings, TimeProvider time, string profileFolder, RecordingService recording)
     {
         _player = player;
         _strings = strings;

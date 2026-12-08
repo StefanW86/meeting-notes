@@ -23,7 +23,7 @@ public sealed class AudioBarViewModelTests : MeetingsTestBase
     public void CreateBar()
     {
         _player = new FakeAudioPlayer();
-        _bar = new AudioBarViewModel(_player, new InlineDispatcher(), ResxStrings.Instance, Time, ProfileFolder);
+        _bar = new AudioBarViewModel(_player, new InlineDispatcher(), ResxStrings.Instance, Time, ProfileFolder, Recording);
     }
 
     private Meeting AddDone(bool withFile = true)
@@ -114,6 +114,32 @@ public sealed class AudioBarViewModelTests : MeetingsTestBase
         _bar.PlayPauseCommand.Execute(null);
 
         CollectionAssert.AreEqual(new[] { "Play", "Pause" }, _player.Calls.Skip(1).ToArray());
+    }
+
+    [TestMethod]
+    public async Task StartingARecordingPausesThePlayback()
+    {
+        _bar.Refresh(AddDone(), 30, _lines);
+        _bar.PlayPauseCommand.Execute(null);
+
+        await Recording.StartAsync();
+
+        Assert.IsFalse(_player.IsPlaying);
+        _bar.Dispose();
+        _player.Calls.Clear();
+        await Recording.StopAsync();
+        Assert.IsEmpty(_player.Calls);
+    }
+
+    [TestMethod]
+    public void PlayingAfterTheEndStartsFromTheBeginning()
+    {
+        _bar.Refresh(AddDone(), 30, _lines);
+        _player.Position = _player.Duration;
+
+        _bar.PlayPauseCommand.Execute(null);
+
+        CollectionAssert.AreEqual(new[] { "Seek 00:00:00", "Play" }, _player.Calls.Skip(1).ToArray());
     }
 
     [TestMethod]

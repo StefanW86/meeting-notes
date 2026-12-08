@@ -38,4 +38,25 @@ public sealed class MediaAudioPlayerTests
         Assert.AreEqual(20, player.Duration.TotalSeconds, 0.3);
         Assert.IsFalse(player.IsPlaying);
     }
+
+    [TestMethod]
+    public void DoesNotLockTheFileItPlaysSoTheRetentionServiceMustGuardIt()
+    {
+        using var profile = TestProfile.Create();
+        var me = Path.Combine(profile.Folder, "me.wav");
+        var others = Path.Combine(profile.Folder, "others.wav");
+        var folder = Directory.CreateDirectory(Path.Combine(profile.Folder, "audio")).FullName;
+        var audio = Path.Combine(folder, "audio.m4a");
+        TestAudio.WriteWav(me, (440, 2));
+        TestAudio.WriteWav(others, (1000, 2));
+        new AacAudioCompressor().Compress(me, others, audio);
+        using var player = new MediaAudioPlayer();
+
+        player.Open(audio);
+        player.Play();
+        Thread.Sleep(1000);
+
+        Directory.Delete(folder, recursive: true);
+        Assert.IsFalse(Directory.Exists(folder), "The folder of a playing file is gone after the delete.");
+    }
 }

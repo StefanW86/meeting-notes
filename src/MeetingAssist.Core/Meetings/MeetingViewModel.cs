@@ -88,7 +88,8 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         IOpenAiClient openAi,
         IClipboard clipboard,
         IFileSaveDialog fileSave,
-        IAudioPlayer player)
+        IAudioPlayer player,
+        RecordingService recording)
     {
         _id = meetingId;
         _meetings = meetings;
@@ -104,7 +105,7 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         _openAi = openAi;
         _clipboard = clipboard;
         _fileSave = fileSave;
-        Audio = new AudioBarViewModel(player, dispatcher, strings, time, _profileFolder);
+        Audio = new AudioBarViewModel(player, dispatcher, strings, time, _profileFolder, recording);
         SummaryEdit = new SummaryEditViewModel(() => Summary, text =>
         {
             _meetings.SetSummary(_id, text, edited: true);

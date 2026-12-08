@@ -90,6 +90,36 @@ public sealed class AudioRetentionServiceTests : MeetingsTestBase
         Assert.IsTrue(HasAudio(id));
         _player.IsPlaying = false;
         service.Check();
+        Assert.IsTrue(HasAudio(id));
+        _player.Close();
+        service.Check();
+
+        Assert.IsFalse(HasAudio(id));
+    }
+
+    [TestMethod]
+    public void KeepsAnOpenPausedAudioUntilItIsClosed()
+    {
+        var id = AddProcessed(daysAgo: 31);
+        _player.Open(new MeetingAudio(ProfileFolder, id).Compressed);
+        var service = Service;
+
+        service.Check();
+        Assert.IsTrue(HasAudio(id));
+        _player.Close();
+        service.Check();
+
+        Assert.IsFalse(HasAudio(id));
+    }
+
+    [TestMethod]
+    public void AnotherMeetingWhoseIdStartsWithTheSameDigitsDoesNotHoldTheAudio()
+    {
+        var id = AddProcessed(daysAgo: 31);
+        _player.Open(new MeetingAudio(ProfileFolder, id * 10 + 2).Compressed);
+        _player.IsPlaying = true;
+
+        Service.Check();
 
         Assert.IsFalse(HasAudio(id));
     }
