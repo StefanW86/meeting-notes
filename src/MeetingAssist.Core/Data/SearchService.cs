@@ -63,6 +63,12 @@ public sealed class SearchService(Database database) : ISearchService
         var plain = marked.Replace(MarkStart.ToString(), "").Replace(MarkEnd.ToString(), "");
         var plainMatch = marked[..start].Count(c => c is not MarkStart and not MarkEnd);
         var from = Math.Clamp(plainMatch - (SnippetLength - matchLength) / 2, 0, Math.Max(plain.Length - SnippetLength, 0));
+        // A snippet that starts inside a word would show the word's rest as a word start.
+        while (from > 0 && from < plainMatch && char.IsLetterOrDigit(plain[from - 1]))
+        {
+            from++;
+        }
+
         var snippet = plain.Substring(from, Math.Min(SnippetLength, plain.Length - from));
         return new SearchHit(meetingId, kind, segmentId, snippet, plainMatch - from, matchLength);
     }

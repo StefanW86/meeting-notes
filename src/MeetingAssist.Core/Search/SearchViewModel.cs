@@ -78,6 +78,8 @@ public sealed partial class SearchViewModel : ObservableObject
     {
         if (IsActive)
         {
+            _timer?.Dispose();
+            _timer = null;
             Run();
         }
     }
@@ -125,20 +127,30 @@ public sealed partial class SearchViewModel : ObservableObject
         var meetings = _meetings.List().Where(meeting => meeting.Status != MeetingStatus.Recording).ToDictionary(meeting => meeting.Id);
         var found = _search.Search(query).Where(hit => meetings.ContainsKey(hit.MeetingId)).ToList();
         var segments = new Dictionary<long, IReadOnlyList<Segment>>();
-        Hits.Clear();
+        var items = new List<SearchHitItem>();
         foreach (var hit in found.Take(MaxHits))
         {
             var meeting = meetings[hit.MeetingId];
             // A segment that was replaced since the search is skipped.
             if (Location(meeting, hit, segments) is { } location)
             {
-                Hits.Add(new SearchHitItem(meeting, hit.Kind, hit.SegmentId, location, hit.Snippet, SearchHighlighter.FindRanges(hit.Snippet, query), Hits.Count));
+                items.Add(new SearchHitItem(meeting, hit.Kind, hit.SegmentId, location, hit.Snippet, SearchHighlighter.FindRanges(hit.Snippet, query), items.Count));
             }
         }
 
-        var meetingCount = Hits.Select(hit => hit.Meeting.Id).Distinct().Count();
-        SummaryText = Hits.Count == 0 ? string.Empty : _strings.Format(meetingCount == 1 ? "Search_CountOneMeeting" : "Search_CountMeetings", Hits.Count, meetingCount);
-        ShowNoResults = Hits.Count == 0;
+        // An unchanged result keeps the rows, so that the list does not jump back to the top.
+        if (!Hits.SequenceEqual(items, HitComparer.Instance))
+        {
+            Hits.Clear();
+            foreach (var item in items)
+            {
+                Hits.Add(item);
+            }
+        }
+
+        var meetingCount = items.Select(hit => hit.Meeting.Id).Distinct().Count();
+        SummaryText = items.Count == 0 ? string.Empty : _strings.Format(meetingCount == 1 ? "Search_CountOneMeeting" : "Search_CountMeetings", items.Count, meetingCount);
+        ShowNoResults = items.Count == 0;
         NoResultsText = _strings.Format("Search_NoResults", query);
         ShowMore = found.Count > MaxHits;
         ActiveQuery = query;
@@ -172,5 +184,17 @@ public sealed partial class SearchViewModel : ObservableObject
             default:
                 return _strings.Format("Search_LocationTitle", date);
         }
+    }
+
+    private sealed class HitComparer : IEqualityComparer<SearchHitItem>
+    {
+        public static readonly HitComparer Instance = new();
+
+        public bool Equals(SearchHitItem? x, SearchHitItem? y) =>
+            x is not null && y is not null
+            && x.Meeting == y.Meeting && x.Kind == y.Kind && x.SegmentId == y.SegmentId
+            && x.Location == y.Location && x.Snippet == y.Snippet && x.Highlights.SequenceEqual(y.Highlights);
+
+        public int GetHashCode(SearchHitItem obj) => HashCode.Combine(obj.Meeting.Id, obj.Kind, obj.SegmentId, obj.Snippet);
     }
 }
