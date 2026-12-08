@@ -1,8 +1,64 @@
+using MeetingAssist.Core.Model;
+
 namespace MeetingAssist.Core.Segmentation;
 
+/// <summary>Splits the tracks at speech pauses into segments to transcribe.</summary>
 public sealed class Segmenter(ISpeechDetector detector) : ISegmenter
 {
-    public static IReadOnlyList<SegmentRange> FromSpeech(IReadOnlyList<SpeechRange> me, long meLengthMs, IReadOnlyList<SpeechRange> others, long othersLengthMs) => throw new NotImplementedException();
+    private const long MinSpeechMs = 250;
+    private const long JoinPauseMs = 1000;
+    private const long PaddingMs = 200;
+    private const long MaxSegmentMs = 120_000;
 
-    public IReadOnlyList<SegmentRange> Segment(string mePath, string othersPath) => throw new NotImplementedException(detector.ToString());
+    public IReadOnlyList<SegmentRange> Segment(string mePath, string othersPath) =>
+        FromSpeech(detector.Detect(mePath), PcmWav.LengthMs(mePath), detector.Detect(othersPath), PcmWav.LengthMs(othersPath));
+
+    /// <summary>Applies the segment rules to the speech of each track and orders the segments by start, <see cref="Track.Me"/> first.</summary>
+    public static IReadOnlyList<SegmentRange> FromSpeech(IReadOnlyList<SpeechRange> me, long meLengthMs, IReadOnlyList<SpeechRange> others, long othersLengthMs) =>
+    [
+        .. TrackSegments(Track.Me, me, meLengthMs)
+            .Concat(TrackSegments(Track.Others, others, othersLengthMs))
+            .OrderBy(segment => segment.StartMs)
+            .ThenBy(segment => segment.Track),
+    ];
+
+    private static IEnumerable<SegmentRange> TrackSegments(Track track, IReadOnlyList<SpeechRange> speech, long lengthMs)
+    {
+        var groups = new List<List<SpeechRange>>();
+        foreach (var range in speech.Where(range => range.EndMs - range.StartMs >= MinSpeechMs))
+        {
+            if (groups.Count > 0 && range.StartMs - groups[^1][^1].EndMs < JoinPauseMs)
+            {
+                groups[^1].Add(range);
+            }
+            else
+            {
+                groups.Add([range]);
+            }
+        }
+
+        // Joined groups are at least a second apart, so the padding never reaches the neighbour.
+        return groups.SelectMany(group => Split(
+            track,
+            Math.Max(0, group[0].StartMs - PaddingMs),
+            Math.Min(lengthMs, group[^1].EndMs + PaddingMs),
+            group));
+    }
+
+    private static IEnumerable<SegmentRange> Split(Track track, long startMs, long endMs, List<SpeechRange> speech)
+    {
+        if (endMs - startMs <= MaxSegmentMs)
+        {
+            return [new SegmentRange(track, startMs, endMs)];
+        }
+
+        if (speech.Count < 2)
+        {
+            return Split(track, startMs, startMs + MaxSegmentMs, speech).Concat(Split(track, startMs + MaxSegmentMs, endMs, speech));
+        }
+
+        var cut = Enumerable.Range(1, speech.Count - 1).MaxBy(i => speech[i].StartMs - speech[i - 1].EndMs);
+        var cutMs = (speech[cut - 1].EndMs + speech[cut].StartMs) / 2;
+        return Split(track, startMs, cutMs, speech[..cut]).Concat(Split(track, cutMs, endMs, speech[cut..]));
+    }
 }

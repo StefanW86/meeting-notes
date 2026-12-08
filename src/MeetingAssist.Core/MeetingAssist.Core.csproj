@@ -5,5 +5,9 @@
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Segmentation\Models\silero_vad.onnx" LogicalName="silero_vad.onnx" />
   </ItemGroup>
 </Project>
