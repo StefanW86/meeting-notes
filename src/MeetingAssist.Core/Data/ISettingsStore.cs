@@ -1,0 +1,21 @@
+namespace MeetingAssist.Core.Data;
+
+public interface ISettingsStore
+{
+    string MicrophoneDeviceId { get; set; }
+
+    string Hotkey { get; set; }
+
+    /// <exception cref="ArgumentOutOfRangeException">The value is not one of <see cref="SettingsDefaults.AllowedRetentionDays"/>.</exception>
+    int AudioRetentionDays { get; set; }
+
+    bool StartWithWindows { get; set; }
+
+    bool KeepRunningInTray { get; set; }
+
+    /// <summary>Reads as the default when blank.</summary>
+    string ConsentText { get; set; }
+
+    /// <summary>Reads as the default when blank.</summary>
+    string SummaryPrompt { get; set; }
+}

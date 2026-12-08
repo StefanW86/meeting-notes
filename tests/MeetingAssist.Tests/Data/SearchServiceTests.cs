@@ -46,9 +46,11 @@ public sealed class SearchServiceTests : DataTestBase
     [TestMethod]
     public void AllWordsMustOccur()
     {
+        var both = MeetingWithSegments("Klärung", Day1.AddDays(3), Seg(Track.Me, 0, "Frage zur Lizenz offen"));
+
         var hits = Search.Search("lizenz frage");
 
-        Assert.AreEqual(_summaryMeeting, hits.Single().MeetingId);
+        Assert.AreEqual(both, hits.Single().MeetingId);
     }
 
     [TestMethod]
@@ -74,15 +76,15 @@ public sealed class SearchServiceTests : DataTestBase
     [TestMethod]
     public void HitCarriesSegmentAndShortSnippetWithMatchPosition()
     {
-        var longText = string.Concat(Enumerable.Repeat("fuellwort ", 30)) + "Lizenzabteilung " + string.Concat(Enumerable.Repeat("ende ", 30));
+        var longText = string.Concat(Enumerable.Repeat("fuellwort ", 30)) + "Quartalsplanung " + string.Concat(Enumerable.Repeat("ende ", 30));
         var id = MeetingWithSegments("Lang", Day1.AddDays(5), Seg(Track.Others, 7000, longText));
 
-        var hit = Search.Search("lizenzab").Single();
+        var hit = Search.Search("quartals").Single();
 
         Assert.AreEqual(id, hit.MeetingId);
         Assert.AreEqual(Segments.GetByMeeting(id).Single().Id, hit.SegmentId);
         Assert.IsLessThanOrEqualTo(90, hit.Snippet.Length);
-        Assert.AreEqual("Lizenzab", hit.Snippet.Substring(hit.MatchStart, 8));
+        Assert.AreEqual("Quartals", hit.Snippet.Substring(hit.MatchStart, 8));
         Assert.IsGreaterThanOrEqualTo(8, hit.MatchLength);
     }
 
