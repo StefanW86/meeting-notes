@@ -89,6 +89,18 @@ public sealed class SearchServiceTests : DataTestBase
     }
 
     [TestMethod]
+    public void SnippetStartsAtAWordStart()
+    {
+        var longText = string.Concat(Enumerable.Repeat("fuellwort ", 30)) + "Quartalsplanung " + string.Concat(Enumerable.Repeat("ende ", 30));
+        MeetingWithSegments("Lang", Day1.AddDays(5), Seg(Track.Others, 7000, longText));
+
+        var hit = Search.Search("quartals").Single();
+
+        Assert.StartsWith("fuellwort", hit.Snippet);
+        Assert.AreEqual("Quartals", hit.Snippet.Substring(hit.MatchStart, 8));
+    }
+
+    [TestMethod]
     public void ChangedSegmentTextReplacesOldHit()
     {
         var segment = Segments.GetByMeeting(_segmentMeeting).Single();

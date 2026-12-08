@@ -215,6 +215,48 @@ public sealed class SearchViewModelTests : MeetingsTestBase
     }
 
     [TestMethod]
+    public void KeepsTheHitListWhenAMeetingChangesWithoutChangingTheResult()
+    {
+        var id = AddWithSegments("Planung", Now, Seg(Track.Me, 0, "Lizenz offen"), Seg(Track.Others, 5000, "Lizenz geklärt"));
+        Type("lizenz");
+        var before = Search.Hits.ToList();
+        var changes = 0;
+        Search.Hits.CollectionChanged += (_, _) => changes++;
+
+        Queue.Raise(id);
+
+        Assert.AreEqual(0, changes);
+        CollectionAssert.AreEqual(before, Search.Hits.ToList());
+        Assert.IsTrue(before.Zip(Search.Hits).All(pair => ReferenceEquals(pair.First, pair.Second)));
+    }
+
+    [TestMethod]
+    public void RefreshReplacesTheHitsWhenTheResultChanged()
+    {
+        var id = AddWithSegments("Planung", Now, Seg(Track.Me, 0, "Lizenz offen"));
+        Type("lizenz");
+
+        Segments.Replace(id, [Seg(Track.Me, 0, "Lizenz offen"), Seg(Track.Others, 5000, "Lizenz geklärt")]);
+        Queue.Raise(id);
+
+        Assert.HasCount(2, Search.Hits);
+    }
+
+    [TestMethod]
+    public void RefreshSearchesOnceEvenWhileTheWaitIsRunning()
+    {
+        var id = AddWithSegments("Planung", Now, Seg(Track.Me, 0, "Lizenz offen"));
+        Type("lizenz");
+        SearchCalls.Queries.Clear();
+
+        Search.Query = "lizenz offen";
+        Queue.Raise(id);
+        Time.Advance(Pause);
+
+        CollectionAssert.AreEqual(new[] { "lizenz offen" }, SearchCalls.Queries);
+    }
+
+    [TestMethod]
     public void ReloadsTheHitsWhenAMeetingChangesDuringTheSearch()
     {
         AddWithSegments("Planung", Now, Seg(Track.Me, 0, "Lizenz offen"));
