@@ -24,4 +24,10 @@
   <data name="SettingsButtonText.Text" xml:space="preserve">
     <value>Einstellungen</value>
   </data>
+  <data name="Sidebar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Seitenleiste</value>
+  </data>
+  <data name="ContentFrame.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Inhalt</value>
+  </data>
 </root>

@@ -16,9 +16,11 @@
     </Grid.ColumnDefinitions>
     <TitleBar x:Name="AppTitleBar" x:Uid="AppTitleBar" Grid.ColumnSpan="2" />
     <Grid
+        x:Uid="Sidebar"
         Grid.Row="1"
-        Padding="8"
-        AutomationProperties.AutomationId="Sidebar">
+        Padding="12,4,12,12"
+        AutomationProperties.AutomationId="Sidebar"
+        AutomationProperties.LandmarkType="Navigation">
       <Button
           x:Uid="SettingsButton"
           HorizontalAlignment="Stretch"
@@ -35,6 +37,7 @@
     </Grid>
     <Frame
         x:Name="ContentFrame"
+        x:Uid="ContentFrame"
         x:FieldModifier="public"
         Grid.Row="1"
         Grid.Column="1"
@@ -42,6 +45,7 @@
         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
         BorderThickness="1,1,0,0"
         CornerRadius="8,0,0,0"
-        AutomationProperties.AutomationId="ContentFrame" />
+        AutomationProperties.AutomationId="ContentFrame"
+        AutomationProperties.LandmarkType="Main" />
   </Grid>
 </Window>

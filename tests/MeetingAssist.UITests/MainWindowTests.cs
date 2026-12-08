@@ -34,7 +34,8 @@ public sealed class MainWindowTests
         using var profile = TestProfile.Create();
         using var app = AppDriver.Launch(profile, new Dictionary<string, string> { ["MEETINGASSIST_THEME"] = theme });
 
-        var brightness = AverageBrightness(Capture.Element(app.Element("ContentFrame")).Bitmap);
+        using var image = Capture.Element(app.Element("ContentFrame"));
+        var brightness = AverageBrightness(image.Bitmap);
 
         if (theme == "Dark")
         {

@@ -8,5 +8,17 @@ public sealed record AppEnvironment(string ProfileFolder, ThemeOverride? Theme)
 
     /// <param name="packagedLocalFolder">The package's local data folder, or null when running unpackaged.</param>
     public static AppEnvironment Read(Func<string, string?> getVariable, string? packagedLocalFolder)
-        => throw new NotImplementedException();
+    {
+        var profile = getVariable(ProfileVariable);
+        if (string.IsNullOrEmpty(profile))
+        {
+            profile = packagedLocalFolder ?? Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MeetingAssist");
+        }
+
+        ThemeOverride? theme = Enum.TryParse<ThemeOverride>(getVariable(ThemeVariable), ignoreCase: true, out var parsed)
+            ? parsed
+            : null;
+        return new AppEnvironment(profile, theme);
+    }
 }
