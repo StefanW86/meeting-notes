@@ -59,7 +59,7 @@ public sealed class RecordingService(
             Current = new RecordingInfo(
                 meetingId.Value, title, fromTeams, startedAt, MicrophoneName(session.UsedFallbackMicrophone), session.UsedFallbackMicrophone);
         }
-        catch (Exception exception) when (exception is TargetProcessNotFoundException or MicrophoneNotFoundException)
+        catch (Exception exception)
         {
             if (meetingId is { } id)
             {
@@ -70,9 +70,12 @@ public sealed class RecordingService(
                 }
             }
 
-            return exception is TargetProcessNotFoundException
-                ? RecordingStartResult.TargetProcessNotFound
-                : RecordingStartResult.MicrophoneNotFound;
+            return exception switch
+            {
+                TargetProcessNotFoundException => RecordingStartResult.TargetProcessNotFound,
+                MicrophoneNotFoundException => RecordingStartResult.MicrophoneNotFound,
+                _ => RecordingStartResult.Failed,
+            };
         }
         finally
         {
@@ -83,17 +86,29 @@ public sealed class RecordingService(
         return RecordingStartResult.Started;
     }
 
-    /// <summary>Ends both tracks, stores duration and status "Queued".</summary>
+    /// <summary>Ends both tracks, stores duration and status "Queued". On an error the recording ends anyway, the meeting becomes "Failed" and the error is rethrown.</summary>
     public async Task<Meeting> StopAsync()
     {
         var session = _session ?? throw new InvalidOperationException("No recording is running.");
         var id = Current!.MeetingId;
-        var duration = await session.StopAsync();
-        meetings.SetDuration(id, (long)duration.TotalMilliseconds);
-        meetings.SetStatus(id, MeetingStatus.Queued);
-        _session = null;
-        Current = null;
-        RecordingStopped?.Invoke(this, id);
+        try
+        {
+            var duration = await session.StopAsync();
+            meetings.SetDuration(id, (long)duration.TotalMilliseconds);
+            meetings.SetStatus(id, MeetingStatus.Queued);
+        }
+        catch
+        {
+            meetings.SetStatus(id, MeetingStatus.Failed);
+            throw;
+        }
+        finally
+        {
+            _session = null;
+            Current = null;
+            RecordingStopped?.Invoke(this, id);
+        }
+
         return meetings.Get(id)!;
     }
 

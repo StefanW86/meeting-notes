@@ -105,6 +105,21 @@
   <data name="MicNotFoundDialog_Content" xml:space="preserve">
     <value>Schließe ein Mikrofon an oder wähle eines in den Einstellungen.</value>
   </data>
+  <data name="StartFailedDialog_Title" xml:space="preserve">
+    <value>Aufnahme konnte nicht starten</value>
+  </data>
+  <data name="StartFailedDialog_Content" xml:space="preserve">
+    <value>Beim Start der Aufnahme ist ein Fehler aufgetreten. Es wurde nichts aufgenommen und kein Meeting angelegt.</value>
+  </data>
+  <data name="StopFailedDialog_Title" xml:space="preserve">
+    <value>Aufnahme konnte nicht sauber beendet werden</value>
+  </data>
+  <data name="StopFailedDialog_Content" xml:space="preserve">
+    <value>Beim Beenden der Aufnahme ist ein Fehler aufgetreten. Das Meeting ist als fehlgeschlagen markiert.</value>
+  </data>
+  <data name="DialogClose" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
   <data name="DialogRetry" xml:space="preserve">
     <value>Erneut versuchen</value>
   </data>

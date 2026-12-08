@@ -15,6 +15,7 @@ public sealed class DialogService(Func<XamlRoot> xamlRoot) : IDialogService
         {
             RecordingStartResult.TargetProcessNotFound => ("TeamsNotFound", "TeamsNotFoundDialog"),
             RecordingStartResult.MicrophoneNotFound => ("MicNotFound", "MicNotFoundDialog"),
+            RecordingStartResult.Failed => ("StartFailed", "StartFailedDialog"),
             _ => throw new ArgumentOutOfRangeException(nameof(failure), failure, null),
         };
         var resources = new ResourceLoader();
@@ -29,5 +30,19 @@ public sealed class DialogService(Func<XamlRoot> xamlRoot) : IDialogService
         };
         AutomationProperties.SetAutomationId(dialog, automationId);
         return await dialog.ShowAsync() == ContentDialogResult.Primary;
+    }
+
+    public async Task ShowStopFailedAsync()
+    {
+        var resources = new ResourceLoader();
+        var dialog = new ContentDialog
+        {
+            XamlRoot = xamlRoot(),
+            Title = resources.GetString("StopFailedDialog_Title"),
+            Content = resources.GetString("StopFailedDialog_Content"),
+            CloseButtonText = resources.GetString("DialogClose"),
+        };
+        AutomationProperties.SetAutomationId(dialog, "StopFailedDialog");
+        await dialog.ShowAsync();
     }
 }

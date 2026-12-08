@@ -60,8 +60,15 @@ public sealed partial class SidebarRecordingViewModel : ObservableObject
     [RelayCommand]
     private async Task StopAsync()
     {
-        var meeting = await _service.StopAsync();
-        _navigation.NavigateTo(NavigationTarget.Meeting, meeting);
+        try
+        {
+            var meeting = await _service.StopAsync();
+            _navigation.NavigateTo(NavigationTarget.Meeting, meeting);
+        }
+        catch (Exception)
+        {
+            await _dialogs.ShowStopFailedAsync();
+        }
     }
 
     private static string Format(TimeSpan elapsed) => $"{(int)elapsed.TotalHours:00}:{elapsed.Minutes:00}:{elapsed.Seconds:00}";
