@@ -29,7 +29,7 @@ public sealed class TimelineWavWriterTests
     }
 
     [TestMethod]
-    public void BurstAfterADelayDoesNotPushTheTrackBeyondTheClock()
+    public void PacketsDeliveredLateKeepTheirCaptureTimeAndLoseNothing()
     {
         using var profile = TestProfile.Create();
         var path = Path.Combine(profile.Folder, "track.wav");
@@ -37,14 +37,33 @@ public sealed class TimelineWavWriterTests
 
         using (var writer = new TimelineWavWriter(path, time))
         {
+            var captureStart = time.GetTimestamp();
             time.Advance(TimeSpan.FromMilliseconds(300));
             for (var i = 0; i < 30; i++)
             {
-                writer.Write(TestAudio.Pcm(440, 0.01));
+                writer.Write(TestAudio.Pcm(440, 0.01), captureStart + (i * time.TimestampFrequency / 100));
             }
         }
 
-        Assert.AreEqual(0.3, TestAudio.Duration(path).TotalSeconds, 0.1);
+        Assert.AreEqual(0.3, TestAudio.Duration(path).TotalSeconds, 0.02);
+        Assert.IsGreaterThan(0.1, TestAudio.Peak(path, 0, 0.02));
+    }
+
+    [TestMethod]
+    public void DataDeliveredInOneCallIsKeptCompletely()
+    {
+        using var profile = TestProfile.Create();
+        var path = Path.Combine(profile.Folder, "track.wav");
+        var time = new FakeTimeProvider();
+
+        using (var writer = new TimelineWavWriter(path, time))
+        {
+            var captureStart = time.GetTimestamp();
+            time.Advance(TimeSpan.FromSeconds(1));
+            writer.Write(TestAudio.Pcm(440, 1), captureStart);
+        }
+
+        Assert.AreEqual(1.0, TestAudio.Duration(path).TotalSeconds, 0.02);
     }
 
     [TestMethod]
