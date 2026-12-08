@@ -1,0 +1,55 @@
+using MeetingAssist.Core.Meetings;
+
+namespace MeetingAssist.Tests.Meetings;
+
+[TestClass]
+public sealed class MeetingExportTests
+{
+    private const string Date = "Dienstag, 8. Dezember 2026 · 10:00–10:52";
+
+    private static readonly TranscriptLine[] Lines =
+    [
+        new(1, "00:00:01", "Ich", true, "Guten Tag"),
+        new(2, "00:00:03", "Andere", false, string.Empty),
+        new(3, "00:00:05", "Andere", false, "Hallo"),
+    ];
+
+    [TestMethod]
+    public void BothPartsGiveTheFullDocumentWithDemotedSummaryHeadings()
+    {
+        var markdown = MeetingExport.ToMarkdown(ExportParts.Both, "Sprint-Planung", Date, "## Entscheidungen\n- A", Lines);
+
+        Assert.AreEqual(
+            "# Sprint-Planung\n\nDienstag, 8. Dezember 2026 · 10:00–10:52\n\n## Zusammenfassung\n\n### Entscheidungen\n- A\n\n## Transkript\n\n"
+            + "**[00:00:01] Ich:** Guten Tag\n\n**[00:00:05] Andere:** Hallo",
+            markdown);
+    }
+
+    [TestMethod]
+    public void WithoutSummaryTheSummarySectionIsLeftOut()
+    {
+        var markdown = MeetingExport.ToMarkdown(ExportParts.Both, "Sprint-Planung", Date, null, Lines);
+
+        Assert.AreEqual(
+            "# Sprint-Planung\n\nDienstag, 8. Dezember 2026 · 10:00–10:52\n\n## Transkript\n\n**[00:00:01] Ich:** Guten Tag\n\n**[00:00:05] Andere:** Hallo",
+            markdown);
+    }
+
+    [TestMethod]
+    public void SinglePartsHaveNoDocumentFrame()
+    {
+        Assert.AreEqual("## Entscheidungen\n- A", MeetingExport.ToMarkdown(ExportParts.Summary, "Sprint-Planung", Date, "## Entscheidungen\n- A", Lines));
+        Assert.AreEqual(
+            "**[00:00:01] Ich:** Guten Tag\n\n**[00:00:05] Andere:** Hallo",
+            MeetingExport.ToMarkdown(ExportParts.Transcript, "Sprint-Planung", Date, "## Entscheidungen\n- A", Lines));
+    }
+
+    [TestMethod]
+    public void HtmlShowsHeadingsAndBold()
+    {
+        var html = MeetingExport.ToHtml("## Titel\n\n**fett**");
+
+        StringAssert.Contains(html, "<h2>Titel</h2>");
+        StringAssert.Contains(html, "<strong>fett</strong>");
+    }
+}

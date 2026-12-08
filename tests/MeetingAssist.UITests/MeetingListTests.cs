@@ -37,7 +37,7 @@ public sealed class MeetingListTests
         Assert.AreEqual("Wochenplanung", app.Element("MeetingTitle").Name);
         app.Element("MeetingDate");
         app.Element("SummaryView");
-        var ids = SectionIds(profile, done);
+        var ids = UiActions.SectionIds(profile, done);
         Assert.IsLessThan(app.Element($"Segment_{ids[1]}").BoundingRectangle.Top, app.Element($"Segment_{ids[0]}").BoundingRectangle.Top);
         Assert.AreEqual("Ich", app.Element($"SegmentSpeaker_{ids[0]}").Name);
         Assert.AreEqual("Andere", app.Element($"SegmentSpeaker_{ids[1]}").Name);
@@ -48,7 +48,7 @@ public sealed class MeetingListTests
         app.Element("FailedInfoBar");
         app.Element("ProcessingView");
         Assert.IsNotNull(app.Window.FindFirstDescendant(cf => cf.ByText("OpenAI war nicht erreichbar.")));
-        ClickWhenSettled(app.Element("RetryNowButton"));
+        UiActions.ClickWhenSettled(app.Element("RetryNowButton"));
 
         app.Element("SummaryView");
         Assert.AreEqual("Fehlgeschlagen-Meeting", app.Element("MeetingTitle").Name);
@@ -93,40 +93,5 @@ public sealed class MeetingListTests
         Assert.IsTrue(Retry.WhileTrue(() => app.Window.FindFirstDescendant(cf => cf.ByAutomationId($"MeetingItem_{newer}")) is not null, TimeSpan.FromSeconds(5)).Success);
         Assert.AreEqual("Alt", app.Element("MeetingTitle").Name);
         app.Element($"MeetingItem_{older}");
-    }
-
-    /// <summary>The page slides in for about 300 ms after the element appears; a click during that, or right before it starts, lands beside the button.</summary>
-    private static void ClickWhenSettled(AutomationElement element)
-    {
-        var interval = TimeSpan.FromMilliseconds(500);
-        var deadline = DateTime.UtcNow.AddSeconds(10);
-        var previous = element.BoundingRectangle;
-        while (true)
-        {
-            Thread.Sleep(interval);
-            var current = element.BoundingRectangle;
-            if (current == previous)
-            {
-                break;
-            }
-
-            Assert.IsLessThan(deadline, DateTime.UtcNow, "The element keeps moving.");
-            previous = current;
-        }
-
-        element.Click();
-    }
-
-    /// <summary>The ids of the sections in time order.</summary>
-    private static IReadOnlyList<long> SectionIds(TestProfile profile, long meetingId)
-    {
-        try
-        {
-            return new MeetingAssist.Core.Data.SegmentRepository(new MeetingAssist.Core.Data.Database(profile.Folder)).GetByMeeting(meetingId).Select(segment => segment.Id).ToList();
-        }
-        finally
-        {
-            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-        }
     }
 }

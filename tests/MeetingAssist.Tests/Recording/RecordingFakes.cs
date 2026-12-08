@@ -72,7 +72,28 @@ internal sealed class FakeClipboard : IClipboard
 {
     public string? Text { get; private set; }
 
+    public string? Html { get; private set; }
+
     public void SetText(string text) => Text = text;
+
+    public void SetTextAndHtml(string text, string html)
+    {
+        Text = text;
+        Html = html;
+    }
+}
+
+internal sealed class FakeFileSaveDialog : IFileSaveDialog
+{
+    public string? Path { get; set; }
+
+    public string? SuggestedName { get; private set; }
+
+    public Task<string?> PickMarkdownFileAsync(string suggestedName)
+    {
+        SuggestedName = suggestedName;
+        return Task.FromResult(Path);
+    }
 }
 
 internal sealed class FakeDialogs : IDialogService
@@ -100,6 +121,26 @@ internal sealed class FakeDialogs : IDialogService
     {
         DeletePrompted = title;
         return Task.FromResult(ConfirmDelete);
+    }
+
+    public bool ConfirmRegenerate { get; set; }
+
+    public int RegeneratePrompts { get; private set; }
+
+    public Task<bool> ConfirmRegenerateSummaryAsync()
+    {
+        RegeneratePrompts++;
+        return Task.FromResult(ConfirmRegenerate);
+    }
+
+    public bool ConfirmDiscard { get; set; }
+
+    public int DiscardPrompts { get; private set; }
+
+    public Task<bool> ConfirmDiscardChangesAsync()
+    {
+        DiscardPrompts++;
+        return Task.FromResult(ConfirmDiscard);
     }
 
     public Task ShowStopFailedAsync()

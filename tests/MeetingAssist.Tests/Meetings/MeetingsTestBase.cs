@@ -2,6 +2,7 @@ using MeetingAssist.Core;
 using MeetingAssist.Core.Data;
 using MeetingAssist.Core.Meetings;
 using MeetingAssist.Core.Model;
+using MeetingAssist.Core.OpenAi;
 using MeetingAssist.Core.Recording;
 using MeetingAssist.Tests.Recording;
 using MeetingAssist.TestSupport;
@@ -35,6 +36,12 @@ public abstract class MeetingsTestBase
 
     internal MeetingListViewModel List { get; private set; } = null!;
 
+    internal OpenAiStub Stub { get; private set; } = null!;
+
+    internal FakeClipboard Clipboard { get; private set; } = null!;
+
+    internal FakeFileSaveDialog SaveDialog { get; private set; } = null!;
+
     protected string ProfileFolder => _profile.Folder;
 
     private SettingsStore Settings { get; set; } = null!;
@@ -52,6 +59,9 @@ public abstract class MeetingsTestBase
         Dialogs = new FakeDialogs();
         Navigation = new FakeNavigation();
         Keys = new MemoryApiKeyStore("sk-test");
+        Stub = new OpenAiStub();
+        Clipboard = new FakeClipboard();
+        SaveDialog = new FakeFileSaveDialog();
         MissingKey = new MissingKeyViewModel(Keys, Navigation, new InlineDispatcher());
         List = new MeetingListViewModel(Meetings, Queue, ResxStrings.Instance, Time, new InlineDispatcher(), Navigation);
     }
@@ -59,6 +69,7 @@ public abstract class MeetingsTestBase
     [TestCleanup]
     public void DeleteProfile()
     {
+        Stub.Dispose();
         SqliteConnection.ClearAllPools();
         _profile.Dispose();
     }
@@ -85,5 +96,8 @@ public abstract class MeetingsTestBase
         ResxStrings.Instance,
         new InlineDispatcher(),
         Time,
-        new AppEnvironment(_profile.Folder, null, "x", null, "x"));
+        new AppEnvironment(_profile.Folder, null, "x", null, "x"),
+        new OpenAiClient(Stub.BaseUrl, Keys, timeout: null),
+        Clipboard,
+        SaveDialog);
 }

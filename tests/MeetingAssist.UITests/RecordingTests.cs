@@ -36,7 +36,7 @@ public sealed class RecordingTests
         Assert.IsGreaterThan(0, app.Element("LevelMe").AsProgressBar().Value);
 
         app.Element("CopyConsentButton").Click();
-        Assert.AreEqual(SettingsDefaults.ConsentText, Clipboard());
+        Assert.AreEqual(SettingsDefaults.ConsentText, UiActions.ReadClipboard());
 
         app.Element("EditTitleButton").Click();
         var box = app.Element("TitleTextBox").AsTextBox();
@@ -99,19 +99,6 @@ public sealed class RecordingTests
         {
             SqliteConnection.ClearAllPools();
         }
-    }
-
-    private static string Clipboard()
-    {
-        var info = new ProcessStartInfo("powershell", "-NoProfile -Command Get-Clipboard -Raw")
-        {
-            RedirectStandardOutput = true,
-            UseShellExecute = false,
-        };
-        using var process = Process.Start(info)!;
-        var text = process.StandardOutput.ReadToEnd().TrimEnd();
-        process.WaitForExit();
-        return text;
     }
 
     private static void Retry(Func<bool> condition) =>
