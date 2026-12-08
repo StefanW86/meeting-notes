@@ -8,6 +8,7 @@ namespace MeetingAssist.Tests.Recording;
 /// <summary>Real loopback and microphone; needs sound output and a microphone.</summary>
 [TestClass]
 [TestCategory("Audio")]
+[ExplicitCategory("Audio")]
 [DoNotParallelize]
 public sealed class WasapiAudioRecorderTests : RecordingTestBase
 {
