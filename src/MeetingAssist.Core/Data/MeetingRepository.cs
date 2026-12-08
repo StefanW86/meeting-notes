@@ -98,6 +98,10 @@ public sealed class MeetingRepository(Database database) : IMeetingRepository
         transaction.Commit();
     }
 
+    public void SetRetry(long id, int attempt, DateTimeOffset? nextAttemptAt) => throw new NotImplementedException();
+
+    public void MarkDone(long id, DateTimeOffset processedAt) => throw new NotImplementedException();
+
     public void Delete(long id)
     {
         using var connection = database.Open();

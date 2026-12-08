@@ -21,6 +21,11 @@ public interface IMeetingRepository
 
     void SetSummary(long id, string? summary);
 
+    void SetRetry(long id, int attempt, DateTimeOffset? nextAttemptAt);
+
+    /// <summary>Status Done with the processing time; clears error, attempt and next attempt.</summary>
+    void MarkDone(long id, DateTimeOffset processedAt);
+
     /// <summary>Removes the meeting with its segments and search entries in one transaction.</summary>
     void Delete(long id);
 }

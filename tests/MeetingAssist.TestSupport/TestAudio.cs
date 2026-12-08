@@ -71,9 +71,11 @@ public static class TestAudio
     }
 
     /// <summary>Amplitude (0–1) of the given frequency over the whole file (Goertzel).</summary>
-    public static double ToneAmplitude(string path, double frequency)
+    public static double ToneAmplitude(string path, double frequency) => ToneAmplitude(Samples(path, out var rate), rate, frequency);
+
+    /// <summary>Amplitude (0–1) of the given frequency in the samples (Goertzel).</summary>
+    public static double ToneAmplitude(float[] samples, int rate, double frequency)
     {
-        var samples = Samples(path, out var rate);
         var coefficient = 2 * Math.Cos(2 * Math.PI * frequency / rate);
         double previous = 0, beforePrevious = 0;
         foreach (var sample in samples)
@@ -85,6 +87,34 @@ public static class TestAudio
 
         var power = (previous * previous) + (beforePrevious * beforePrevious) - (coefficient * previous * beforePrevious);
         return samples.Length == 0 ? 0 : 2 * Math.Sqrt(Math.Max(power, 0)) / samples.Length;
+    }
+
+    /// <summary>Length of a compressed file (e.g. m4a), decoded by Media Foundation.</summary>
+    public static TimeSpan MediaDuration(string path)
+    {
+        using var reader = new MediaFoundationReader(path);
+        return reader.TotalTime;
+    }
+
+    /// <summary>The decoded samples (−1…1) of one channel of a compressed file.</summary>
+    public static float[] MediaChannel(string path, int channel, out int rate)
+    {
+        using var reader = new MediaFoundationReader(path);
+        rate = reader.WaveFormat.SampleRate;
+        var channels = reader.WaveFormat.Channels;
+        var provider = reader.ToSampleProvider();
+        var samples = new List<float>();
+        var buffer = new float[rate * channels];
+        int read;
+        while ((read = provider.Read(buffer)) > 0)
+        {
+            for (var i = channel; i < read; i += channels)
+            {
+                samples.Add(buffer[i]);
+            }
+        }
+
+        return [.. samples];
     }
 
     private static float[] Samples(string path, out int rate)
