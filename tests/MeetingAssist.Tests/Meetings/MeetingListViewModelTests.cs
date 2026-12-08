@@ -62,6 +62,38 @@ public sealed class MeetingListViewModelTests : MeetingsTestBase
     }
 
     [TestMethod]
+    public void ChangeOfAKnownMeetingUpdatesItsItemInPlaceAndKeepsTheSelection()
+    {
+        var id = Add("M", Now.AddHours(-1), MeetingStatus.Queued);
+        Add("Alt", Now.AddHours(-3));
+        List.Refresh();
+        List.Select(id);
+        var group = List.Groups[0];
+        var item = group[0];
+
+        Meetings.SetStatus(id, MeetingStatus.Transcribing);
+        Meetings.SetTitle(id, "Neu");
+        Queue.Raise(id);
+
+        Assert.AreSame(group, List.Groups[0]);
+        Assert.AreSame(item, group[0]);
+        Assert.AreEqual("Wird transkribiert", item.StatusText);
+        Assert.AreEqual("Neu", item.Title);
+        Assert.AreSame(item, List.Selected);
+    }
+
+    [TestMethod]
+    public void NewMeetingRebuildsTheList()
+    {
+        List.Refresh();
+        var id = Add("Neu", Now.AddHours(-1), MeetingStatus.Queued);
+
+        Queue.Raise(id);
+
+        Assert.AreEqual(id, List.Groups.Single().Single().Id);
+    }
+
+    [TestMethod]
     public void OpenNavigatesToTheMeetingAndSelectsIt()
     {
         var id = Add("M", Now.AddHours(-1));

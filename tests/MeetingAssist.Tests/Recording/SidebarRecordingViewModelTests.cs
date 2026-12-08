@@ -1,6 +1,8 @@
+using MeetingAssist.Core.Meetings;
 using MeetingAssist.Core.Model;
 using MeetingAssist.Core.Navigation;
 using MeetingAssist.Core.Recording;
+using MeetingAssist.Tests.Meetings;
 
 namespace MeetingAssist.Tests.Recording;
 
@@ -9,11 +11,38 @@ public sealed class SidebarRecordingViewModelTests : RecordingServiceTestBase
 {
     private readonly FakeDialogs dialogs = new();
     private readonly FakeNavigation navigation = new();
+    private MeetingListViewModel list = null!;
     private SidebarRecordingViewModel viewModel = null!;
 
     [TestInitialize]
-    public void CreateViewModel() =>
-        viewModel = new SidebarRecordingViewModel(Service, dialogs, navigation, Settings, new InlineDispatcher());
+    public void CreateViewModel()
+    {
+        list = new MeetingListViewModel(Meetings, new FakeQueue(), ResxStrings.Instance, Time, new InlineDispatcher(), navigation);
+        viewModel = new SidebarRecordingViewModel(Service, dialogs, navigation, list, Settings, new InlineDispatcher());
+    }
+
+    [TestMethod]
+    public async Task StopListsTheMeeting()
+    {
+        await viewModel.StartCommand.ExecuteAsync(null);
+        Assert.IsTrue(list.IsEmpty);
+
+        await Service.StopAsync();
+
+        Assert.IsFalse(list.IsEmpty);
+        Assert.AreEqual("Wartet", list.Groups.Single().Single().StatusText);
+    }
+
+    [TestMethod]
+    public async Task FailedStopListsTheFailedMeeting()
+    {
+        await viewModel.StartCommand.ExecuteAsync(null);
+        Session.StopFailWith = new IOException("disk full");
+
+        await Assert.ThrowsAsync<IOException>(Service.StopAsync);
+
+        Assert.IsTrue(list.Groups.Single().Single().IsFailed);
+    }
 
     [TestMethod]
     public async Task StartOpensRecordingViewAndShowsRecordingBlock()

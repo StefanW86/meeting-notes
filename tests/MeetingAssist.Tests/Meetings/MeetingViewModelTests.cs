@@ -126,6 +126,46 @@ public sealed class MeetingViewModelTests : MeetingsTestBase
     }
 
     [TestMethod]
+    public async Task DeleteWaitsForTheRunningProcessingBeforeItRemovesTheFolder()
+    {
+        var id = Add("M", Now.AddHours(-1), MeetingStatus.Transcribing);
+        var audioFolder = new MeetingAudio(ProfileFolder, id).Folder;
+        Directory.CreateDirectory(audioFolder);
+        var processing = new TaskCompletionSource();
+        Queue.Running = processing.Task;
+        Dialogs.ConfirmDelete = true;
+        var held = new FileStream(Path.Combine(audioFolder, "me.wav"), FileMode.Create, FileAccess.Write, FileShare.None);
+
+        var delete = Open(id).DeleteCommand.ExecuteAsync(null);
+
+        Assert.IsFalse(delete.IsCompleted);
+        Assert.IsNotNull(Meetings.Get(id));
+        Assert.IsTrue(Directory.Exists(audioFolder));
+        await held.DisposeAsync();
+        processing.SetResult();
+        await delete;
+        Assert.IsNull(Meetings.Get(id));
+        Assert.IsFalse(Directory.Exists(audioFolder));
+    }
+
+    [TestMethod]
+    public async Task DeleteThatCannotRemoveTheFolderStillSwitchesTheView()
+    {
+        var id = Add("M", Now.AddHours(-1));
+        var audioFolder = new MeetingAudio(ProfileFolder, id).Folder;
+        Directory.CreateDirectory(audioFolder);
+        await using var locked = new FileStream(Path.Combine(audioFolder, "me.wav"), FileMode.Create, FileAccess.Write, FileShare.None);
+        List.Refresh();
+        Dialogs.ConfirmDelete = true;
+
+        await Open(id).DeleteCommand.ExecuteAsync(null);
+
+        Assert.IsNull(Meetings.Get(id));
+        Assert.IsTrue(Directory.Exists(audioFolder));
+        Assert.AreEqual((NavigationTarget.Empty, (object?)null), Assert.ContainsSingle(Navigation.Visited));
+    }
+
+    [TestMethod]
     public void DeletingTheLastMeetingShowsTheEmptyState()
     {
         var id = Add("Einzig", Now.AddHours(-1));

@@ -36,6 +36,46 @@ public sealed class ProcessingQueueTests : ProcessingTestBase
     }
 
     [TestMethod]
+    public async Task CancelWaitsForTheCompressionAndLeavesNoCompressedFile()
+    {
+        var id = AddMeeting(Start, Me(5000, 6000));
+        AnswerTranscription("Eins");
+        AnswerSummary("ok");
+        using var compressing = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        Compressor.OnCompress = () =>
+        {
+            compressing.Set();
+            release.Wait(TimeSpan.FromSeconds(10));
+        };
+        var queue = await StartQueueAsync();
+        queue.Enqueue(id);
+        await WaitUntil(() => compressing.IsSet, "compression started");
+
+        var cancel = queue.CancelAsync(id);
+
+        Assert.IsFalse(cancel.IsCompleted);
+        release.Set();
+        await cancel;
+        Assert.IsFalse(File.Exists(CompressedPath(id)));
+        Assert.AreNotEqual(MeetingStatus.Done, Meeting(id).Status);
+    }
+
+    [TestMethod]
+    public async Task StartRemovesTheAudioFolderOfAMeetingThatNoLongerExists()
+    {
+        var kept = AddMeeting(Start);
+        var orphan = Path.Combine(Profile.Folder, "audio", "9999");
+        Directory.CreateDirectory(orphan);
+        File.WriteAllText(Path.Combine(orphan, "me.wav"), "x");
+
+        await StartQueueAsync();
+
+        Assert.IsFalse(Directory.Exists(orphan));
+        Assert.IsTrue(Directory.Exists(AudioFolder(kept)));
+    }
+
+    [TestMethod]
     public async Task SummaryUsesPromptAndTranscriptWithoutEmptySegments()
     {
         Settings.SummaryPrompt = "Fasse knapp zusammen";

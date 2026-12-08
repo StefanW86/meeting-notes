@@ -20,5 +20,12 @@ internal sealed class FakeQueue : IProcessingQueue
 
     public void RetryNow(long meetingId) => Retried.Add(meetingId);
 
-    public void Cancel(long meetingId) => Cancelled.Add(meetingId);
+    /// <summary>The processing that is still running when the meeting is cancelled; completes the cancel.</summary>
+    public Task Running { get; set; } = Task.CompletedTask;
+
+    public Task CancelAsync(long meetingId)
+    {
+        Cancelled.Add(meetingId);
+        return Running;
+    }
 }

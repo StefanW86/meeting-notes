@@ -22,9 +22,13 @@ internal sealed class FakeCompressor : IAudioCompressor
 
     public int FailuresLeft { get; set; }
 
+    /// <summary>Runs inside <see cref="Compress"/> before the file is written.</summary>
+    public Action? OnCompress { get; set; }
+
     public void Compress(string mePath, string othersPath, string outputPath)
     {
         Interlocked.Increment(ref _calls);
+        OnCompress?.Invoke();
         if (FailuresLeft > 0)
         {
             FailuresLeft--;
