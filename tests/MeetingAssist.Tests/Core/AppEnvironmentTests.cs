@@ -16,6 +16,16 @@ public sealed class AppEnvironmentTests
     }
 
     [TestMethod]
+    public void InstanceKeyWithoutProfileVariableIsTheAppName() =>
+        Assert.AreEqual("MeetingAssist", AppEnvironment.InstanceKey(_ => null));
+
+    [TestMethod]
+    public void InstanceKeyWithProfileVariableContainsTheProfileFolder() =>
+        Assert.AreEqual(
+            @"MeetingAssist D:\Profiles\X",
+            AppEnvironment.InstanceKey(name => name == "MEETINGASSIST_PROFILE" ? @"D:\Profiles\X" : null));
+
+    [TestMethod]
     public void UnpackagedWithoutVariableUsesLocalAppDataFolder()
     {
         var environment = AppEnvironment.Read(_ => null, packagedLocalFolder: null);

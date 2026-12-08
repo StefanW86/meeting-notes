@@ -15,9 +15,14 @@ public sealed class SettingsViewModelTests : MeetingsTestBase
 
     private FakeHotkeys _hotkeys = null!;
 
-    private SettingsViewModel Create(StartupState startup = StartupState.Disabled, FakeStartup? service = null, string? baseUrl = null)
+    private SettingsViewModel Create(StartupState startup = StartupState.Disabled, FakeStartup? service = null, string? baseUrl = null, bool hotkeyInUseAtStart = false)
     {
         _hotkeys = new FakeHotkeys();
+        if (hotkeyInUseAtStart)
+        {
+            _hotkeys.Registered = null;
+        }
+
         return new SettingsViewModel(
             Settings,
             Keys,
@@ -179,6 +184,26 @@ public sealed class SettingsViewModelTests : MeetingsTestBase
         Assert.AreEqual("Ctrl+Alt+R", Settings.Hotkey);
         Assert.AreEqual("Strg + Alt + R", viewModel.HotkeyDisplay);
         Assert.AreEqual("Diese Kombination wird schon von einem anderen Programm verwendet.", viewModel.HotkeyError);
+    }
+
+    [TestMethod]
+    public void StoredCombinationInUseAtStartShowsErrorAtTheField()
+    {
+        var viewModel = Create(hotkeyInUseAtStart: true);
+
+        Assert.AreEqual("Strg + Alt + R", viewModel.HotkeyDisplay);
+        Assert.AreEqual("Diese Kombination wird schon von einem anderen Programm verwendet.", viewModel.HotkeyError);
+    }
+
+    [TestMethod]
+    public void StoredCombinationThatIsFreeAgainCanBeChosenAgain()
+    {
+        var viewModel = Create(hotkeyInUseAtStart: true);
+
+        viewModel.ChangeHotkeyCommand.Execute("Ctrl+Alt+R");
+
+        Assert.AreEqual("Ctrl+Alt+R", Assert.ContainsSingle(_hotkeys.Tried).ToString());
+        Assert.AreEqual(string.Empty, viewModel.HotkeyError);
     }
 
     [TestMethod]

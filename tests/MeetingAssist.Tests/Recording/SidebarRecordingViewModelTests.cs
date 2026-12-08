@@ -3,6 +3,7 @@ using MeetingAssist.Core.Model;
 using MeetingAssist.Core.Navigation;
 using MeetingAssist.Core.Recording;
 using MeetingAssist.Tests.Meetings;
+using MeetingAssist.Tests.Shell;
 
 namespace MeetingAssist.Tests.Recording;
 
@@ -18,7 +19,7 @@ public sealed class SidebarRecordingViewModelTests : RecordingServiceTestBase
     public void CreateViewModel()
     {
         list = new MeetingListViewModel(Meetings, new FakeQueue(), ResxStrings.Instance, Time, new InlineDispatcher(), navigation);
-        viewModel = new SidebarRecordingViewModel(Service, dialogs, navigation, list, Settings, new InlineDispatcher());
+        viewModel = new SidebarRecordingViewModel(Service, dialogs, navigation, list, Settings, new FakeShell(), new InlineDispatcher());
     }
 
     [TestMethod]

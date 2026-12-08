@@ -13,6 +13,9 @@ public sealed record AppEnvironment(string ProfileFolder, ThemeOverride? Theme, 
     public const string DefaultTargetProcess = "ms-teams";
     public const string DefaultOpenAiBaseUrl = "https://api.openai.com";
 
+    /// <summary>Only one instance runs per key.</summary>
+    public static string InstanceKey(Func<string, string?> getVariable) => throw new NotImplementedException();
+
     /// <param name="packagedLocalFolder">The package's local data folder, or null when running unpackaged.</param>
     public static AppEnvironment Read(Func<string, string?> getVariable, string? packagedLocalFolder)
     {

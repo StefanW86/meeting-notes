@@ -7,7 +7,9 @@ using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Capturing;
 using FlaUI.Core.Tools;
 using FlaUI.UIA3;
+using MeetingAssist.Core.Data;
 using MeetingAssist.TestSupport;
+using Microsoft.Data.Sqlite;
 
 namespace MeetingAssist.UITests.Support;
 
@@ -18,32 +20,38 @@ public sealed class AppDriver : IDisposable
     private const int Height = 860;
     private const string PidFileName = "app.pid";
 
+    private const uint WmClose = 0x0010;
+
     private readonly Process _process;
     private readonly Application _application;
     private readonly UIA3Automation _automation;
+    private readonly TestProfile _profile;
+    private readonly IntPtr _handle;
 
-    private AppDriver(Process process, Application application, UIA3Automation automation, Window window)
+    private AppDriver(Process process, Application application, UIA3Automation automation, Window window, TestProfile profile)
     {
         _process = process;
         _application = application;
         _automation = automation;
+        _profile = profile;
         Window = window;
+        _handle = window.Properties.NativeWindowHandle.Value;
     }
 
+    /// <summary>Stays valid while the window is hidden in the notification area.</summary>
     public Window Window { get; }
 
     public int ProcessId => _process.Id;
 
+    public bool HasExited => _process.HasExited;
+
+    public bool IsWindowVisible => IsWindowVisibleNative(_handle);
+
+    public AutomationElement Desktop => _automation.GetDesktop();
+
     public static AppDriver Launch(TestProfile profile, IReadOnlyDictionary<string, string>? env = null)
     {
-        var startInfo = new ProcessStartInfo(AppExecutable()) { UseShellExecute = false };
-        startInfo.Environment["MEETINGASSIST_PROFILE"] = profile.Folder;
-        foreach (var (name, value) in env ?? new Dictionary<string, string>())
-        {
-            startInfo.Environment[name] = value;
-        }
-
-        var process = Process.Start(startInfo) ?? throw new InvalidOperationException("App did not start.");
+        var process = Start(profile, env);
         File.WriteAllText(Path.Combine(profile.Folder, PidFileName), process.Id.ToString());
         var application = Application.Attach(process.Id);
         var automation = new UIA3Automation();
@@ -52,16 +60,56 @@ public sealed class AppDriver : IDisposable
         window.Patterns.Transform.Pattern.Resize(Width, Height);
         window.Focus();
         WaitForStableFrame(window);
-        return new AppDriver(process, application, automation, window);
+        return new AppDriver(process, application, automation, window, profile);
+    }
+
+    /// <summary>Starts the app a second time with the same profile.</summary>
+    /// <returns>Whether that second process ended on its own within 20 s.</returns>
+    public static bool LaunchSecondInstance(TestProfile profile, IReadOnlyDictionary<string, string>? env = null)
+    {
+        using var process = Start(profile, env);
+        if (process.WaitForExit(20_000))
+        {
+            return true;
+        }
+
+        process.Kill();
+        process.WaitForExit();
+        return false;
     }
 
     public AutomationElement Element(string automationId) =>
         Retry.WhileNull(() => Window.FindFirstDescendant(cf => cf.ByAutomationId(automationId)), TimeSpan.FromSeconds(10)).Result
         ?? throw new InvalidOperationException($"Element '{automationId}' not found.");
 
+    /// <summary>An element in any window of the app, such as the menu of the notification area icon.</summary>
+    public AutomationElement ElementInAnyWindow(string automationId) =>
+        Retry.WhileNull(
+            () => _application.GetAllTopLevelWindows(_automation)
+                .Select(window => window.FindFirstDescendant(cf => cf.ByAutomationId(automationId)))
+                .FirstOrDefault(element => element is not null),
+            TimeSpan.FromSeconds(10)).Result
+        ?? throw new InvalidOperationException($"Element '{automationId}' not found.");
+
+    public bool WaitForExit(TimeSpan timeout) => _process.WaitForExit(timeout);
+
+    /// <summary>Ends the app as closing its window does, also when the window is hidden; the setting makes closing exit.</summary>
     public void Dispose()
     {
-        _application.Close();
+        if (!_process.HasExited)
+        {
+            try
+            {
+                new SettingsStore(new Database(_profile.Folder)).KeepRunningInTray = false;
+            }
+            finally
+            {
+                SqliteConnection.ClearAllPools();
+            }
+
+            PostMessage(_handle, WmClose, IntPtr.Zero, IntPtr.Zero);
+        }
+
         if (!_process.WaitForExit(10_000))
         {
             _process.Kill();
@@ -104,6 +152,24 @@ public sealed class AppDriver : IDisposable
             bitmap.UnlockBits(data);
         }
     }
+
+    private static Process Start(TestProfile profile, IReadOnlyDictionary<string, string>? env)
+    {
+        var startInfo = new ProcessStartInfo(AppExecutable()) { UseShellExecute = false };
+        startInfo.Environment["MEETINGASSIST_PROFILE"] = profile.Folder;
+        foreach (var (name, value) in env ?? new Dictionary<string, string>())
+        {
+            startInfo.Environment[name] = value;
+        }
+
+        return Process.Start(startInfo) ?? throw new InvalidOperationException("App did not start.");
+    }
+
+    [DllImport("user32.dll", EntryPoint = "IsWindowVisible")]
+    private static extern bool IsWindowVisibleNative(IntPtr hwnd);
+
+    [DllImport("user32.dll")]
+    private static extern bool PostMessage(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam);
 
     private static string AppExecutable()
     {

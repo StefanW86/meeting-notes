@@ -13,6 +13,9 @@ public interface ISettingsStore
 
     bool KeepRunningInTray { get; set; }
 
+    /// <summary>Whether the notice about running on in the notification area was shown in this profile.</summary>
+    bool TrayNoticeShown { get; set; }
+
     /// <summary>Reads as the default when blank.</summary>
     string ConsentText { get; set; }
 

@@ -44,6 +44,12 @@ public sealed class SettingsStore(Database database) : ISettingsStore
         set => Write(nameof(KeepRunningInTray), value.ToString());
     }
 
+    public bool TrayNoticeShown
+    {
+        get => Read(nameof(TrayNoticeShown)) is { } text && bool.Parse(text);
+        set => Write(nameof(TrayNoticeShown), value.ToString());
+    }
+
     public string ConsentText
     {
         get => NotBlankOr(Read(nameof(ConsentText)), SettingsDefaults.ConsentText);

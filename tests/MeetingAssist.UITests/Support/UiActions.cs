@@ -29,6 +29,32 @@ public static class UiActions
         element.Click();
     }
 
+    /// <summary>The raw WAVs of at least 2 s, or, once processing replaced them, the compressed file.</summary>
+    public static bool HasAudio(string folder)
+    {
+        try
+        {
+            return new[] { "me.wav", "others.wav" }.All(file => TestAudio.Duration(Path.Combine(folder, file)).TotalSeconds >= 2.0);
+        }
+        catch (IOException)
+        {
+            // The compressed file exists before the WAVs are deleted.
+            return File.Exists(Path.Combine(folder, "audio.m4a"));
+        }
+    }
+
+    public static IReadOnlyList<MeetingAssist.Core.Model.Meeting> Meetings(TestProfile profile)
+    {
+        try
+        {
+            return new MeetingAssist.Core.Data.MeetingRepository(new MeetingAssist.Core.Data.Database(profile.Folder)).List();
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        }
+    }
+
     /// <summary>The ids of the sections in time order.</summary>
     public static IReadOnlyList<long> SectionIds(TestProfile profile, long meetingId)
     {

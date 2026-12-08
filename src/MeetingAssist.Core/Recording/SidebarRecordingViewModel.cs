@@ -26,6 +26,7 @@ public sealed partial class SidebarRecordingViewModel : ObservableObject
         INavigationService navigation,
         MeetingListViewModel list,
         ISettingsStore settings,
+        IAppShell shell,
         IDispatcher dispatcher)
     {
         _service = service;

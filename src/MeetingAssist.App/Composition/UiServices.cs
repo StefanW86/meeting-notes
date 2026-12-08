@@ -17,7 +17,7 @@ public static class UiServices
         .AddSingleton<MeetingListViewModel>()
         .AddSingleton<SearchViewModel>()
         .AddSingleton<MissingKeyViewModel>()
-        .AddSingleton<IHotkeyService, NoHotkeyService>()
+        .AddSingleton<IHotkeyService, HotkeyService>()
         .AddSingleton<IStartupService, NoStartupService>()
         .AddTransient<SettingsViewModel>()
         .AddSingleton<IFileSaveDialog>(sp => new FileSaveDialog(() => sp.GetRequiredService<MainWindow>()))

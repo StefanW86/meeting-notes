@@ -50,25 +50,11 @@ public sealed class RecordingTests
 
         // Processing starts at once, so the status and the files depend on how far it got.
         Assert.AreEqual("E2E-Meeting", app.Element("MeetingTitle").Name);
-        var meeting = Assert.ContainsSingle(Meetings(profile));
+        var meeting = Assert.ContainsSingle(UiActions.Meetings(profile));
         Assert.AreEqual("E2E-Meeting", meeting.Title);
         Assert.AreNotEqual(MeetingStatus.Recording, meeting.Status);
         Assert.IsGreaterThanOrEqualTo(2000, meeting.DurationMs);
-        Assert.IsTrue(HasAudio(Path.Combine(profile.Folder, "audio", meeting.Id.ToString())));
-    }
-
-    /// <summary>The raw WAVs of at least 2 s, or, once processing replaced them, the compressed file.</summary>
-    private static bool HasAudio(string folder)
-    {
-        try
-        {
-            return new[] { "me.wav", "others.wav" }.All(file => TestAudio.Duration(Path.Combine(folder, file)).TotalSeconds >= 2.0);
-        }
-        catch (IOException)
-        {
-            // The compressed file exists before the WAVs are deleted.
-            return File.Exists(Path.Combine(folder, "audio.m4a"));
-        }
+        Assert.IsTrue(UiActions.HasAudio(Path.Combine(profile.Folder, "audio", meeting.Id.ToString())));
     }
 
     [TestMethod]
@@ -86,19 +72,7 @@ public sealed class RecordingTests
         app.Window.FindFirstDescendant(cf => cf.ByName("Abbrechen"))!.AsButton().Click();
         Retry(() => app.Window.FindFirstDescendant(cf => cf.ByAutomationId("TeamsNotFoundDialog")) is null);
         Assert.IsNull(app.Window.FindFirstDescendant(cf => cf.ByAutomationId("StopRecordingButton")));
-        Assert.IsEmpty(Meetings(profile));
-    }
-
-    private static IReadOnlyList<Meeting> Meetings(TestProfile profile)
-    {
-        try
-        {
-            return new MeetingRepository(new Database(profile.Folder)).List();
-        }
-        finally
-        {
-            SqliteConnection.ClearAllPools();
-        }
+        Assert.IsEmpty(UiActions.Meetings(profile));
     }
 
     private static void Retry(Func<bool> condition) =>

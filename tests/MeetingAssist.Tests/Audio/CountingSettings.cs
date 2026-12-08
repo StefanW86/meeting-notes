@@ -25,6 +25,8 @@ internal sealed class CountingSettings(ISettingsStore inner) : ISettingsStore
 
     public bool KeepRunningInTray { get => inner.KeepRunningInTray; set => inner.KeepRunningInTray = value; }
 
+    public bool TrayNoticeShown { get => inner.TrayNoticeShown; set => inner.TrayNoticeShown = value; }
+
     public string ConsentText { get => inner.ConsentText; set => inner.ConsentText = value; }
 
     public string SummaryPrompt { get => inner.SummaryPrompt; set => inner.SummaryPrompt = value; }

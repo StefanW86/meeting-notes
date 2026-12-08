@@ -143,6 +143,17 @@ internal sealed class FakeDialogs : IDialogService
         return Task.FromResult(ConfirmDiscard);
     }
 
+    public bool ConfirmExit { get; set; }
+
+    public int ExitPrompts { get; private set; }
+
+    public Task<bool> ConfirmStopAndExitAsync()
+    {
+        ExitPrompts++;
+        OnShown?.Invoke();
+        return Task.FromResult(ConfirmExit);
+    }
+
     public Task ShowStopFailedAsync()
     {
         StopFailedShown++;

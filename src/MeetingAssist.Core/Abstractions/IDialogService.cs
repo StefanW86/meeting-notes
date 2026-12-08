@@ -17,4 +17,7 @@ public interface IDialogService
 
     /// <returns>True when the user wants to discard the unsaved changes.</returns>
     Task<bool> ConfirmDiscardChangesAsync();
+
+    /// <returns>True when the user wants to stop the recording and exit.</returns>
+    Task<bool> ConfirmStopAndExitAsync();
 }
