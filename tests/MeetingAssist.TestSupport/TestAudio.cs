@@ -32,6 +32,17 @@ public static class TestAudio
         }
     }
 
+    /// <summary>Writes white noise with the given peak (0–1); the fixed seed keeps the file the same in every run.</summary>
+    public static void WriteNoiseWav(string path, double seconds, double peak)
+    {
+        var random = new Random(1);
+        using var writer = new WaveFileWriter(path, new WaveFormat(SampleRate, 16, 1));
+        for (var i = 0; i < (int)Math.Round(seconds * SampleRate); i++)
+        {
+            writer.WriteSample((float)(((random.NextDouble() * 2) - 1) * peak));
+        }
+    }
+
     public static WaveFormat Format(string path)
     {
         using var reader = new WaveFileReader(path);
