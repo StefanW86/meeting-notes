@@ -18,5 +18,20 @@ public sealed partial class MeetingPage : Page
         Bindings.Update();
     }
 
+    protected override async void OnNavigatingFrom(NavigatingCancelEventArgs e)
+    {
+        if (!ViewModel.HasUnsavedChanges)
+        {
+            return;
+        }
+
+        // A dialog cannot be awaited here: stop this navigation, and repeat it once the user agreed.
+        e.Cancel = true;
+        if (await ViewModel.ConfirmLeaveAsync())
+        {
+            Frame.Navigate(e.SourcePageType, e.Parameter);
+        }
+    }
+
     protected override void OnNavigatedFrom(NavigationEventArgs e) => ViewModel.Dispose();
 }

@@ -309,4 +309,55 @@
   <data name="EmptyState.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Noch keine Meetings</value>
   </data>
+  <data name="CopyMeetingText.Text" xml:space="preserve">
+    <value>Kopieren</value>
+  </data>
+  <data name="CopySummaryItem.Text" xml:space="preserve">
+    <value>Zusammenfassung</value>
+  </data>
+  <data name="CopyTranscriptItem.Text" xml:space="preserve">
+    <value>Transkript</value>
+  </data>
+  <data name="CopyBothItem.Text" xml:space="preserve">
+    <value>Beides</value>
+  </data>
+  <data name="ExportButton.Content" xml:space="preserve">
+    <value>Als Markdown exportieren</value>
+  </data>
+  <data name="EditButton.Content" xml:space="preserve">
+    <value>Bearbeiten</value>
+  </data>
+  <data name="SaveButton.Content" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="CancelButton.Content" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="RegenerateButton.Content" xml:space="preserve">
+    <value>Neu erzeugen</value>
+  </data>
+  <data name="Export_Failed" xml:space="preserve">
+    <value>Die Datei konnte nicht gespeichert werden: {0}</value>
+  </data>
+  <data name="RegenerateDialog_Title" xml:space="preserve">
+    <value>Zusammenfassung neu erzeugen</value>
+  </data>
+  <data name="RegenerateDialog_Content" xml:space="preserve">
+    <value>Die bearbeitete Zusammenfassung wird ersetzt.</value>
+  </data>
+  <data name="DialogRegenerate" xml:space="preserve">
+    <value>Neu erzeugen</value>
+  </data>
+  <data name="DiscardDialog_Title" xml:space="preserve">
+    <value>Änderungen verwerfen?</value>
+  </data>
+  <data name="DiscardDialog_Content" xml:space="preserve">
+    <value>Die Änderungen an diesem Meeting sind noch nicht gespeichert.</value>
+  </data>
+  <data name="DialogDiscard" xml:space="preserve">
+    <value>Verwerfen</value>
+  </data>
+  <data name="DialogKeepEditing" xml:space="preserve">
+    <value>Weiter bearbeiten</value>
+  </data>
 </root>

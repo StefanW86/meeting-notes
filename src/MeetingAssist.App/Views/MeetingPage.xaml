@@ -43,10 +43,40 @@
               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
               AutomationProperties.AutomationId="MeetingDate" />
         </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+        <DropDownButton
+            IsEnabled="{x:Bind ViewModel.CanShare, Mode=OneWay}"
+            Visibility="{x:Bind ViewModel.ShowResult, Mode=OneWay}"
+            AutomationProperties.AutomationId="CopyButton">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <FontIcon FontSize="16" Glyph="&#xE8C8;" />
+            <TextBlock x:Uid="CopyMeetingText" Visibility="{x:Bind app:Visibilities.Invert(ViewModel.IsCopied), Mode=OneWay}" />
+            <TextBlock x:Uid="CopiedText" Visibility="{x:Bind ViewModel.IsCopied, Mode=OneWay}" />
+          </StackPanel>
+          <DropDownButton.Flyout>
+            <MenuFlyout>
+              <MenuFlyoutItem
+                  x:Uid="CopySummaryItem"
+                  Command="{x:Bind ViewModel.CopySummaryCommand}"
+                  AutomationProperties.AutomationId="CopySummaryItem" />
+              <MenuFlyoutItem
+                  x:Uid="CopyTranscriptItem"
+                  Command="{x:Bind ViewModel.CopyTranscriptCommand}"
+                  AutomationProperties.AutomationId="CopyTranscriptItem" />
+              <MenuFlyoutItem
+                  x:Uid="CopyBothItem"
+                  Command="{x:Bind ViewModel.CopyBothCommand}"
+                  AutomationProperties.AutomationId="CopyBothItem" />
+            </MenuFlyout>
+          </DropDownButton.Flyout>
+        </DropDownButton>
+        <Button
+            x:Uid="ExportButton"
+            Command="{x:Bind ViewModel.ExportCommand}"
+            Visibility="{x:Bind ViewModel.ShowResult, Mode=OneWay}"
+            AutomationProperties.AutomationId="ExportButton" />
         <Button
             x:Uid="MoreActionsButton"
-            Grid.Column="1"
-            VerticalAlignment="Top"
             AutomationProperties.AutomationId="MoreActionsButton">
           <FontIcon FontSize="16" Glyph="&#xE712;" />
           <Button.Flyout>
@@ -62,7 +92,15 @@
             </MenuFlyout>
           </Button.Flyout>
         </Button>
+        </StackPanel>
       </Grid>
+      <InfoBar
+          Severity="Error"
+          IsOpen="True"
+          IsClosable="False"
+          Message="{x:Bind ViewModel.ExportError, Mode=OneWay}"
+          Visibility="{x:Bind app:Visibilities.IsNotNull(ViewModel.ExportError), Mode=OneWay}"
+          AutomationProperties.AutomationId="ExportError" />
     </StackPanel>
 
     <!-- Finished meeting: summary left, transcript right; below 1000 px one above the other. -->
@@ -83,12 +121,73 @@
         <Grid RowSpacing="8">
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
           </Grid.RowDefinitions>
-          <TextBlock x:Uid="SummaryHeading" Style="{StaticResource SubtitleTextBlockStyle}" />
-          <ScrollViewer Grid.Row="1" AutomationProperties.AutomationId="SummaryView">
+          <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Uid="SummaryHeading" Style="{StaticResource SubtitleTextBlockStyle}" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+              <ProgressRing
+                  Width="20"
+                  Height="20"
+                  IsActive="{x:Bind ViewModel.IsRegenerating, Mode=OneWay}"
+                  Visibility="{x:Bind ViewModel.IsRegenerating, Mode=OneWay}"
+                  AutomationProperties.AutomationId="SummaryProgress" />
+              <StackPanel
+                  Orientation="Horizontal"
+                  Spacing="8"
+                  Visibility="{x:Bind app:Visibilities.Invert(ViewModel.SummaryEdit.IsEditing), Mode=OneWay}">
+                <Button
+                    x:Uid="RegenerateButton"
+                    Command="{x:Bind ViewModel.RegenerateSummaryCommand}"
+                    AutomationProperties.AutomationId="RegenerateSummaryButton" />
+                <Button
+                    x:Uid="EditButton"
+                    IsEnabled="{x:Bind ViewModel.CanEditSummary, Mode=OneWay}"
+                    Command="{x:Bind ViewModel.SummaryEdit.BeginCommand}"
+                    AutomationProperties.AutomationId="EditSummaryButton" />
+              </StackPanel>
+              <StackPanel
+                  Orientation="Horizontal"
+                  Spacing="8"
+                  Visibility="{x:Bind ViewModel.SummaryEdit.IsEditing, Mode=OneWay}">
+                <Button
+                    x:Uid="SaveButton"
+                    Style="{StaticResource AccentButtonStyle}"
+                    Command="{x:Bind ViewModel.SummaryEdit.SaveCommand}"
+                    AutomationProperties.AutomationId="SaveSummaryButton" />
+                <Button
+                    x:Uid="CancelButton"
+                    Command="{x:Bind ViewModel.SummaryEdit.CancelCommand}"
+                    AutomationProperties.AutomationId="CancelSummaryButton" />
+              </StackPanel>
+            </StackPanel>
+          </Grid>
+          <InfoBar
+              Grid.Row="1"
+              Severity="Error"
+              IsOpen="True"
+              IsClosable="False"
+              Message="{x:Bind ViewModel.SummaryError, Mode=OneWay}"
+              Visibility="{x:Bind app:Visibilities.IsNotNull(ViewModel.SummaryError), Mode=OneWay}"
+              AutomationProperties.AutomationId="SummaryError" />
+          <ScrollViewer
+              Grid.Row="2"
+              Visibility="{x:Bind app:Visibilities.Invert(ViewModel.SummaryEdit.IsEditing), Mode=OneWay}"
+              AutomationProperties.AutomationId="SummaryView">
             <md:MarkdownTextBlock Text="{x:Bind ViewModel.Summary, Mode=OneWay}" />
           </ScrollViewer>
+          <TextBox
+              Grid.Row="2"
+              AcceptsReturn="True"
+              TextWrapping="Wrap"
+              Text="{x:Bind ViewModel.SummaryEdit.Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+              Visibility="{x:Bind ViewModel.SummaryEdit.IsEditing, Mode=OneWay}"
+              AutomationProperties.AutomationId="SummaryEditor" />
         </Grid>
       </Border>
       <Border x:Name="TranscriptPane" Grid.Row="1" Style="{StaticResource PaneStyle}">
@@ -97,8 +196,68 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
           </Grid.RowDefinitions>
-          <TextBlock x:Uid="TranscriptHeading" Style="{StaticResource SubtitleTextBlockStyle}" />
-          <ScrollViewer Grid.Row="1" AutomationProperties.AutomationId="TranscriptList">
+          <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Uid="TranscriptHeading" Style="{StaticResource SubtitleTextBlockStyle}" VerticalAlignment="Center" />
+            <Button
+                x:Uid="EditButton"
+                Grid.Column="1"
+                Command="{x:Bind ViewModel.TranscriptEdit.BeginCommand}"
+                Visibility="{x:Bind app:Visibilities.Invert(ViewModel.TranscriptEdit.IsEditing), Mode=OneWay}"
+                AutomationProperties.AutomationId="EditTranscriptButton" />
+            <StackPanel
+                Grid.Column="1"
+                Orientation="Horizontal"
+                Spacing="8"
+                Visibility="{x:Bind ViewModel.TranscriptEdit.IsEditing, Mode=OneWay}">
+              <Button
+                  x:Uid="SaveButton"
+                  Style="{StaticResource AccentButtonStyle}"
+                  Command="{x:Bind ViewModel.TranscriptEdit.SaveCommand}"
+                  AutomationProperties.AutomationId="SaveTranscriptButton" />
+              <Button
+                  x:Uid="CancelButton"
+                  Command="{x:Bind ViewModel.TranscriptEdit.CancelCommand}"
+                  AutomationProperties.AutomationId="CancelTranscriptButton" />
+            </StackPanel>
+          </Grid>
+          <ScrollViewer
+              Grid.Row="1"
+              Visibility="{x:Bind ViewModel.TranscriptEdit.IsEditing, Mode=OneWay}">
+            <ItemsRepeater ItemsSource="{x:Bind ViewModel.TranscriptEdit.Entries, Mode=OneWay}">
+              <ItemsRepeater.Layout>
+                <StackLayout Spacing="12" />
+              </ItemsRepeater.Layout>
+              <ItemsRepeater.ItemTemplate>
+                <DataTemplate x:DataType="meetings:TranscriptEntry">
+                  <StackPanel Spacing="4">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock
+                          Text="{x:Bind Line.Time}"
+                          Style="{StaticResource CaptionTextBlockStyle}"
+                          Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                      <TextBlock
+                          Text="{x:Bind Line.Speaker}"
+                          FontWeight="SemiBold"
+                          Style="{StaticResource CaptionTextBlockStyle}" />
+                    </StackPanel>
+                    <TextBox
+                        Text="{x:Bind Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        AcceptsReturn="True"
+                        TextWrapping="Wrap"
+                        AutomationProperties.AutomationId="{x:Bind EditorAutomationId}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+          </ScrollViewer>
+          <ScrollViewer
+              Grid.Row="1"
+              Visibility="{x:Bind app:Visibilities.Invert(ViewModel.TranscriptEdit.IsEditing), Mode=OneWay}"
+              AutomationProperties.AutomationId="TranscriptList">
             <ItemsRepeater ItemsSource="{x:Bind ViewModel.Lines, Mode=OneWay}">
               <ItemsRepeater.Layout>
                 <StackLayout Spacing="12" />

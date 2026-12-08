@@ -47,8 +47,8 @@ public sealed class MeetingEditTests
 
             UiActions.ClickWhenSettled(app.Element("RegenerateSummaryButton"));
 
-            Assert.IsTrue(Retry.WhileNull(() => app.Window.FindFirstDescendant(cf => cf.ByText("Neu")), TimeSpan.FromSeconds(10)).Success);
-            var request = Assert.ContainsSingle(stub.Requests, r => r.Path == "/v1/responses");
+            Assert.IsTrue(Retry.WhileFalse(() => app.Element("SummaryView").FindAllDescendants().Any(e => e.Properties.Name.ValueOrDefault?.Contains("Neu") == true), TimeSpan.FromSeconds(10)).Success);
+            var request = Assert.ContainsSingle(stub.Requests.Where(r => r.Path == "/v1/responses"));
             StringAssert.Contains(request.Body, "Korrigierter Satz");
         }
     }

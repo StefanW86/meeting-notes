@@ -13,5 +13,6 @@ public static class UiServices
         .AddSingleton<IStrings, ResourceStrings>()
         .AddSingleton<MeetingListViewModel>()
         .AddSingleton<MissingKeyViewModel>()
+        .AddSingleton<IFileSaveDialog>(sp => new FileSaveDialog(() => sp.GetRequiredService<MainWindow>()))
         .AddSingleton<IDialogService>(sp => new DialogService(() => sp.GetRequiredService<MainWindow>().Content.XamlRoot));
 }

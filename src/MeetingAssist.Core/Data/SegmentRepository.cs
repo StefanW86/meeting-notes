@@ -36,21 +36,30 @@ public sealed class SegmentRepository(Database database) : ISegmentRepository
         transaction.Commit();
     }
 
-    public void SetText(long segmentId, string? text)
+    public void SetText(long segmentId, string? text) => SetTexts([(segmentId, text)]);
+
+    public void SetTexts(IEnumerable<(long SegmentId, string? Text)> texts)
     {
         using var connection = database.Open();
         using var transaction = connection.BeginTransaction();
+        foreach (var (segmentId, text) in texts)
+        {
+            SetText(connection, segmentId, text);
+        }
+
+        transaction.Commit();
+    }
+
+    private static void SetText(SqliteConnection connection, long segmentId, string? text)
+    {
         using var update = connection.CreateCommand();
         update.CommandText = "UPDATE segments SET text = $text WHERE id = $id RETURNING meeting_id";
         update.Parameters.AddWithValue("$id", segmentId);
         update.Parameters.AddWithValue("$text", (object?)text ?? DBNull.Value);
-        if (update.ExecuteScalar() is not long meetingId)
+        if (update.ExecuteScalar() is long meetingId)
         {
-            return;
+            SearchIndex.SetSegment(connection, meetingId, segmentId, text);
         }
-
-        SearchIndex.SetSegment(connection, meetingId, segmentId, text);
-        transaction.Commit();
     }
 
     public IReadOnlyList<Segment> GetByMeeting(long meetingId) =>

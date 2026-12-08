@@ -19,7 +19,8 @@ public interface IMeetingRepository
     /// <param name="error">Replaces the stored error; null clears it.</param>
     void SetStatus(long id, MeetingStatus status, ProcessingError? error = null);
 
-    void SetSummary(long id, string? summary);
+    /// <param name="edited">True when the user wrote the summary by hand.</param>
+    void SetSummary(long id, string? summary, bool edited = false);
 
     void SetRetry(long id, int attempt, DateTimeOffset? nextAttemptAt);
 

@@ -85,7 +85,7 @@ public sealed class MeetingRepository(Database database) : IMeetingRepository
         Update(connection, "duration_ms = $value", id, durationMs);
     }
 
-    public void SetSummary(long id, string? summary)
+    public void SetSummary(long id, string? summary, bool edited = false)
     {
         using var connection = database.Open();
         using var transaction = connection.BeginTransaction();
@@ -93,6 +93,8 @@ public sealed class MeetingRepository(Database database) : IMeetingRepository
         {
             return;
         }
+
+        Update(connection, "summary_edited = $value", id, edited ? 1 : 0);
 
         SearchIndex.SetSummary(connection, id, summary);
         transaction.Commit();

@@ -293,7 +293,7 @@ internal sealed class HookedMeetings(IMeetingRepository inner, Action onList) : 
 
     public void SetStatus(long id, MeetingStatus status, ProcessingError? error = null) => inner.SetStatus(id, status, error);
 
-    public void SetSummary(long id, string? summary) => inner.SetSummary(id, summary);
+    public void SetSummary(long id, string? summary, bool edited = false) => inner.SetSummary(id, summary, edited);
 
     public void SetRetry(long id, int attempt, DateTimeOffset? nextAttemptAt) => inner.SetRetry(id, attempt, nextAttemptAt);
 

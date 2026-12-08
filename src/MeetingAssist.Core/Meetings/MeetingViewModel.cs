@@ -1,8 +1,11 @@
+using System.ComponentModel;
+using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MeetingAssist.Core.Abstractions;
 using MeetingAssist.Core.Data;
 using MeetingAssist.Core.Model;
+using MeetingAssist.Core.OpenAi;
 using MeetingAssist.Core.Processing;
 using MeetingAssist.Core.Recording;
 
@@ -14,6 +17,7 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
     private const int DeleteAttempts = 5;
     private static readonly TimeSpan DeleteRetryDelay = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan RefreshInterval = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan CopiedDuration = TimeSpan.FromSeconds(2);
 
     private readonly long _id;
     private readonly IMeetingRepository _meetings;
@@ -24,6 +28,9 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
     private readonly ISettingsStore _settings;
     private readonly IStrings _strings;
     private readonly TimeProvider _time;
+    private readonly IOpenAiClient _openAi;
+    private readonly IClipboard _clipboard;
+    private readonly IFileSaveDialog _fileSave;
     private readonly string _profileFolder;
     private readonly EventHandler<long> _onChanged;
     private readonly ITimer _timer;
@@ -36,12 +43,28 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowResult), nameof(ShowNoSpeech))]
+    [NotifyCanExecuteChangedFor(nameof(RegenerateSummaryCommand))]
     public partial IReadOnlyList<TranscriptLine> Lines { get; private set; } = [];
 
     /// <summary>Null once the meeting is done.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowProcessing), nameof(ShowResult), nameof(ShowNoSpeech))]
     public partial ProcessingViewModel? Processing { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanEditSummary))]
+    public partial bool IsRegenerating { get; private set; }
+
+    /// <summary>Null when the last attempt to regenerate the summary worked.</summary>
+    [ObservableProperty]
+    public partial string? SummaryError { get; private set; }
+
+    /// <summary>Null when the last export worked or was cancelled.</summary>
+    [ObservableProperty]
+    public partial string? ExportError { get; private set; }
+
+    [ObservableProperty]
+    public partial bool IsCopied { get; private set; }
 
     public MeetingViewModel(
         long meetingId,
@@ -55,7 +78,10 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         IStrings strings,
         IDispatcher dispatcher,
         TimeProvider time,
-        AppEnvironment environment)
+        AppEnvironment environment,
+        IOpenAiClient openAi,
+        IClipboard clipboard,
+        IFileSaveDialog fileSave)
     {
         _id = meetingId;
         _meetings = meetings;
@@ -68,6 +94,21 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         _strings = strings;
         _time = time;
         _profileFolder = environment.ProfileFolder;
+        _openAi = openAi;
+        _clipboard = clipboard;
+        _fileSave = fileSave;
+        SummaryEdit = new SummaryEditViewModel(() => Summary, text =>
+        {
+            _meetings.SetSummary(_id, text, edited: true);
+            Load();
+        });
+        TranscriptEdit = new TranscriptEditViewModel(() => Lines, changes =>
+        {
+            _segments.SetTexts(changes.Select(change => (change.Id, (string?)change.Text)));
+            Load();
+        });
+        SummaryEdit.PropertyChanged += OnEditingChanged;
+        TranscriptEdit.PropertyChanged += OnEditingChanged;
         Load();
         _onChanged = (_, changed) =>
         {
@@ -83,6 +124,17 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
 
     public MissingKeyViewModel MissingKey { get; }
 
+    public SummaryEditViewModel SummaryEdit { get; }
+
+    public TranscriptEditViewModel TranscriptEdit { get; }
+
+    public bool HasUnsavedChanges => SummaryEdit.HasChanges || TranscriptEdit.HasChanges;
+
+    /// <summary>Regenerating, copying and exporting wait until the editing is done.</summary>
+    public bool CanShare => !SummaryEdit.IsEditing && !TranscriptEdit.IsEditing;
+
+    public bool CanEditSummary => !IsRegenerating;
+
     public bool ShowProcessing => Processing is not null;
 
     public bool ShowNoSpeech => Processing is null && Lines.Count == 0;
@@ -95,6 +147,25 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         _timer.Dispose();
     }
 
+    /// <summary>Asks before unsaved changes are lost; leaving is allowed once the user agreed, else the list marks this meeting again.</summary>
+    public async Task<bool> ConfirmLeaveAsync()
+    {
+        if (!HasUnsavedChanges)
+        {
+            return true;
+        }
+
+        if (!await _dialogs.ConfirmDiscardChangesAsync())
+        {
+            _list.Select(_id);
+            return false;
+        }
+
+        SummaryEdit.CancelCommand.Execute(null);
+        TranscriptEdit.CancelCommand.Execute(null);
+        return true;
+    }
+
     protected override bool SaveTitle(string title) => _meetings.SetTitle(_id, title);
 
     protected override void TitleSaved() => _list.Refresh();
@@ -105,6 +176,89 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         _queue.RetryNow(_id);
         Load();
     }
+
+    [RelayCommand(CanExecute = nameof(CanRegenerate))]
+    private async Task RegenerateSummaryAsync()
+    {
+        if (_meetings.Get(_id) is { SummaryEdited: true } && !await _dialogs.ConfirmRegenerateSummaryAsync())
+        {
+            return;
+        }
+
+        SummaryError = null;
+        IsRegenerating = true;
+        try
+        {
+            var summary = await _openAi.SummarizeAsync(TranscriptFormatter.Format(_segments.GetByMeeting(_id)), _settings.SummaryPrompt);
+            _meetings.SetSummary(_id, summary);
+            Load();
+        }
+        catch (OpenAiException ex)
+        {
+            SummaryError = _strings.Get($"Error_{ex.Error}");
+        }
+        finally
+        {
+            IsRegenerating = false;
+        }
+    }
+
+    private void OnEditingChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(SummaryEditViewModel.IsEditing))
+        {
+            return;
+        }
+
+        OnPropertyChanged(nameof(CanShare));
+        RegenerateSummaryCommand.NotifyCanExecuteChanged();
+        CopySummaryCommand.NotifyCanExecuteChanged();
+        CopyTranscriptCommand.NotifyCanExecuteChanged();
+        CopyBothCommand.NotifyCanExecuteChanged();
+        ExportCommand.NotifyCanExecuteChanged();
+    }
+
+    private bool CanRegenerate() => CanShare && Lines.Count > 0;
+
+    [RelayCommand(CanExecute = nameof(CanShare))]
+    private Task CopySummaryAsync() => CopyAsync(ExportParts.Summary);
+
+    [RelayCommand(CanExecute = nameof(CanShare))]
+    private Task CopyTranscriptAsync() => CopyAsync(ExportParts.Transcript);
+
+    [RelayCommand(CanExecute = nameof(CanShare))]
+    private Task CopyBothAsync() => CopyAsync(ExportParts.Both);
+
+    private async Task CopyAsync(ExportParts parts)
+    {
+        var markdown = ToMarkdown(parts);
+        _clipboard.SetTextAndHtml(markdown, MeetingExport.ToHtml(markdown));
+        IsCopied = true;
+        await Task.Delay(CopiedDuration, _time);
+        IsCopied = false;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanShare))]
+    private async Task ExportAsync()
+    {
+        ExportError = null;
+        if (_meetings.Get(_id) is not { } meeting
+            || await _fileSave.PickMarkdownFileAsync(FileNames.MarkdownExport(Title, MeetingGrouping.Local(meeting, _time))) is not { } path)
+        {
+            return;
+        }
+
+        try
+        {
+            await File.WriteAllTextAsync(path, ToMarkdown(ExportParts.Both), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ExportError = _strings.Format("Export_Failed", path);
+        }
+    }
+
+    private string ToMarkdown(ExportParts parts) => MeetingExport.ToMarkdown(parts, Title, DateText, Summary, Lines);
 
     [RelayCommand]
     private async Task DeleteAsync()

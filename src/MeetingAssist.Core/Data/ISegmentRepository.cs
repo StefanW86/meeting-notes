@@ -9,6 +9,9 @@ public interface ISegmentRepository
 
     void SetText(long segmentId, string? text);
 
+    /// <summary>Sets several texts in one transaction.</summary>
+    void SetTexts(IEnumerable<(long SegmentId, string? Text)> texts);
+
     /// <summary>Segments ordered by StartMs.</summary>
     IReadOnlyList<Segment> GetByMeeting(long meetingId);
 

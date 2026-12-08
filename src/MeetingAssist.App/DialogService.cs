@@ -61,4 +61,36 @@ public sealed class DialogService(Func<XamlRoot> xamlRoot) : IDialogService
         AutomationProperties.SetAutomationId(dialog, "ConfirmDeleteDialog");
         return await dialog.ShowAsync() == ContentDialogResult.Primary;
     }
+
+    public async Task<bool> ConfirmRegenerateSummaryAsync()
+    {
+        var resources = new ResourceLoader();
+        var dialog = new ContentDialog
+        {
+            XamlRoot = xamlRoot(),
+            Title = resources.GetString("RegenerateDialog_Title"),
+            Content = resources.GetString("RegenerateDialog_Content"),
+            PrimaryButtonText = resources.GetString("DialogRegenerate"),
+            CloseButtonText = resources.GetString("DialogCancel"),
+            DefaultButton = ContentDialogButton.Close,
+        };
+        AutomationProperties.SetAutomationId(dialog, "ConfirmRegenerateDialog");
+        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+    }
+
+    public async Task<bool> ConfirmDiscardChangesAsync()
+    {
+        var resources = new ResourceLoader();
+        var dialog = new ContentDialog
+        {
+            XamlRoot = xamlRoot(),
+            Title = resources.GetString("DiscardDialog_Title"),
+            Content = resources.GetString("DiscardDialog_Content"),
+            PrimaryButtonText = resources.GetString("DialogDiscard"),
+            CloseButtonText = resources.GetString("DialogKeepEditing"),
+            DefaultButton = ContentDialogButton.Close,
+        };
+        AutomationProperties.SetAutomationId(dialog, "DiscardChangesDialog");
+        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+    }
 }
