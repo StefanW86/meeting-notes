@@ -12,9 +12,9 @@
     "REQ-51"
    ],
    "model": "opus",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "e5afa3f",
+   "notes": "Low: src/MeetingAssist.Core/AppEnvironment.cs:19 Enum.TryParse akzeptiert Zahlen (MEETINGASSIST_THEME=99 → Light statt System); nur Light/Dark zulassen. Offen: PreferredMinimumWidth bei Skalierung > 100 % ungeprüft."
   },
   {
    "id": "T02",

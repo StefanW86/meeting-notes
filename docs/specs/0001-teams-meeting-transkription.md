@@ -25,7 +25,7 @@ Windows-Desktop-App, die auf Knopfdruck das eigene Mikrofon und ausschließlich 
 - Test-Schalter per Umgebungsvariable (`MEETINGASSIST_*`) sind auch im Store-Build wirksam.
 
 ## 2. Stack, Plattformen, Struktur
-- C# auf .NET 10 (LTS; .NET 11 wird vom Windows App SDK noch nicht ausdrücklich unterstützt), Windows App SDK 2.7.0 (WinUI 3; Rückfall 1.8.x, entscheidet T01), CommunityToolkit.Mvvm 8.4.2, CommunityToolkit.WinUI SettingsControls 8.3.261203, CommunityToolkit Labs MarkdownTextBlock, H.NotifyIcon.WinUI 2.4.1, NAudio 3.3.0, Microsoft.ML.OnnxRuntime + Silero VAD, Microsoft.Data.Sqlite 11.0.0 (FTS5), Markdig, `HttpClient` gegen die OpenAI-API (`gpt-transcribe`, `gpt-6.1-terra`).
+- C# auf .NET 10 (LTS; .NET 11 wird vom Windows App SDK noch nicht ausdrücklich unterstützt), Windows App SDK 2.7.0 (WinUI 3; in T01 mit SettingsCard und TaskbarIcon belegt, kein Rückfall nötig), CommunityToolkit.Mvvm 8.4.2, CommunityToolkit.WinUI SettingsControls 8.3.261203, CommunityToolkit Labs MarkdownTextBlock, H.NotifyIcon.WinUI 2.4.1, NAudio 3.3.0, Microsoft.ML.OnnxRuntime + Silero VAD, Microsoft.Data.Sqlite 11.0.0 (FTS5), Markdig, `HttpClient` gegen die OpenAI-API (`gpt-transcribe`, `gpt-6.1-terra`).
 - Tests: MSTest 4.5.3 auf Microsoft.Testing.Platform, FlaUI.UIA3 5.0.0.
 - **Plattformen:** Windows 11 x64, native Desktop-App; Auslieferung als MSIX über den Microsoft Store, Entwicklung und Tests unpackaged.
 - **Test-Geräte:** Hauptfenster 1360×860 im hellen und im dunklen Theme (`MEETINGASSIST_THEME`), bedient mit FlaUI (echte Maus und Tastatur). Funktionale E2E-Testfälle laufen in einem Theme, visuelle Testfälle in beiden. E2E läuft nacheinander (ein Desktop), nicht in CI.
