@@ -76,12 +76,12 @@ public abstract class ProcessingTestBase
     /// <summary>The file size the stub sees for a segment of this length (16 kHz mono 16 bit plus the 44-byte header).</summary>
     protected static int WavSize(int durationMs) => 44 + (durationMs * 32);
 
-    protected async Task<ProcessingQueue> StartQueueAsync(IApiKeyStore? apiKeys = null)
+    protected async Task<ProcessingQueue> StartQueueAsync(IApiKeyStore? apiKeys = null, IMeetingRepository? queueMeetings = null)
     {
         apiKeys ??= ApiKeys;
         var processor = new MeetingProcessor(
             Meetings, Segments, Segmenter, new OpenAiClient(Stub.BaseUrl, apiKeys, timeout: null), Settings, Compressor, Time, Profile.Folder);
-        var queue = new ProcessingQueue(processor, Meetings, apiKeys, Time, Profile.Folder);
+        var queue = new ProcessingQueue(processor, queueMeetings ?? Meetings, apiKeys, Time, Profile.Folder);
         _queues.Add(queue);
         await queue.StartAsync();
         return queue;

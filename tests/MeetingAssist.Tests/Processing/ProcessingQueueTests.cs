@@ -1,4 +1,5 @@
 using System.Text.Json;
+using MeetingAssist.Core.Data;
 using MeetingAssist.Core.Model;
 using MeetingAssist.Core.Segmentation;
 
@@ -239,4 +240,64 @@ public sealed class ProcessingQueueTests : ProcessingTestBase
                 observed);
         }
     }
+
+    [TestMethod]
+    public async Task CancelledMeetingIsNotPickedUpAgainUntilItIsEnqueued()
+    {
+        var queue = await StartQueueAsync();
+        var cancelled = AddMeeting(Start, Me(1000, 2000));
+        var wanted = AddMeeting(Start.AddHours(1), Me(1000, 2000));
+        await queue.CancelAsync(cancelled);
+        AnswerTranscription("Eins");
+        AnswerSummary("ok");
+
+        queue.Enqueue(wanted);
+        await WaitForStatus(wanted, MeetingStatus.Done);
+
+        Assert.AreEqual(MeetingStatus.Queued, Meeting(cancelled).Status);
+        Assert.AreEqual(1, TranscriptionRequests.Count());
+        AnswerTranscription("Zwei");
+        AnswerSummary("ok");
+        queue.Enqueue(cancelled);
+        await WaitForStatus(cancelled, MeetingStatus.Done);
+    }
+
+    [TestMethod]
+    public async Task StartKeepsTheAudioFolderOfARecordingThatBeginsWhileTheMeetingsAreRead()
+    {
+        var created = Path.Combine(Profile.Folder, "audio", "777");
+        var meetings = new HookedMeetings(Meetings, () => Directory.CreateDirectory(created));
+
+        await StartQueueAsync(queueMeetings: meetings);
+
+        Assert.IsTrue(Directory.Exists(created));
+    }
+}
+
+/// <summary>Runs <paramref name="onList"/> when the meetings are listed, like a recording that starts at that moment.</summary>
+internal sealed class HookedMeetings(IMeetingRepository inner, Action onList) : IMeetingRepository
+{
+    public long Create(string title, DateTimeOffset startedAt) => inner.Create(title, startedAt);
+
+    public Meeting? Get(long id) => inner.Get(id);
+
+    public IReadOnlyList<Meeting> List()
+    {
+        onList();
+        return inner.List();
+    }
+
+    public bool SetTitle(long id, string title) => inner.SetTitle(id, title);
+
+    public void SetDuration(long id, long durationMs) => inner.SetDuration(id, durationMs);
+
+    public void SetStatus(long id, MeetingStatus status, ProcessingError? error = null) => inner.SetStatus(id, status, error);
+
+    public void SetSummary(long id, string? summary) => inner.SetSummary(id, summary);
+
+    public void SetRetry(long id, int attempt, DateTimeOffset? nextAttemptAt) => inner.SetRetry(id, attempt, nextAttemptAt);
+
+    public void MarkDone(long id, DateTimeOffset processedAt) => inner.MarkDone(id, processedAt);
+
+    public void Delete(long id) => inner.Delete(id);
 }

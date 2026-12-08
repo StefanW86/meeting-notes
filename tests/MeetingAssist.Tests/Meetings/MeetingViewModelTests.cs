@@ -110,7 +110,7 @@ public sealed class MeetingViewModelTests : MeetingsTestBase
         var audioFolder = new MeetingAudio(ProfileFolder, newer).Folder;
         Directory.CreateDirectory(audioFolder);
         File.WriteAllText(Path.Combine(audioFolder, "me.wav"), "x");
-        List.Refresh();
+        List.Select(newer);
         Dialogs.ConfirmDelete = true;
 
         Open(newer).DeleteCommand.Execute(null);
@@ -149,13 +149,33 @@ public sealed class MeetingViewModelTests : MeetingsTestBase
     }
 
     [TestMethod]
+    public async Task DeleteDoesNotSwitchTheViewWhenAnotherMeetingIsShownByNow()
+    {
+        var deleted = Add("Weg", Now.AddHours(-1));
+        var shown = Add("Offen", Now.AddHours(-3));
+        List.Select(deleted);
+        Dialogs.ConfirmDelete = true;
+        var processing = new TaskCompletionSource();
+        Queue.Running = processing.Task;
+        var delete = Open(deleted).DeleteCommand.ExecuteAsync(null);
+        List.Select(shown);
+
+        processing.SetResult();
+        await delete;
+
+        Assert.IsEmpty(Navigation.Visited);
+        Assert.AreEqual(shown, List.Selected?.Id);
+        Assert.AreEqual(shown, Assert.ContainsSingle(List.Groups.SelectMany(group => group)).Id);
+    }
+
+    [TestMethod]
     public async Task DeleteThatCannotRemoveTheFolderStillSwitchesTheView()
     {
         var id = Add("M", Now.AddHours(-1));
         var audioFolder = new MeetingAudio(ProfileFolder, id).Folder;
         Directory.CreateDirectory(audioFolder);
         await using var locked = new FileStream(Path.Combine(audioFolder, "me.wav"), FileMode.Create, FileAccess.Write, FileShare.None);
-        List.Refresh();
+        List.Select(id);
         Dialogs.ConfirmDelete = true;
 
         await Open(id).DeleteCommand.ExecuteAsync(null);
@@ -169,7 +189,7 @@ public sealed class MeetingViewModelTests : MeetingsTestBase
     public void DeletingTheLastMeetingShowsTheEmptyState()
     {
         var id = Add("Einzig", Now.AddHours(-1));
-        List.Refresh();
+        List.Select(id);
         Dialogs.ConfirmDelete = true;
 
         Open(id).DeleteCommand.Execute(null);
