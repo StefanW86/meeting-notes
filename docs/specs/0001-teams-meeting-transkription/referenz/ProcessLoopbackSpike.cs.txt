@@ -1,0 +1,253 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+
+[ComImport, Guid("41D949AB-9862-444A-80F6-C261334DA5EB"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IActivateAudioInterfaceCompletionHandler { [PreserveSig] int ActivateCompleted(IActivateAudioInterfaceAsyncOperation op); }
+[ComImport, Guid("72A22D78-CDE4-431D-B8CC-843A71199B6D"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IActivateAudioInterfaceAsyncOperation { [PreserveSig] int GetActivateResult(out int hr, [MarshalAs(UnmanagedType.IUnknown)] out object? iface); }
+[ComImport, Guid("94EA2B94-E9CC-49E0-C0FF-EE64CA8F5B90"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IAgileObject { }
+
+[StructLayout(LayoutKind.Sequential, Pack = 1)]
+struct WAVEFORMATEX { public ushort tag, ch; public uint rate, avg; public ushort align, bits, cb; }
+
+[ComImport, Guid("1CB9AD4C-DBFA-4c32-B178-C2F568A703B2"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IAudioClient {
+    [PreserveSig] int Initialize(int shareMode, uint flags, long bufDur, long period, ref WAVEFORMATEX fmt, IntPtr sessionGuid);
+    [PreserveSig] int GetBufferSize(out uint frames);
+    [PreserveSig] int GetStreamLatency(out long lat);
+    [PreserveSig] int GetCurrentPadding(out uint pad);
+    [PreserveSig] int IsFormatSupported(int shareMode, ref WAVEFORMATEX fmt, out IntPtr closest);
+    [PreserveSig] int GetMixFormat(out IntPtr fmt);
+    [PreserveSig] int GetDevicePeriod(out long def, out long min);
+    [PreserveSig] int Start();
+    [PreserveSig] int Stop();
+    [PreserveSig] int Reset();
+    [PreserveSig] int SetEventHandle(IntPtr h);
+    [PreserveSig] int GetService(ref Guid iid, [MarshalAs(UnmanagedType.IUnknown)] out object? o);
+}
+[ComImport, Guid("C8ADBD64-E71E-48a0-A4DE-185C395CD317"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IAudioCaptureClient {
+    [PreserveSig] int GetBuffer(out IntPtr data, out uint frames, out uint flags, out ulong devPos, out ulong qpc);
+    [PreserveSig] int ReleaseBuffer(uint frames);
+    [PreserveSig] int GetNextPacketSize(out uint frames);
+}
+// --- session enumeration (A7)
+[ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class MMDeviceEnumerator { }
+[ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IMMDeviceEnumerator { [PreserveSig] int EnumAudioEndpoints(int flow, uint state, out IMMDeviceCollection c); }
+[ComImport, Guid("0BD7A1BE-7A1A-44DB-8397-CC5392387B5E"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IMMDeviceCollection { [PreserveSig] int GetCount(out uint n); [PreserveSig] int Item(uint i, out IMMDevice d); }
+[ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IMMDevice { [PreserveSig] int Activate(ref Guid iid, uint clsctx, IntPtr p, [MarshalAs(UnmanagedType.IUnknown)] out object? o); }
+[ComImport, Guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IAudioSessionManager2 { [PreserveSig] int S1(); [PreserveSig] int S2(); [PreserveSig] int GetSessionEnumerator(out IAudioSessionEnumerator e); }
+[ComImport, Guid("E2F5BB11-0570-40CA-ACDD-3AA01277DEE8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IAudioSessionEnumerator { [PreserveSig] int GetCount(out int n); [PreserveSig] int GetSession(int i, [MarshalAs(UnmanagedType.IUnknown)] out object? s); }
+[ComImport, Guid("bfb7ff88-7239-4fc9-8fa2-07c950be9c6d"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IAudioSessionControl2 {
+    [PreserveSig] int GetState(out int state);
+    [PreserveSig] int S2(); [PreserveSig] int S3(); [PreserveSig] int S4(); [PreserveSig] int S5(); [PreserveSig] int S6(); [PreserveSig] int S7(); [PreserveSig] int S8(); [PreserveSig] int S9();
+    [PreserveSig] int S10(); [PreserveSig] int S11();
+    [PreserveSig] int GetProcessId(out uint pid);
+}
+
+class PlainHandler : IActivateAudioInterfaceCompletionHandler {
+    public readonly ManualResetEventSlim Done = new(); public int Hr; public object? Iface; public string Apt = "";
+    public int ActivateCompleted(IActivateAudioInterfaceAsyncOperation op) { Apt = Thread.CurrentThread.GetApartmentState().ToString(); op.GetActivateResult(out Hr, out Iface); Done.Set(); return 0; }
+}
+class AgileHandler : PlainHandler, IAgileObject { }
+
+class Res {
+    public int ActHr, InitHr, StartHr; public uint Flags; public long Packets, Frames, NzFrames, SilentPk, Zc; public double Peak, Dur, FirstT = -1, LastT, MaxGap;
+    public int Disc; public double DiscMs; public long PrevEndQpc; public ulong Dev0, DevN, Qpc0, QpcN; public uint Rate; public List<string> Errs = new(); public long[] BF = Array.Empty<long>(); public double[] BP = Array.Empty<double>();
+    public override string ToString() {
+        if (ActHr < 0) return $"ACTIVATE FAILED 0x{ActHr:X8}";
+        if (InitHr < 0) return $"INIT FAILED 0x{InitHr:X8} (flags 0x{Flags:X8})";
+        double f = NzFrames > 0 ? Zc / 2.0 / (NzFrames / (double)Rate) : 0;
+        return $"init=0x{InitHr:X} flags=0x{Flags:X8} start=0x{StartHr:X} dur={Dur:F2}s packets={Packets} frames={Frames} (={Frames / Dur:F0}/s) nonzeroFrames={NzFrames} silentFlagPk={SilentPk} peak={Peak:F4} freq~{f:F0}Hz firstPk@{FirstT:F2}s lastPk@{LastT:F2}s maxGap={MaxGap * 1000:F0}ms devPos {Dev0}->{DevN} qpc {Qpc0}->{QpcN}\n      0.5s-buckets frames/peak: {string.Join(" ", BF.Select((b, i) => $"{b}/{BP[i]:F2}"))}" + (Errs.Count > 0 ? "\n      ERR: " + string.Join("; ", Errs) : "");
+    }
+}
+
+static class P {
+    [DllImport("Mmdevapi.dll", ExactSpelling = true)]
+    static extern int ActivateAudioInterfaceAsync([MarshalAs(UnmanagedType.LPWStr)] string path, ref Guid iid, IntPtr activationParams, IActivateAudioInterfaceCompletionHandler handler, out IActivateAudioInterfaceAsyncOperation op);
+
+    static readonly List<Process> Children = new();
+    static readonly string Dir = AppContext.BaseDirectory;
+
+    static int Activate(uint pid, out IAudioClient? client, bool agile = true) {
+        client = null;
+        IntPtr pParams = Marshal.AllocHGlobal(12), pv = Marshal.AllocHGlobal(24);
+        try {
+            Marshal.WriteInt32(pParams, 0, 1);            // AUDIOCLIENT_ACTIVATION_TYPE_PROCESS_LOOPBACK
+            Marshal.WriteInt32(pParams, 4, (int)pid);     // TargetProcessId
+            Marshal.WriteInt32(pParams, 8, 0);            // PROCESS_LOOPBACK_MODE_INCLUDE_TARGET_PROCESS_TREE
+            for (int i = 0; i < 24; i++) Marshal.WriteByte(pv, i, 0);
+            Marshal.WriteInt16(pv, 0, 65);                // VT_BLOB
+            Marshal.WriteInt32(pv, 8, 12);                // blob.cbSize
+            Marshal.WriteIntPtr(pv, 16, pParams);         // blob.pBlobData
+            PlainHandler h = agile ? new AgileHandler() : new PlainHandler();
+            Guid iid = typeof(IAudioClient).GUID;
+            int hr = ActivateAudioInterfaceAsync("VAD\\Process_Loopback", ref iid, pv, h, out _);
+            if (hr < 0) return hr;
+            if (!h.Done.Wait(5000)) return unchecked((int)0x800705B4);
+            LastHandlerApt = h.Apt;
+            if (h.Hr < 0) return h.Hr;
+            client = (IAudioClient)h.Iface!;
+            return 0;
+        } finally { Marshal.FreeHGlobal(pv); Marshal.FreeHGlobal(pParams); }
+    }
+    static string LastHandlerApt = "";
+
+    static WAVEFORMATEX Fmt(int rate, int ch, int bits, bool flt = false) => new() { tag = (ushort)(flt ? 3 : 1), ch = (ushort)ch, rate = (uint)rate, bits = (ushort)bits, align = (ushort)(ch * bits / 8), avg = (uint)(rate * ch * bits / 8), cb = 0 };
+
+    static Res Capture(uint pid, WAVEFORMATEX fmt, double seconds, Action? mid = null, double midAt = 0, bool allowAutoConvert = true) {
+        var r = new Res { Rate = fmt.rate };
+        r.ActHr = Activate(pid, out var client); if (client == null) return r;
+        r.Flags = 0x00020000 | 0x00040000; // LOOPBACK | EVENTCALLBACK
+        r.InitHr = client.Initialize(0, r.Flags, 2000000, 0, ref fmt, IntPtr.Zero);
+        if (r.InitHr < 0 && allowAutoConvert) {
+            int first = r.InitHr; Marshal.ReleaseComObject(client);
+            r.ActHr = Activate(pid, out client); if (client == null) return r;
+            r.Flags |= 0x80000000 | 0x08000000; // AUTOCONVERTPCM | SRC_DEFAULT_QUALITY
+            r.InitHr = client.Initialize(0, r.Flags, 2000000, 0, ref fmt, IntPtr.Zero);
+            r.Errs.Add($"Init ohne AUTOCONVERTPCM: 0x{first:X8}");
+        }
+        if (r.InitHr < 0) { Marshal.ReleaseComObject(client); return r; }
+        using var evt = new AutoResetEvent(false);
+        int hr = client.SetEventHandle(evt.SafeWaitHandle.DangerousGetHandle()); if (hr < 0) r.Errs.Add($"SetEventHandle 0x{hr:X8}");
+        Guid iidCap = typeof(IAudioCaptureClient).GUID;
+        hr = client.GetService(ref iidCap, out var capObj); if (hr < 0) { r.Errs.Add($"GetService 0x{hr:X8}"); return r; }
+        var cap = (IAudioCaptureClient)capObj!;
+        int nb = (int)Math.Ceiling(seconds * 2); r.BF = new long[nb]; r.BP = new double[nb];
+        var errCount = new Dictionary<string, (int n, double t)>();
+        void Err(string what, int h, double t) { string k = $"{what} 0x{h:X8}"; errCount[k] = errCount.TryGetValue(k, out var v) ? (v.n + 1, v.t) : (1, t); }
+        byte[] buf = new byte[0]; int lastSign = 0;
+        r.StartHr = client.Start();
+        var sw = Stopwatch.StartNew();
+        while (sw.Elapsed.TotalSeconds < seconds) {
+            if (mid != null && sw.Elapsed.TotalSeconds >= midAt) { mid(); mid = null; }
+            evt.WaitOne(50);
+            while (true) {
+                double t = sw.Elapsed.TotalSeconds;
+                hr = cap.GetNextPacketSize(out uint n);
+                if (hr < 0) { Err("GetNextPacketSize", hr, t); break; }
+                if (n == 0) break;
+                hr = cap.GetBuffer(out IntPtr p, out uint frames, out uint flags, out ulong dev, out ulong qpc);
+                if (hr < 0) { Err("GetBuffer", hr, t); break; }
+                if (hr != 0) { Err("GetBuffer(S)", hr, t); if (frames == 0) break; }
+                if (r.Packets == 0) { r.FirstT = t; r.Dev0 = dev; r.Qpc0 = qpc; } else r.MaxGap = Math.Max(r.MaxGap, t - r.LastT);
+                if (r.Packets > 0) { double d = ((long)qpc - r.PrevEndQpc) / 10000.0; if (Math.Abs(d) > 2) { r.Disc++; r.DiscMs += d; } } r.PrevEndQpc = (long)qpc + (long)frames * 10000000 / fmt.rate; r.LastT = t; r.DevN = dev; r.QpcN = qpc; r.Packets++; r.Frames += frames;
+                int b = Math.Min(nb - 1, (int)(t * 2)); r.BF[b] += frames;
+                if ((flags & 2) != 0) r.SilentPk++;
+                else {
+                    int bytes = (int)frames * fmt.align; if (buf.Length < bytes) buf = new byte[bytes];
+                    Marshal.Copy(p, buf, 0, bytes);
+                    for (int f = 0; f < frames; f++) {
+                        bool nz = false; double s0 = 0;
+                        for (int c = 0; c < fmt.ch; c++) {
+                            int o = f * fmt.align + c * fmt.bits / 8;
+                            double s = fmt.tag == 3 ? BitConverter.ToSingle(buf, o) : fmt.bits == 16 ? BitConverter.ToInt16(buf, o) / 32768.0 : BitConverter.ToInt32(buf, o) / 2147483648.0;
+                            if (c == 0) s0 = s;
+                            double a = Math.Abs(s); if (a > 1e-5) nz = true; if (a > r.Peak) r.Peak = a; if (a > r.BP[b]) r.BP[b] = a;
+                        }
+                        if (nz) { r.NzFrames++; int sg = s0 > 0 ? 1 : s0 < 0 ? -1 : 0; if (sg != 0) { if (lastSign != 0 && sg != lastSign) r.Zc++; lastSign = sg; } }
+                    }
+                }
+                hr = cap.ReleaseBuffer(frames); if (hr < 0) Err("ReleaseBuffer", hr, t);
+            }
+        }
+        r.Dur = sw.Elapsed.TotalSeconds;
+        hr = client.Stop(); if (hr < 0) r.Errs.Add($"Stop 0x{hr:X8}");
+        foreach (var kv in errCount) r.Errs.Add($"{kv.Key} x{kv.Value.n} first@{kv.Value.t:F2}s");
+        Marshal.ReleaseComObject(cap); Marshal.ReleaseComObject(client);
+        return r;
+    }
+
+    static string MakeWav(int hz, int secs) {
+        string path = Path.Combine(Dir, $"tone{hz}.wav"); const int rate = 48000; int n = rate * secs;
+        using var bw = new BinaryWriter(File.Create(path));
+        bw.Write("RIFF"u8); bw.Write(36 + n * 2); bw.Write("WAVEfmt "u8); bw.Write(16); bw.Write((short)1); bw.Write((short)1); bw.Write(rate); bw.Write(rate * 2); bw.Write((short)2); bw.Write((short)16); bw.Write("data"u8); bw.Write(n * 2);
+        for (int i = 0; i < n; i++) bw.Write((short)(Math.Sin(2 * Math.PI * hz * i / rate) * 0.2 * 32767));
+        return path;
+    }
+    static Process Spawn(string exe, string args) { var p = Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = false, CreateNoWindow = true })!; Children.Add(p); return p; }
+    static string PlayCmd(string wav) => $"-NoProfile -Command \"(New-Object Media.SoundPlayer '{wav}').PlaySync()\"";
+    static Process Player(string wav) => Spawn("powershell.exe", PlayCmd(wav));
+    static Process Silent() => Spawn("powershell.exe", "-NoProfile -Command \"Start-Sleep 120\"");
+    static void Kill(Process p) { try { if (!p.HasExited) { p.Kill(true); p.WaitForExit(3000); } } catch (Exception e) { Console.WriteLine($"  kill {p.Id}: {e.Message}"); } }
+
+    static void Sessions() {
+        var en = (IMMDeviceEnumerator)new MMDeviceEnumerator();
+        for (int flow = 0; flow <= 1; flow++) {
+            en.EnumAudioEndpoints(flow, 1, out var col); col.GetCount(out uint n);
+            for (uint i = 0; i < n; i++) {
+                col.Item(i, out var dev); Guid iid = typeof(IAudioSessionManager2).GUID;
+                if (dev.Activate(ref iid, 23, IntPtr.Zero, out var o) < 0) continue;
+                ((IAudioSessionManager2)o!).GetSessionEnumerator(out var se); se.GetCount(out int cnt);
+                for (int s = 0; s < cnt; s++) {
+                    se.GetSession(s, out var so); var sc = (IAudioSessionControl2)so!; sc.GetState(out int st); sc.GetProcessId(out uint pid);
+                    string name = "?"; int parent = 0; try { name = Process.GetProcessById((int)pid).ProcessName; } catch { }
+                    Console.WriteLine($"  {(flow == 0 ? "render" : "capture")}#{i} session pid={pid} proc={name} state={(st == 1 ? "active" : st == 0 ? "inactive" : "expired")}");
+                }
+            }
+        }
+    }
+
+    static int Main(string[] args) {
+        var modes = args.Length == 0 ? new HashSet<string> { "a1", "a2", "a3", "a4", "a5", "a6", "x", "s" } : args.ToHashSet();
+        Console.WriteLine($"main apartment={Thread.CurrentThread.GetApartmentState()} os={Environment.OSVersion.Version}");
+        string w440 = MakeWav(440, 40), w1000 = MakeWav(1000, 40);
+        var f48 = Fmt(48000, 2, 16);
+        try {
+            if (modes.Contains("a1") || modes.Contains("a2")) {
+                var pl = Player(w440); Console.WriteLine($"[A1] target=player440 pid={pl.Id}");
+                Console.WriteLine("  48k/2/16: " + Capture((uint)pl.Id, f48, 4)); Console.WriteLine($"  handler-callback apartment={LastHandlerApt}");
+                if (modes.Contains("a2")) {
+                    Console.WriteLine("[A2] formats (target still playing 440 Hz)");
+                    foreach (var (n, f) in new[] { ("16k/1/16", Fmt(16000, 1, 16)), ("44.1k/2/16", Fmt(44100, 2, 16)), ("48k/2/f32", Fmt(48000, 2, 32, true)), ("16k/1/f32", Fmt(16000, 1, 32, true)), ("8k/1/16", Fmt(8000, 1, 16)), ("96k/2/16", Fmt(96000, 2, 16)), ("48k/1/16", Fmt(48000, 1, 16)), ("48k/2/32int", Fmt(48000, 2, 32)) })
+                        Console.WriteLine($"  {n}: " + Capture((uint)pl.Id, f, 1.5));
+                    Activate((uint)pl.Id, out var c); if (c != null) { int h1 = c.GetMixFormat(out _); int h2 = c.GetDevicePeriod(out long d, out long m); Console.WriteLine($"  GetMixFormat=0x{h1:X8} GetDevicePeriod=0x{h2:X8} ({d},{m})"); Marshal.ReleaseComObject(c); }
+                }
+                Kill(pl);
+            }
+            if (modes.Contains("a4")) {
+                var si = Silent(); Thread.Sleep(1500); Console.WriteLine($"[A4] target=silent pid={si.Id}, none of our processes playing");
+                Console.WriteLine("  " + Capture((uint)si.Id, f48, 3)); Console.WriteLine("  f32: " + Capture((uint)si.Id, Fmt(48000, 2, 32, true), 2)); Kill(si);
+            }
+            if (modes.Contains("a3")) {
+                var si = Silent(); var other = Player(w1000); Thread.Sleep(2500);
+                Console.WriteLine($"[A3a] target=silent pid={si.Id}, other player1000 pid={other.Id} playing");
+                Console.WriteLine("  target: " + Capture((uint)si.Id, f48, 3));
+                Console.WriteLine("  control (capture of other pid): " + Capture((uint)other.Id, f48, 1.5));
+                var pl = Player(w440); Thread.Sleep(2500);
+                Console.WriteLine($"[A3b] target=player440 pid={pl.Id}, other player1000 pid={other.Id} playing simultaneously");
+                Console.WriteLine("  target: " + Capture((uint)pl.Id, f48, 3));
+                Kill(si); Kill(other); Kill(pl);
+            }
+            if (modes.Contains("a5")) {
+                var pl = Player(w440); Thread.Sleep(2500); Console.WriteLine($"[A5] target=player440 pid={pl.Id}, killed at t=2.0s, capture 6s");
+                Console.WriteLine("  " + Capture((uint)pl.Id, f48, 6, () => { pl.Kill(); pl.WaitForExit(); }, 2.0));
+                Console.WriteLine($"  capture on already-dead pid {pl.Id}: " + Capture((uint)pl.Id, f48, 1.5));
+                Console.WriteLine("  capture on never-existing pid 4000000: " + Capture(4000000, f48, 1));
+            }
+            if (modes.Contains("a6")) {
+                var parent = Spawn("cmd.exe", "/c powershell.exe " + PlayCmd(w440)); Thread.Sleep(2500);
+                Console.WriteLine($"[A6] target=cmd.exe parent pid={parent.Id} (child powershell plays 440 Hz)");
+                Console.WriteLine("  " + Capture((uint)parent.Id, f48, 3)); Kill(parent);
+            }
+            if (modes.Contains("x")) {
+                var si = Silent(); Console.WriteLine("[X] pitfalls");
+                int hr = Activate((uint)si.Id, out var c1, agile: false); Console.WriteLine($"  handler WITHOUT IAgileObject marker: 0x{hr:X8}"); if (c1 != null) Marshal.ReleaseComObject(c1);
+                int hrSta = 0; var th = new Thread(() => { try { hrSta = Activate((uint)si.Id, out var c2); if (c2 != null) Marshal.ReleaseComObject(c2); } catch (Exception e) { Console.WriteLine("  STA: " + e.GetType().Name + " " + e.Message.Substring(0, 150)); } }); th.SetApartmentState(ApartmentState.STA); th.Start(); th.Join();
+                Console.WriteLine($"  activation from STA thread (blocking wait, no pump): 0x{hrSta:X8}"); Kill(si);
+            }
+            if (modes.Contains("s")) { Console.WriteLine("[A7] audio sessions"); Sessions(); }
+        } finally {
+            foreach (var p in Children) Kill(p);
+            Console.WriteLine("children alive after cleanup: " + Children.Count(p => !p.HasExited));
+        }
+        return 0;
+    }
+}
