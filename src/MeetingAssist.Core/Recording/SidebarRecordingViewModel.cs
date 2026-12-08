@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MeetingAssist.Core.Abstractions;
 using MeetingAssist.Core.Data;
+using MeetingAssist.Core.Meetings;
 using MeetingAssist.Core.Navigation;
 
 namespace MeetingAssist.Core.Recording;
@@ -20,7 +21,12 @@ public sealed partial class SidebarRecordingViewModel : ObservableObject
     public partial string ElapsedText { get; private set; } = Format(TimeSpan.Zero);
 
     public SidebarRecordingViewModel(
-        RecordingService service, IDialogService dialogs, INavigationService navigation, ISettingsStore settings, IDispatcher dispatcher)
+        RecordingService service,
+        IDialogService dialogs,
+        INavigationService navigation,
+        MeetingListViewModel list,
+        ISettingsStore settings,
+        IDispatcher dispatcher)
     {
         _service = service;
         _dialogs = dialogs;
@@ -31,7 +37,11 @@ public sealed partial class SidebarRecordingViewModel : ObservableObject
             ElapsedText = Format(TimeSpan.Zero);
             IsRecording = true;
         });
-        service.RecordingStopped += (_, _) => dispatcher.Post(() => IsRecording = false);
+        service.RecordingStopped += (_, _) => dispatcher.Post(() =>
+        {
+            IsRecording = false;
+            list.Refresh();
+        });
         // The level report ticks about ten times per second, which keeps the elapsed time current.
         service.Levels += (_, _) => dispatcher.Post(() => ElapsedText = Format(service.Elapsed));
     }

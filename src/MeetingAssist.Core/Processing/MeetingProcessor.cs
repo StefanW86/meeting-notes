@@ -79,6 +79,12 @@ public sealed class MeetingProcessor(
         if (!compressed)
         {
             compressor.Compress(audio.Wav(Track.Me), audio.Wav(Track.Others), audio.Compressed);
+            if (cancellationToken.IsCancellationRequested)
+            {
+                // Cancelled for deletion: the file must not outlive the meeting.
+                File.Delete(audio.Compressed);
+                cancellationToken.ThrowIfCancellationRequested();
+            }
         }
 
         audio.DeleteWavs();

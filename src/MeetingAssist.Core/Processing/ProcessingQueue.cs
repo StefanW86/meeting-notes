@@ -16,7 +16,7 @@ public sealed class ProcessingQueue(
     private readonly SemaphoreSlim _wake = new(0);
     private readonly CancellationTokenSource _stopping = new();
     private readonly Lock _lock = new();
-    private (long MeetingId, CancellationTokenSource Cancellation)? _running;
+    private (long MeetingId, CancellationTokenSource Cancellation, Task Finished)? _running;
     private Task _loop = Task.CompletedTask;
 
     public event EventHandler<long>? MeetingChanged;
@@ -42,15 +42,18 @@ public sealed class ProcessingQueue(
         _wake.Release();
     }
 
-    public void Cancel(long meetingId)
+    public Task CancelAsync(long meetingId)
     {
         lock (_lock)
         {
-            if (_running?.MeetingId == meetingId)
+            if (_running is { } running && running.MeetingId == meetingId)
             {
-                _running.Value.Cancellation.Cancel();
+                running.Cancellation.Cancel();
+                return running.Finished;
             }
         }
+
+        return Task.CompletedTask;
     }
 
     public async ValueTask DisposeAsync()
@@ -64,7 +67,9 @@ public sealed class ProcessingQueue(
 
     private void RecoverInterrupted()
     {
-        foreach (var meeting in meetings.List())
+        var all = meetings.List();
+        RemoveOrphanedAudio(all);
+        foreach (var meeting in all)
         {
             try
             {
@@ -82,6 +87,29 @@ public sealed class ProcessingQueue(
             {
                 // One broken meeting must not keep the app from starting.
                 Fail(meeting.Id, ProcessingError.Unknown, retryable: false, retryAfter: null);
+            }
+        }
+    }
+
+    /// <summary>A deleted meeting whose folder could not be removed at the time leaves it behind.</summary>
+    private void RemoveOrphanedAudio(IEnumerable<Meeting> all)
+    {
+        var audioFolder = Path.Combine(profileFolder, "audio");
+        if (!Directory.Exists(audioFolder))
+        {
+            return;
+        }
+
+        var known = all.Select(meeting => Path.GetFileName(new MeetingAudio(profileFolder, meeting.Id).Folder)).ToHashSet();
+        foreach (var folder in Directory.EnumerateDirectories(audioFolder).Where(folder => !known.Contains(Path.GetFileName(folder))))
+        {
+            try
+            {
+                Directory.Delete(folder, recursive: true);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Tried again at the next start.
             }
         }
     }
@@ -175,9 +203,10 @@ public sealed class ProcessingQueue(
     private async Task ProcessAsync(Meeting meeting)
     {
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_stopping.Token);
+        var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         lock (_lock)
         {
-            _running = (meeting.Id, cancellation);
+            _running = (meeting.Id, cancellation, finished.Task);
         }
 
         try
@@ -207,6 +236,8 @@ public sealed class ProcessingQueue(
             {
                 _running = null;
             }
+
+            finished.SetResult();
         }
 
         _stopping.Token.ThrowIfCancellationRequested();

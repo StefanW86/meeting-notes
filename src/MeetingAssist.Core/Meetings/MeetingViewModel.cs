@@ -11,6 +11,8 @@ namespace MeetingAssist.Core.Meetings;
 /// <summary>One meeting: the result when it is done, else the progress of its processing.</summary>
 public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposable
 {
+    private const int DeleteAttempts = 5;
+    private static readonly TimeSpan DeleteRetryDelay = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan RefreshInterval = TimeSpan.FromMinutes(1);
 
     private readonly long _id;
@@ -112,15 +114,31 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
             return;
         }
 
-        _queue.Cancel(_id);
+        await _queue.CancelAsync(_id);
         _meetings.Delete(_id);
-        var folder = new MeetingAudio(_profileFolder, _id).Folder;
-        if (Directory.Exists(folder))
-        {
-            Directory.Delete(folder, recursive: true);
-        }
-
+        await DeleteFolderAsync(new MeetingAudio(_profileFolder, _id).Folder);
         _list.ShowAfterRemoval(_id);
+    }
+
+    /// <summary>Retries briefly (a virus scanner or player may hold a file); a folder left over is removed at the next start.</summary>
+    private static async Task DeleteFolderAsync(string folder)
+    {
+        for (var attempt = 1; Directory.Exists(folder); attempt++)
+        {
+            try
+            {
+                Directory.Delete(folder, recursive: true);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                if (attempt == DeleteAttempts)
+                {
+                    return;
+                }
+
+                await Task.Delay(DeleteRetryDelay);
+            }
+        }
     }
 
     private void Load()

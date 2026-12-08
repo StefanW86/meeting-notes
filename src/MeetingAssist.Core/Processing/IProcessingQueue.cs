@@ -15,6 +15,6 @@ public interface IProcessingQueue
     /// <summary>Queues a failed meeting again at once and resets its attempts.</summary>
     void RetryNow(long meetingId);
 
-    /// <summary>Stops the running processing of this meeting without changing its status.</summary>
-    void Cancel(long meetingId);
+    /// <summary>Stops the running processing of this meeting without changing its status; completes once it has ended and writes no more files.</summary>
+    Task CancelAsync(long meetingId);
 }

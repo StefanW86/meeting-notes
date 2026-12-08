@@ -46,7 +46,7 @@
         <DataTemplate x:DataType="meetings:MeetingListItem">
           <Grid
               Padding="0,6"
-              AutomationProperties.Name="{x:Bind Title}"
+              AutomationProperties.Name="{x:Bind Title, Mode=OneWay}"
               RowSpacing="2"
               AutomationProperties.AutomationId="{x:Bind ItemAutomationId}">
             <Grid.RowDefinitions>
@@ -59,27 +59,27 @@
             </Grid.ColumnDefinitions>
             <TextBlock
                 Grid.ColumnSpan="2"
-                Text="{x:Bind Title}"
+                Text="{x:Bind Title, Mode=OneWay}"
                 MaxLines="1"
                 TextTrimming="CharacterEllipsis" />
             <TextBlock
                 Grid.Row="1"
-                Text="{x:Bind Detail}"
+                Text="{x:Bind Detail, Mode=OneWay}"
                 Style="{StaticResource CaptionTextBlockStyle}"
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             <Grid
                 Grid.Row="1"
                 Grid.Column="1"
-                Visibility="{x:Bind HasStatus}"
+                Visibility="{x:Bind HasStatus, Mode=OneWay}"
                 AutomationProperties.AutomationId="{x:Bind StatusAutomationId}"
-                AutomationProperties.Name="{x:Bind StatusText}">
+                AutomationProperties.Name="{x:Bind StatusText, Mode=OneWay}">
               <Border
                   Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
                   CornerRadius="4"
                   Padding="6,1"
-                  Visibility="{x:Bind IsFailed}">
+                  Visibility="{x:Bind IsFailed, Mode=OneWay}">
                 <TextBlock
-                    Text="{x:Bind StatusText}"
+                    Text="{x:Bind StatusText, Mode=OneWay}"
                     Style="{StaticResource CaptionTextBlockStyle}"
                     Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
               </Border>
@@ -87,8 +87,8 @@
                   Background="{ThemeResource ControlFillColorSecondaryBrush}"
                   CornerRadius="4"
                   Padding="6,1"
-                  Visibility="{x:Bind HasUnfinishedStatus}">
-                <TextBlock Text="{x:Bind StatusText}" Style="{StaticResource CaptionTextBlockStyle}" />
+                  Visibility="{x:Bind HasUnfinishedStatus, Mode=OneWay}">
+                <TextBlock Text="{x:Bind StatusText, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" />
               </Border>
             </Grid>
           </Grid>

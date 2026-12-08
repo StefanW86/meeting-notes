@@ -135,7 +135,7 @@ public sealed class ProcessingStartTests : ProcessingTestBase
         await WaitUntil(() => Stub.Requests.Count == 1, "first transcription request");
 
         var watch = Stopwatch.StartNew();
-        queue.Cancel(first);
+        await queue.CancelAsync(first);
         await WaitForStatus(second, MeetingStatus.Done);
 
         Assert.IsLessThan(4000, watch.ElapsedMilliseconds);

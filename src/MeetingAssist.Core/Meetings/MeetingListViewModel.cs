@@ -40,16 +40,35 @@ public sealed partial class MeetingListViewModel : ObservableObject
     public void Refresh()
     {
         var visible = _meetings.List().Where(meeting => meeting.Status != MeetingStatus.Recording);
-        Groups.Clear();
-        foreach (var group in MeetingGrouping.Group(visible, _time))
+        var groups = MeetingGrouping.Group(visible, _time).Select(group => (Title: _strings.Get($"Group_{group.Age}"), group.Meetings)).ToList();
+        if (HasSameShape(groups))
         {
-            Groups.Add(new MeetingListGroup(
-                _strings.Get($"Group_{group.Age}"), group.Meetings.Select(meeting => MeetingListItem.Create(meeting, _strings, _time))));
+            // Only rows changed: update them in place so that selection and scroll position stay.
+            foreach (var (existing, fresh) in Groups.Zip(groups))
+            {
+                foreach (var (item, meeting) in existing.Zip(fresh.Meetings))
+                {
+                    item.Update(meeting);
+                }
+            }
+        }
+        else
+        {
+            Groups.Clear();
+            foreach (var (title, meetings) in groups)
+            {
+                Groups.Add(new MeetingListGroup(title, meetings.Select(meeting => MeetingListItem.Create(meeting, _strings, _time))));
+            }
         }
 
         IsEmpty = Groups.Count == 0;
         Selected = Find(_selectedId);
     }
+
+    private bool HasSameShape(List<(string Title, IReadOnlyList<Meeting> Meetings)> groups) =>
+        Groups.Count == groups.Count
+        && Groups.Zip(groups).All(pair =>
+            pair.First.Title == pair.Second.Title && pair.First.Select(item => item.Id).SequenceEqual(pair.Second.Meetings.Select(meeting => meeting.Id)));
 
     /// <summary>Marks the meeting as shown; null when the content area shows something else.</summary>
     public void Select(long? id)
