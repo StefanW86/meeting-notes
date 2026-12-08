@@ -48,9 +48,9 @@
     "REQ-37"
    ],
    "model": "opus",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "3b94d45",
+   "notes": "Rechner ohne Mikrofon: Audio-Tests (4) hier nicht ausführbar, Mikrofonpfad (Shared Mode 16 kHz, QPC) unbelegt; Prozess-Loopback per Wegwerf-Probe belegt. Medium (Zeitachse nach Ankunftszeit) im 2. Fix per WASAPI-QPC behoben. Low: RecordingSession.cs:64/95/99 TrackFailed kann vor dem Abonnieren feuern und geht verloren; RecordingSession.cs:25-26,64 kein Aufräumen (Writer, Quellen, Dateien) wenn zweiter Writer oder StartRecording wirft, zweites StopAsync wirft ObjectDisposedException; ExplicitCategoryAttribute.cs:18 Audio-Tests laufen nur mit TestCategory=Audio in der Kommandozeile, nicht bei Auswahl per Klassenname/Test-Explorer; ohne gültige QPC (TimestampError) wird ein verspäteter Schwall gekappt; kein Writer-Test für Lücke mit capturedAt."
   },
   {
    "id": "T04",
