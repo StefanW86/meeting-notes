@@ -1,3 +1,4 @@
+using MeetingAssist.Core.Abstractions;
 using MeetingAssist.Core.Processing;
 using MeetingAssist.Core.Segmentation;
 
@@ -32,4 +33,30 @@ internal sealed class FakeCompressor : IAudioCompressor
 
         File.WriteAllBytes(outputPath, [1, 2, 3]);
     }
+}
+
+/// <summary>The first read finds no key; while it runs the user saves one (the key is there from the second read on).</summary>
+internal sealed class RacingKeyStore : IApiKeyStore
+{
+    private string? _key;
+    private bool _raced;
+
+    public event EventHandler? Changed;
+
+    public string? Get()
+    {
+        if (_raced)
+        {
+            return _key;
+        }
+
+        _raced = true;
+        _key = "sk-test";
+        Changed?.Invoke(this, EventArgs.Empty);
+        return null;
+    }
+
+    public void Set(string key) => _key = key;
+
+    public void Clear() => _key = null;
 }

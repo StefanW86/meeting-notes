@@ -57,6 +57,39 @@ public sealed class AacAudioCompressorTests
     }
 
     [TestMethod]
+    public void MissingTrackBecomesSilentChannelOfTheLengthOfTheOther()
+    {
+        TestAudio.WriteWav(MePath, (440, 10));
+
+        new AacAudioCompressor().Compress(MePath, OthersPath, OutputPath);
+
+        AssertOnlyLeftChannelHasTone();
+    }
+
+    [TestMethod]
+    public void UnreadableTrackBecomesSilentChannelOfTheLengthOfTheOther()
+    {
+        TestAudio.WriteWav(MePath, (440, 10));
+        File.WriteAllBytes(OthersPath, [1, 2, 3]);
+
+        new AacAudioCompressor().Compress(MePath, OthersPath, OutputPath);
+
+        AssertOnlyLeftChannelHasTone();
+    }
+
+    [TestMethod]
+    public void MissingLeftTrackBecomesSilentChannel()
+    {
+        TestAudio.WriteWav(OthersPath, (1000, 10));
+
+        new AacAudioCompressor().Compress(MePath, OthersPath, OutputPath);
+
+        Assert.AreEqual(10, TestAudio.MediaDuration(OutputPath).TotalSeconds, 0.3);
+        var left = TestAudio.MediaChannel(OutputPath, 0, out _);
+        Assert.IsLessThan(0.01, left.Max(Math.Abs));
+    }
+
+    [TestMethod]
     public async Task MediaPlayerOpensTheFileAndSeeks()
     {
         TestAudio.WriteWav(MePath, (440, 10));
@@ -74,5 +107,14 @@ public sealed class AacAudioCompressorTests
         Assert.IsTrue(player.PlaybackSession.CanSeek);
         Assert.AreEqual(10, player.PlaybackSession.NaturalDuration.TotalSeconds, 0.3);
         Assert.AreEqual(5, player.PlaybackSession.Position.TotalSeconds, 0.3);
+    }
+
+    private void AssertOnlyLeftChannelHasTone()
+    {
+        Assert.AreEqual(10, TestAudio.MediaDuration(OutputPath).TotalSeconds, 0.3);
+        var left = TestAudio.MediaChannel(OutputPath, 0, out var rate);
+        var right = TestAudio.MediaChannel(OutputPath, 1, out _);
+        Assert.IsGreaterThan(0.3, TestAudio.ToneAmplitude(left, rate, 440));
+        Assert.IsLessThan(0.01, right.Max(Math.Abs));
     }
 }

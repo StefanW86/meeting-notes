@@ -52,4 +52,30 @@ public sealed class SileroSpeechDetectorTests
         Assert.HasCount(2, segments);
         Assert.IsTrue(segments.All(s => s.Track == Track.Me));
     }
+
+    [TestMethod]
+    public void SegmenterTreatsAMissingTrackAsSilence()
+    {
+        using var profile = TestProfile.Create();
+        ISegmenter segmenter = new Segmenter(new SileroSpeechDetector());
+
+        var segments = segmenter.Segment(SpeechSample, Path.Combine(profile.Folder, "others.wav"));
+
+        Assert.HasCount(2, segments);
+        Assert.IsTrue(segments.All(s => s.Track == Track.Me));
+    }
+
+    [TestMethod]
+    public void SegmenterTreatsAnUnreadableTrackAsSilence()
+    {
+        using var profile = TestProfile.Create();
+        var others = Path.Combine(profile.Folder, "others.wav");
+        File.WriteAllBytes(others, [1, 2, 3]);
+        ISegmenter segmenter = new Segmenter(new SileroSpeechDetector());
+
+        var segments = segmenter.Segment(others, SpeechSample);
+
+        Assert.HasCount(2, segments);
+        Assert.IsTrue(segments.All(s => s.Track == Track.Others));
+    }
 }

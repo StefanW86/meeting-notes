@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using MeetingAssist.Core.Abstractions;
 using MeetingAssist.Core.Data;
 using MeetingAssist.Core.Model;
 using MeetingAssist.Core.OpenAi;
@@ -73,11 +74,12 @@ public abstract class ProcessingTestBase
     /// <summary>The file size the stub sees for a segment of this length (16 kHz mono 16 bit plus the 44-byte header).</summary>
     protected static int WavSize(int durationMs) => 44 + (durationMs * 32);
 
-    protected async Task<ProcessingQueue> StartQueueAsync()
+    protected async Task<ProcessingQueue> StartQueueAsync(IApiKeyStore? apiKeys = null)
     {
+        apiKeys ??= Profile.ApiKeys;
         var processor = new MeetingProcessor(
-            Meetings, Segments, Segmenter, new OpenAiClient(Stub.BaseUrl, Profile.ApiKeys, timeout: null), Settings, Compressor, Time, Profile.Folder);
-        var queue = new ProcessingQueue(processor, Meetings, Profile.ApiKeys, Time, Profile.Folder);
+            Meetings, Segments, Segmenter, new OpenAiClient(Stub.BaseUrl, apiKeys, timeout: null), Settings, Compressor, Time, Profile.Folder);
+        var queue = new ProcessingQueue(processor, Meetings, apiKeys, Time, Profile.Folder);
         _queues.Add(queue);
         await queue.StartAsync();
         return queue;

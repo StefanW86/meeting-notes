@@ -77,6 +77,37 @@ public sealed class ProcessingStartTests : ProcessingTestBase
     }
 
     [TestMethod]
+    public async Task RecoveryThatFailsFailsOnlyThatMeetingAndTheOthersAreProcessed()
+    {
+        var broken = AddMeeting(Start, Me(1000, 2000));
+        Meetings.SetDuration(broken, 0);
+        Meetings.SetStatus(broken, MeetingStatus.Recording);
+        var other = AddMeeting(Start.AddHours(1), Me(1000, 2000));
+        AnswerTranscription("Eins");
+        AnswerSummary("ok");
+        using var locked = new FileStream(WavPath(broken, Track.Me), FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+
+        await StartQueueAsync();
+
+        await WaitForStatus(other, MeetingStatus.Done);
+        Assert.AreEqual(MeetingStatus.Failed, Meeting(broken).Status);
+        Assert.AreEqual(ProcessingError.Unknown, Meeting(broken).Error);
+    }
+
+    [TestMethod]
+    public async Task KeySavedWhileTheMeetingFailsWithMissingKeyProcessesItAgain()
+    {
+        var id = AddMeeting(Start, Me(1000, 2000));
+        AnswerTranscription("Eins");
+        AnswerSummary("ok");
+        var queue = await StartQueueAsync(new RacingKeyStore());
+
+        queue.Enqueue(id);
+
+        await WaitForStatus(id, MeetingStatus.Done);
+    }
+
+    [TestMethod]
     public async Task OverdueRetryRunsAtStart()
     {
         var id = AddMeeting(Start, Me(1000, 2000));
