@@ -1,0 +1,15 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/MeetingAssist.App/MeetingAssist.App.csproj" />
+    <Project Path="src/MeetingAssist.Core/MeetingAssist.Core.csproj" />
+    <Project Path="src/MeetingAssist.Platform/MeetingAssist.Platform.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MeetingAssist.TestSupport/MeetingAssist.TestSupport.csproj" />
+    <Project Path="tests/MeetingAssist.Tests/MeetingAssist.Tests.csproj" />
+    <Project Path="tests/MeetingAssist.UITests/MeetingAssist.UITests.csproj" />
+  </Folder>
+</Solution>

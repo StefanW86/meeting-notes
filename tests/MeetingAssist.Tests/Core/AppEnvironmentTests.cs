@@ -1,0 +1,52 @@
+using MeetingAssist.Core;
+
+namespace MeetingAssist.Tests.Core;
+
+[TestClass]
+public sealed class AppEnvironmentTests
+{
+    [TestMethod]
+    public void ProfileVariableSetsProfileFolder()
+    {
+        var environment = AppEnvironment.Read(
+            name => name == "MEETINGASSIST_PROFILE" ? @"D:\Profiles\X" : null,
+            packagedLocalFolder: null);
+
+        Assert.AreEqual(@"D:\Profiles\X", environment.ProfileFolder);
+    }
+
+    [TestMethod]
+    public void UnpackagedWithoutVariableUsesLocalAppDataFolder()
+    {
+        var environment = AppEnvironment.Read(_ => null, packagedLocalFolder: null);
+
+        var expected = Environment.ExpandEnvironmentVariables(@"%LOCALAPPDATA%\MeetingAssist");
+        Assert.AreEqual(expected, environment.ProfileFolder);
+    }
+
+    [TestMethod]
+    public void PackagedWithoutVariableUsesPackageLocalFolder()
+    {
+        var environment = AppEnvironment.Read(_ => null, packagedLocalFolder: @"C:\Packages\MeetingAssist\LocalState");
+
+        Assert.AreEqual(@"C:\Packages\MeetingAssist\LocalState", environment.ProfileFolder);
+    }
+
+    [TestMethod]
+    [DataRow("Dark", ThemeOverride.Dark)]
+    [DataRow("Light", ThemeOverride.Light)]
+    public void ThemeVariableForcesTheme(string value, ThemeOverride expected)
+    {
+        var environment = AppEnvironment.Read(name => name == "MEETINGASSIST_THEME" ? value : null, null);
+
+        Assert.AreEqual(expected, environment.Theme);
+    }
+
+    [TestMethod]
+    public void WithoutThemeVariableFollowsSystem()
+    {
+        var environment = AppEnvironment.Read(_ => null, null);
+
+        Assert.IsNull(environment.Theme);
+    }
+}
