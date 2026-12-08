@@ -58,6 +58,32 @@ public sealed class SearchTests
     }
 
     [TestMethod]
+    public void JumpsToEachHitOfTheMeetingThatIsAlreadyOpen()
+    {
+        using var profile = TestProfile.Create();
+        profile.StoreStubKey();
+        var sections = Enumerable.Range(0, 40)
+            .Select(i => Seed.Section(i % 2 == 0 ? Track.Me : Track.Others, i * 1000, i is 15 or 35 ? $"Die Lizenzfrage {i} bleibt offen." : $"Füllsatz Nummer {i}"))
+            .ToArray();
+        var meeting = Seed.Done(profile, "Freigabeklärung", DateTimeOffset.Now.AddDays(-2), "## Kurz", sections);
+        Seed.Audio(profile, meeting);
+        var ids = UiActions.SectionIds(profile, meeting);
+        using var app = AppDriver.Launch(profile);
+        Type(app, "Lizenzfrage");
+        WaitFor(app, "SearchSummary", "2 Treffer in 1 Meeting");
+
+        foreach (var (hit, index) in new[] { ("SearchHit_0", 15), ("SearchHit_1", 35) })
+        {
+            UiActions.ClickWhenSettled(app.Element(hit));
+
+            Assert.AreEqual("Freigabeklärung", app.Element("MeetingTitle").Name);
+            var section = app.Element($"Segment_{ids[index]}");
+            var transcript = app.Element("TranscriptList").BoundingRectangle;
+            Assert.IsTrue(transcript.Contains(section.BoundingRectangle), $"Section {index} {section.BoundingRectangle} is outside of {transcript}.");
+        }
+    }
+
+    [TestMethod]
     public void NamesTheTermWhenNothingIsFound()
     {
         using var profile = TestProfile.Create();
