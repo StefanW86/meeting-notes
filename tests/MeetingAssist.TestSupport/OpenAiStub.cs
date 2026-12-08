@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace MeetingAssist.TestSupport;
 
@@ -186,17 +187,11 @@ public sealed class OpenAiStub : IDisposable
         return at < 0 ? -1 : from + at;
     }
 
+    // .NET writes simple names unquoted (name=model) and others quoted (filename="segment.wav").
     private static string? HeaderValue(string headers, string key)
     {
-        var marker = $"; {key}=\"";
-        var at = headers.IndexOf(marker, StringComparison.Ordinal);
-        if (at < 0)
-        {
-            return null;
-        }
-
-        var start = at + marker.Length;
-        return headers[start..headers.IndexOf('"', start)];
+        var match = Regex.Match(headers, "; " + key + "=(?:\"([^\"]*)\"|([^;\r\n]*))");
+        return match.Success ? (match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value) : null;
     }
 
     private sealed record Answer(int Status, string Body, IReadOnlyDictionary<string, string> Headers, TimeSpan Delay);
