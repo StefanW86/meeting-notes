@@ -1,0 +1,88 @@
+using MeetingAssist.Core.Model;
+using MeetingAssist.Core.Navigation;
+
+namespace MeetingAssist.Tests.Meetings;
+
+[TestClass]
+public sealed class MeetingListViewModelTests : MeetingsTestBase
+{
+    [TestMethod]
+    public void ShowsGroupsWithDetailAndStatusAndSkipsTheRunningRecording()
+    {
+        var today = Add("Heute", Now.AddHours(-2), MeetingStatus.Done, 52 * 60_000);
+        var failed = Add("Alt", new DateTimeOffset(2026, 12, 7, 9, 0, 0, TimeSpan.Zero), MeetingStatus.Failed, 47 * 60_000);
+        Add("Läuft", Now, MeetingStatus.Recording);
+
+        List.Refresh();
+
+        CollectionAssert.AreEqual(new[] { "Heute", "Diese Woche" }, List.Groups.Select(group => group.Title).ToArray());
+        var todayItem = List.Groups[0].Single();
+        Assert.AreEqual(today, todayItem.Id);
+        Assert.AreEqual("10:00 · 52 Min", todayItem.Detail);
+        Assert.IsNull(todayItem.StatusText);
+        var failedItem = List.Groups[1].Single();
+        Assert.AreEqual(failed, failedItem.Id);
+        Assert.AreEqual("Mo., 7. Dez. · 47 Min", failedItem.Detail);
+        Assert.AreEqual("Fehlgeschlagen", failedItem.StatusText);
+        Assert.IsTrue(failedItem.IsFailed);
+    }
+
+    [TestMethod]
+    [DataRow(MeetingStatus.Queued, "Wartet")]
+    [DataRow(MeetingStatus.Transcribing, "Wird transkribiert")]
+    [DataRow(MeetingStatus.Summarizing, "Wird zusammengefasst")]
+    public void ShowsStatusOfUnfinishedMeetings(MeetingStatus status, string expected)
+    {
+        Add("M", Now.AddHours(-1), status);
+
+        List.Refresh();
+
+        Assert.AreEqual(expected, List.Groups.Single().Single().StatusText);
+    }
+
+    [TestMethod]
+    public void IsEmptyWithoutMeetings()
+    {
+        List.Refresh();
+
+        Assert.IsTrue(List.IsEmpty);
+        Assert.IsEmpty(List.Groups);
+    }
+
+    [TestMethod]
+    public void RefreshesOnMeetingChanged()
+    {
+        var id = Add("M", Now.AddHours(-1), MeetingStatus.Queued);
+        List.Refresh();
+
+        Meetings.SetStatus(id, MeetingStatus.Transcribing);
+        Queue.Raise(id);
+
+        Assert.AreEqual("Wird transkribiert", List.Groups.Single().Single().StatusText);
+    }
+
+    [TestMethod]
+    public void OpenNavigatesToTheMeetingAndSelectsIt()
+    {
+        var id = Add("M", Now.AddHours(-1));
+        List.Refresh();
+
+        List.OpenCommand.Execute(List.Groups.Single().Single());
+
+        var (target, parameter) = Assert.ContainsSingle(Navigation.Visited);
+        Assert.AreEqual(NavigationTarget.Meeting, target);
+        Assert.AreEqual(id, ((Meeting)parameter!).Id);
+        Assert.AreEqual(id, List.Selected?.Id);
+    }
+
+    [TestMethod]
+    public void SelectRefreshesForAMeetingTheListDoesNotKnowYet()
+    {
+        List.Refresh();
+        var id = Add("Neu", Now.AddHours(-1), MeetingStatus.Queued);
+
+        List.Select(id);
+
+        Assert.AreEqual(id, List.Selected?.Id);
+    }
+}

@@ -92,6 +92,16 @@ internal sealed class FakeDialogs : IDialogService
         return Task.FromResult(Retry);
     }
 
+    public bool ConfirmDelete { get; set; }
+
+    public string? DeletePrompted { get; private set; }
+
+    public Task<bool> ConfirmDeleteMeetingAsync(string title)
+    {
+        DeletePrompted = title;
+        return Task.FromResult(ConfirmDelete);
+    }
+
     public Task ShowStopFailedAsync()
     {
         StopFailedShown++;

@@ -1,0 +1,89 @@
+using MeetingAssist.Core;
+using MeetingAssist.Core.Data;
+using MeetingAssist.Core.Meetings;
+using MeetingAssist.Core.Model;
+using MeetingAssist.Core.Recording;
+using MeetingAssist.Tests.Recording;
+using MeetingAssist.TestSupport;
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Time.Testing;
+
+namespace MeetingAssist.Tests.Meetings;
+
+/// <summary>The clock stands at Tuesday 08.12.2026 12:00 (UTC is the local zone).</summary>
+public abstract class MeetingsTestBase
+{
+    protected static readonly DateTimeOffset Now = new(2026, 12, 8, 12, 0, 0, TimeSpan.Zero);
+
+    private TestProfile _profile = null!;
+
+    protected MeetingRepository Meetings { get; private set; } = null!;
+
+    protected SegmentRepository Segments { get; private set; } = null!;
+
+    protected FakeTimeProvider Time { get; private set; } = null!;
+
+    internal FakeQueue Queue { get; private set; } = null!;
+
+    internal FakeDialogs Dialogs { get; private set; } = null!;
+
+    internal FakeNavigation Navigation { get; private set; } = null!;
+
+    internal MemoryApiKeyStore Keys { get; private set; } = null!;
+
+    internal MissingKeyViewModel MissingKey { get; private set; } = null!;
+
+    internal MeetingListViewModel List { get; private set; } = null!;
+
+    protected string ProfileFolder => _profile.Folder;
+
+    private SettingsStore Settings { get; set; } = null!;
+
+    [TestInitialize]
+    public void CreateProfile()
+    {
+        _profile = TestProfile.Create();
+        var database = new Database(_profile.Folder);
+        Meetings = new MeetingRepository(database);
+        Segments = new SegmentRepository(database);
+        Settings = new SettingsStore(database);
+        Time = new FakeTimeProvider(Now);
+        Queue = new FakeQueue();
+        Dialogs = new FakeDialogs();
+        Navigation = new FakeNavigation();
+        Keys = new MemoryApiKeyStore("sk-test");
+        MissingKey = new MissingKeyViewModel(Keys, Navigation, new InlineDispatcher());
+        List = new MeetingListViewModel(Meetings, Queue, ResxStrings.Instance, Time, new InlineDispatcher(), Navigation);
+    }
+
+    [TestCleanup]
+    public void DeleteProfile()
+    {
+        SqliteConnection.ClearAllPools();
+        _profile.Dispose();
+    }
+
+    protected long Add(string title, DateTimeOffset startedAt, MeetingStatus status = MeetingStatus.Done, long durationMs = 52 * 60_000)
+    {
+        var id = Meetings.Create(title, startedAt);
+        Meetings.SetDuration(id, durationMs);
+        Meetings.SetStatus(id, status);
+        return id;
+    }
+
+    protected static Segment Seg(Track track, int startMs, string? text) => new(0, 0, track, startMs, startMs + 1000, text);
+
+    internal MeetingViewModel Open(long id) => new(
+        id,
+        Meetings,
+        Segments,
+        Queue,
+        Dialogs,
+        List,
+        MissingKey,
+        Settings,
+        ResxStrings.Instance,
+        new InlineDispatcher(),
+        Time,
+        new AppEnvironment(_profile.Folder, null, "x", null, "x"));
+}
