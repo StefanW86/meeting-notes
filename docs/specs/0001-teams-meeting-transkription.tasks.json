@@ -129,9 +129,9 @@
     "REQ-21"
    ],
    "model": "opus",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "92ade16",
+   "notes": "AAC-Encoder und MediaPlayer-Wiedergabe mit Sprung belegt. High (fehlende/kaputte Spur nach Absturz → dauerhaft Failed) und Medium (instabile Abbruch-Zeitgrenzen durch PasswordVault unter Last → MemoryApiKeyStore) behoben; E2E RecordingTests an sofortige Verarbeitung angepasst (RecordsWithTitleAndNoticeAndSavesMeeting). Low: ProcessingQueue.cs:194 Schlüssel-Rennen nur für MissingKey behoben, InvalidKey hat dasselbe Rennen (Schlüssel beim Laufstart vergleichen); ProcessingQueue.cs:81 + App.xaml.cs:43 RecoverInterrupted fängt nur IO/UnauthorizedAccess, andere Ausnahmen (SQLite) beenden die App beim Start (async void OnLaunched); OpenAiClientCancellationTests [DoNotParallelize] ohne Begründung (entfernen und messen oder begründen)."
   },
   {
    "id": "T08",
