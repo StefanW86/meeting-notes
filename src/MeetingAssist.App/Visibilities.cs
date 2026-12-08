@@ -6,4 +6,6 @@ namespace MeetingAssist.App;
 public static class Visibilities
 {
     public static Visibility Invert(bool value) => value ? Visibility.Collapsed : Visibility.Visible;
+
+    public static Visibility IsNotNull(string? value) => value is null ? Visibility.Collapsed : Visibility.Visible;
 }

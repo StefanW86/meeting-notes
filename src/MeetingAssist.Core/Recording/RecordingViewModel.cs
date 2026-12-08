@@ -2,12 +2,13 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MeetingAssist.Core.Abstractions;
 using MeetingAssist.Core.Data;
+using MeetingAssist.Core.Meetings;
 using MeetingAssist.Core.Model;
 
 namespace MeetingAssist.Core.Recording;
 
 /// <summary>The recording view: title, consent notice, levels and warnings of the running recording.</summary>
-public sealed partial class RecordingViewModel : ObservableObject
+public sealed partial class RecordingViewModel : EditableTitleViewModel
 {
     private static readonly TimeSpan CopiedDuration = TimeSpan.FromSeconds(2);
 
@@ -18,19 +19,10 @@ public sealed partial class RecordingViewModel : ObservableObject
     private readonly TimeProvider _time;
 
     [ObservableProperty]
-    public partial string Title { get; private set; } = string.Empty;
-
-    [ObservableProperty]
     public partial bool TitleFromTeams { get; private set; }
 
     [ObservableProperty]
     public partial string StartedTime { get; private set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial bool IsEditingTitle { get; private set; }
-
-    [ObservableProperty]
-    public partial string TitleEdit { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial string ConsentText { get; private set; } = string.Empty;
@@ -83,28 +75,9 @@ public sealed partial class RecordingViewModel : ObservableObject
         });
     }
 
-    [RelayCommand]
-    private void BeginEditTitle()
-    {
-        TitleEdit = Title;
-        IsEditingTitle = true;
-    }
+    protected override bool SaveTitle(string title) => _service.SetTitle(title);
 
-    [RelayCommand]
-    private void CommitTitle()
-    {
-        if (!_service.SetTitle(TitleEdit))
-        {
-            return;
-        }
-
-        Title = TitleEdit.Trim();
-        TitleFromTeams = false;
-        IsEditingTitle = false;
-    }
-
-    [RelayCommand]
-    private void CancelEditTitle() => IsEditingTitle = false;
+    protected override void TitleSaved() => TitleFromTeams = false;
 
     [RelayCommand]
     private async Task CopyConsentAsync()

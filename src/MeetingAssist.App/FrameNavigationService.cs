@@ -13,6 +13,8 @@ public sealed class FrameNavigationService(Func<Frame> frame) : INavigationServi
     {
         NavigationTarget.Recording => typeof(RecordingPage),
         NavigationTarget.Meeting => typeof(MeetingPage),
+        NavigationTarget.Empty => typeof(EmptyPage),
+        NavigationTarget.Settings => typeof(SettingsPage),
         _ => throw new ArgumentOutOfRangeException(nameof(target), target, null),
     };
 }

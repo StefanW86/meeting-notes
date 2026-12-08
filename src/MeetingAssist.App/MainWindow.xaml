@@ -22,11 +22,18 @@
         Padding="12,4,12,12"
         AutomationProperties.AutomationId="Sidebar"
         AutomationProperties.LandmarkType="Navigation">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
       <controls:RecordButton VerticalAlignment="Top" />
+      <controls:MeetingListView Grid.Row="1" Margin="0,12,0,8" />
       <Button
           x:Uid="SettingsButton"
           HorizontalAlignment="Stretch"
           HorizontalContentAlignment="Left"
+          Grid.Row="2"
           VerticalAlignment="Bottom"
           Background="Transparent"
           BorderThickness="0"

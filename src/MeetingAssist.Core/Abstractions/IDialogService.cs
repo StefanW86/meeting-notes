@@ -8,4 +8,7 @@ public interface IDialogService
     Task<bool> ShowStartFailedAsync(RecordingStartResult failure);
 
     Task ShowStopFailedAsync();
+
+    /// <returns>True when the user confirms deleting the meeting.</returns>
+    Task<bool> ConfirmDeleteMeetingAsync(string title);
 }

@@ -1,4 +1,5 @@
 using MeetingAssist.Core.Abstractions;
+using MeetingAssist.Core.Meetings;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Dispatching;
 
@@ -9,5 +10,8 @@ public static class UiServices
     public static IServiceCollection AddUiServices(this IServiceCollection services) => services
         .AddSingleton(TimeProvider.System)
         .AddSingleton<IDispatcher>(_ => new DispatcherQueueDispatcher(DispatcherQueue.GetForCurrentThread()))
+        .AddSingleton<IStrings, ResourceStrings>()
+        .AddSingleton<MeetingListViewModel>()
+        .AddSingleton<MissingKeyViewModel>()
         .AddSingleton<IDialogService>(sp => new DialogService(() => sp.GetRequiredService<MainWindow>().Content.XamlRoot));
 }

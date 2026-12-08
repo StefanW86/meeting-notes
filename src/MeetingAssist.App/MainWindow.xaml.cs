@@ -1,4 +1,8 @@
 using System.Runtime.InteropServices;
+using MeetingAssist.App.Views;
+using MeetingAssist.Core.Meetings;
+using MeetingAssist.Core.Model;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.Windows.ApplicationModel.Resources;
@@ -19,6 +23,10 @@ public sealed partial class MainWindow : Window
         var root = (FrameworkElement)Content;
         root.Loaded += (_, _) => ApplyCaptionButtonTheme(root);
         root.ActualThemeChanged += (_, _) => ApplyCaptionButtonTheme(root);
+
+        // The list marks the meeting the content area shows.
+        var meetings = App.Services.GetRequiredService<MeetingListViewModel>();
+        ContentFrame.Navigated += (_, e) => meetings.Select(e.Content is MeetingPage ? ((Meeting)e.Parameter).Id : null);
 
         // AppWindow sizes are physical pixels; the design sizes are effective pixels.
         var scale = GetDpiForWindow(Microsoft.UI.Win32Interop.GetWindowFromWindowId(AppWindow.Id)) / 96.0;

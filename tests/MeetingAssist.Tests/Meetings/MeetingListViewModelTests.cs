@@ -85,4 +85,24 @@ public sealed class MeetingListViewModelTests : MeetingsTestBase
 
         Assert.AreEqual(id, List.Selected?.Id);
     }
+
+    [TestMethod]
+    public void ShowFirstOpensTheNewestMeeting()
+    {
+        Add("Alt", Now.AddHours(-5));
+        var newest = Add("Neu", Now.AddHours(-1));
+        List.Refresh();
+
+        List.ShowFirst();
+
+        Assert.AreEqual(newest, ((Meeting)Assert.ContainsSingle(Navigation.Visited).Parameter!).Id);
+    }
+
+    [TestMethod]
+    public void ShowFirstWithoutMeetingsOpensTheEmptyPage()
+    {
+        List.ShowFirst();
+
+        Assert.AreEqual((NavigationTarget.Empty, (object?)null), Assert.ContainsSingle(Navigation.Visited));
+    }
 }

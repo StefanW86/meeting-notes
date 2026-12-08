@@ -45,4 +45,20 @@ public sealed class DialogService(Func<XamlRoot> xamlRoot) : IDialogService
         AutomationProperties.SetAutomationId(dialog, "StopFailedDialog");
         await dialog.ShowAsync();
     }
+
+    public async Task<bool> ConfirmDeleteMeetingAsync(string title)
+    {
+        var resources = new ResourceLoader();
+        var dialog = new ContentDialog
+        {
+            XamlRoot = xamlRoot(),
+            Title = resources.GetString("DeleteMeetingDialog_Title"),
+            Content = string.Format(resources.GetString("DeleteMeetingDialog_Content"), title),
+            PrimaryButtonText = resources.GetString("DialogDelete"),
+            CloseButtonText = resources.GetString("DialogCancel"),
+            DefaultButton = ContentDialogButton.Close,
+        };
+        AutomationProperties.SetAutomationId(dialog, "ConfirmDeleteDialog");
+        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+    }
 }

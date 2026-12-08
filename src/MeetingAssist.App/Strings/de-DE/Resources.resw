@@ -126,4 +126,187 @@
   <data name="DialogCancel" xml:space="preserve">
     <value>Abbrechen</value>
   </data>
+  <data name="NoMeetingsText.Text" xml:space="preserve">
+    <value>Hier erscheinen deine aufgenommenen Meetings.</value>
+  </data>
+  <data name="Group_Today" xml:space="preserve">
+    <value>Heute</value>
+  </data>
+  <data name="Group_ThisWeek" xml:space="preserve">
+    <value>Diese Woche</value>
+  </data>
+  <data name="Group_Older" xml:space="preserve">
+    <value>Älter</value>
+  </data>
+  <data name="Status_Queued" xml:space="preserve">
+    <value>Wartet</value>
+  </data>
+  <data name="Status_Transcribing" xml:space="preserve">
+    <value>Wird transkribiert</value>
+  </data>
+  <data name="Status_Summarizing" xml:space="preserve">
+    <value>Wird zusammengefasst</value>
+  </data>
+  <data name="Status_Failed" xml:space="preserve">
+    <value>Fehlgeschlagen</value>
+  </data>
+  <data name="Duration_Minutes" xml:space="preserve">
+    <value>{0} Min</value>
+  </data>
+  <data name="Duration_HoursMinutes" xml:space="preserve">
+    <value>{0} Std {1:00} Min</value>
+  </data>
+  <data name="Meeting_DetailToday" xml:space="preserve">
+    <value>{0:HH:mm} · {1}</value>
+  </data>
+  <data name="Meeting_DetailOther" xml:space="preserve">
+    <value>{0:ddd}., {0:d. MMM} · {1}</value>
+  </data>
+  <data name="Meeting_Date" xml:space="preserve">
+    <value>{0:dddd, d. MMMM yyyy} · {0:HH:mm}–{1:HH:mm}</value>
+  </data>
+  <data name="Speaker_Me" xml:space="preserve">
+    <value>Ich</value>
+  </data>
+  <data name="Speaker_Others" xml:space="preserve">
+    <value>Andere</value>
+  </data>
+  <data name="Error_Network" xml:space="preserve">
+    <value>OpenAI war nicht erreichbar.</value>
+  </data>
+  <data name="Error_RateLimit" xml:space="preserve">
+    <value>OpenAI hat die Anfragen vorübergehend begrenzt.</value>
+  </data>
+  <data name="Error_Server" xml:space="preserve">
+    <value>OpenAI hat einen Fehler gemeldet.</value>
+  </data>
+  <data name="Error_InvalidKey" xml:space="preserve">
+    <value>Der OpenAI-Schlüssel ist ungültig.</value>
+  </data>
+  <data name="Error_Quota" xml:space="preserve">
+    <value>Das Guthaben oder Limit deines OpenAI-Kontos ist erschöpft.</value>
+  </data>
+  <data name="Error_BadRequest" xml:space="preserve">
+    <value>OpenAI hat die Anfrage abgelehnt.</value>
+  </data>
+  <data name="Error_MissingKey" xml:space="preserve">
+    <value>Es ist kein OpenAI-Schlüssel hinterlegt.</value>
+  </data>
+  <data name="Error_Unknown" xml:space="preserve">
+    <value>Ein unerwarteter Fehler ist aufgetreten.</value>
+  </data>
+  <data name="Processing_NextAttempt" xml:space="preserve">
+    <value>Nächster automatischer Versuch in {0} Minuten (Versuch {1} von 5).</value>
+  </data>
+  <data name="Processing_NextAttemptOne" xml:space="preserve">
+    <value>Nächster automatischer Versuch in {0} Minute (Versuch {1} von 5).</value>
+  </data>
+  <data name="Processing_Retention" xml:space="preserve">
+    <value>Das Audio bleibt erhalten, bis die Verarbeitung erfolgreich war. Erst danach beginnt die Löschfrist von {0} Tagen.</value>
+  </data>
+  <data name="Transcription_Progress" xml:space="preserve">
+    <value>{0} von {1} Abschnitten</value>
+  </data>
+  <data name="Transcription_Interrupted" xml:space="preserve">
+    <value>{0} von {1} Abschnitten fertig; beim nächsten Versuch geht es mit Abschnitt {2} weiter.</value>
+  </data>
+  <data name="Transcription_Preparing" xml:space="preserve">
+    <value>Abschnitte werden vorbereitet …</value>
+  </data>
+  <data name="Transcription_Waiting" xml:space="preserve">
+    <value>Wartet auf die Verarbeitung.</value>
+  </data>
+  <data name="Summary_Waiting" xml:space="preserve">
+    <value>Startet, sobald das Transkript vollständig ist.</value>
+  </data>
+  <data name="Summary_Running" xml:space="preserve">
+    <value>Wird erstellt …</value>
+  </data>
+  <data name="Saved_Detail" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="Size_Kilobytes" xml:space="preserve">
+    <value>{0:0} KB</value>
+  </data>
+  <data name="Size_Megabytes" xml:space="preserve">
+    <value>{0:0.0} MB</value>
+  </data>
+  <data name="MissingKeyInfoBar.Title" xml:space="preserve">
+    <value>OpenAI-Schlüssel fehlt.</value>
+  </data>
+  <data name="MissingKeyInfoBar.Message" xml:space="preserve">
+    <value>Du kannst aufnehmen, aber Transkript und Zusammenfassung entstehen erst mit einem Schlüssel.</value>
+  </data>
+  <data name="OpenSettingsFromInfoBar.Content" xml:space="preserve">
+    <value>Schlüssel eintragen</value>
+  </data>
+  <data name="MoreActionsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Weitere Aktionen</value>
+  </data>
+  <data name="DeleteMeetingItem.Text" xml:space="preserve">
+    <value>Meeting löschen</value>
+  </data>
+  <data name="SummaryHeading.Text" xml:space="preserve">
+    <value>Zusammenfassung</value>
+  </data>
+  <data name="TranscriptHeading.Text" xml:space="preserve">
+    <value>Transkript</value>
+  </data>
+  <data name="NoSpeechText.Text" xml:space="preserve">
+    <value>Keine Sprache erkannt.</value>
+  </data>
+  <data name="FailedInfoBar.Title" xml:space="preserve">
+    <value>Verarbeitung fehlgeschlagen.</value>
+  </data>
+  <data name="RetryNowButton.Content" xml:space="preserve">
+    <value>Jetzt erneut versuchen</value>
+  </data>
+  <data name="OpenSettingsButton.Content" xml:space="preserve">
+    <value>Einstellungen öffnen</value>
+  </data>
+  <data name="SavedStepText.Text" xml:space="preserve">
+    <value>Aufnahme gespeichert</value>
+  </data>
+  <data name="TranscriptionStepText.Text" xml:space="preserve">
+    <value>Transkription</value>
+  </data>
+  <data name="SummaryStepText.Text" xml:space="preserve">
+    <value>Zusammenfassung</value>
+  </data>
+  <data name="EmptyHeading.Text" xml:space="preserve">
+    <value>Noch keine Meetings</value>
+  </data>
+  <data name="EmptyStep1Title.Text" xml:space="preserve">
+    <value>Teams-Meeting beitreten</value>
+  </data>
+  <data name="EmptyStep1Text.Text" xml:space="preserve">
+    <value>MeetingAssist nimmt nur den Ton von Microsoft Teams und dein Mikrofon auf.</value>
+  </data>
+  <data name="EmptyStep2Title.Text" xml:space="preserve">
+    <value>Aufnahme starten</value>
+  </data>
+  <data name="EmptyStep2Text.Text" xml:space="preserve">
+    <value>Mit Strg+Alt+R, über das Symbol im Infobereich oder den Knopf links.</value>
+  </data>
+  <data name="EmptyStep3Title.Text" xml:space="preserve">
+    <value>Aufnahme stoppen</value>
+  </data>
+  <data name="EmptyStep3Text.Text" xml:space="preserve">
+    <value>Kurz danach findest du hier Transkript und Zusammenfassung.</value>
+  </data>
+  <data name="SettingsHeading.Text" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="DeleteMeetingDialog_Title" xml:space="preserve">
+    <value>Meeting löschen</value>
+  </data>
+  <data name="DeleteMeetingDialog_Content" xml:space="preserve">
+    <value>Meeting ‚{0}‘ löschen? Transkript, Zusammenfassung und Audio werden endgültig gelöscht.</value>
+  </data>
+  <data name="DialogDelete" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="EmptyState.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Noch keine Meetings</value>
+  </data>
 </root>

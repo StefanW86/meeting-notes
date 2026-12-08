@@ -1,5 +1,6 @@
 using MeetingAssist.App.Composition;
 using MeetingAssist.Core;
+using MeetingAssist.Core.Meetings;
 using MeetingAssist.Core.Navigation;
 using MeetingAssist.Core.Processing;
 using MeetingAssist.Platform;
@@ -41,5 +42,6 @@ public partial class App : Application
     {
         _services.GetRequiredService<MainWindow>().Activate();
         await _services.GetRequiredService<IProcessingQueue>().StartAsync();
+        _services.GetRequiredService<MeetingListViewModel>().ShowFirst();
     }
 }

@@ -8,4 +8,9 @@ public enum NavigationTarget
 
     /// <summary>A meeting; the parameter is its <see cref="Model.Meeting"/>.</summary>
     Meeting,
+
+    /// <summary>The page shown while there is no meeting.</summary>
+    Empty,
+
+    Settings,
 }
