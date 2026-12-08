@@ -1,0 +1,75 @@
+using MeetingAssist.Core.Navigation;
+using MeetingAssist.Core.Recording;
+
+namespace MeetingAssist.Tests.Recording;
+
+[TestClass]
+public sealed class SidebarRecordingViewModelTests : RecordingServiceTestBase
+{
+    private readonly FakeDialogs dialogs = new();
+    private readonly FakeNavigation navigation = new();
+    private SidebarRecordingViewModel viewModel = null!;
+
+    [TestInitialize]
+    public void CreateViewModel() =>
+        viewModel = new SidebarRecordingViewModel(Service, dialogs, navigation, Settings, new InlineDispatcher());
+
+    [TestMethod]
+    public async Task StartOpensRecordingViewAndShowsRecordingBlock()
+    {
+        await viewModel.StartCommand.ExecuteAsync(null);
+
+        Assert.IsTrue(viewModel.IsRecording);
+        Assert.AreEqual((NavigationTarget.Recording, (object?)null), Assert.ContainsSingle(navigation.Visited));
+    }
+
+    [TestMethod]
+    public async Task MissingTeamsShowsDialogAndCancelStartsNothing()
+    {
+        Locator.ProcessId = null;
+        dialogs.Retry = false;
+
+        await viewModel.StartCommand.ExecuteAsync(null);
+
+        Assert.AreEqual(RecordingStartResult.TargetProcessNotFound, Assert.ContainsSingle(dialogs.Shown));
+        Assert.IsFalse(viewModel.IsRecording);
+        Assert.IsEmpty(navigation.Visited);
+        Assert.IsEmpty(Meetings.List());
+    }
+
+    [TestMethod]
+    public async Task RetryAfterMissingMicrophoneStartsRecording()
+    {
+        Recorder.FailWith = new MicrophoneNotFoundException();
+        dialogs.Retry = true;
+        dialogs.OnShown = () => Recorder.FailWith = null;
+
+        await viewModel.StartCommand.ExecuteAsync(null);
+
+        Assert.AreEqual(RecordingStartResult.MicrophoneNotFound, Assert.ContainsSingle(dialogs.Shown));
+        Assert.IsTrue(viewModel.IsRecording);
+        Assert.AreEqual(NavigationTarget.Recording, Assert.ContainsSingle(navigation.Visited).Target);
+    }
+
+    [TestMethod]
+    public async Task StopOpensTheMeetingAndShowsElapsedTime()
+    {
+        await viewModel.StartCommand.ExecuteAsync(null);
+        Session.Elapsed = TimeSpan.FromSeconds(65);
+        Session.RaiseLevels(0, 0);
+        Assert.AreEqual("00:01:05", viewModel.ElapsedText);
+
+        await viewModel.StopCommand.ExecuteAsync(null);
+
+        Assert.IsFalse(viewModel.IsRecording);
+        var (target, parameter) = navigation.Visited[^1];
+        Assert.AreEqual(NavigationTarget.Meeting, target);
+        Assert.AreEqual("Meeting vom 08.12.2026, 10:00", ((Core.Model.Meeting)parameter!).Title);
+    }
+
+    [TestMethod]
+    public void ShowsHotkeyOfTheSettings()
+    {
+        Assert.AreEqual("Ctrl+Alt+R", viewModel.HotkeyText);
+    }
+}

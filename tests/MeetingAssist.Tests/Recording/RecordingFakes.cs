@@ -1,0 +1,94 @@
+using MeetingAssist.Core.Abstractions;
+using MeetingAssist.Core.Model;
+using MeetingAssist.Core.Navigation;
+using MeetingAssist.Core.Recording;
+
+namespace MeetingAssist.Tests.Recording;
+
+internal sealed class FakeSession : IRecordingSession
+{
+    public TimeSpan Elapsed { get; set; }
+
+    public bool UsedFallbackMicrophone { get; set; }
+
+    public event EventHandler<TrackLevels>? Levels;
+
+    public event EventHandler<Track>? TrackFailed;
+
+    public void RaiseLevels(double me, double others) => Levels?.Invoke(this, new TrackLevels(me, others));
+
+    public void RaiseTrackFailed(Track track) => TrackFailed?.Invoke(this, track);
+
+    public Task<TimeSpan> StopAsync() => Task.FromResult(Elapsed);
+}
+
+internal sealed class FakeRecorder : IAudioRecorder
+{
+    public FakeSession Session { get; } = new();
+
+    public Exception? FailWith { get; set; }
+
+    public string? Folder { get; private set; }
+
+    public Task<IRecordingSession> StartAsync(RecordingTarget target, string folder)
+    {
+        Folder = folder;
+        return FailWith is null ? Task.FromResult<IRecordingSession>(Session) : Task.FromException<IRecordingSession>(FailWith);
+    }
+}
+
+internal sealed class FakeLocator : ITargetProcessLocator
+{
+    public int? ProcessId { get; set; } = 4711;
+
+    public int? Find() => ProcessId;
+}
+
+internal sealed class FakeWindowTitle : ITeamsWindowTitle
+{
+    public List<string> Titles { get; } = [];
+
+    public IReadOnlyList<string> FindTitles(int processId) => Titles;
+}
+
+internal sealed class FakeDevices : IAudioDevices
+{
+    public IReadOnlyList<AudioDevice> GetMicrophones() => [new("mic-1", "Headset")];
+
+    public AudioDevice? GetDefaultCommunicationMicrophone() => new("mic-default", "Standardmikrofon");
+}
+
+internal sealed class InlineDispatcher : IDispatcher
+{
+    public void Post(Action action) => action();
+}
+
+internal sealed class FakeClipboard : IClipboard
+{
+    public string? Text { get; private set; }
+
+    public void SetText(string text) => Text = text;
+}
+
+internal sealed class FakeDialogs : IDialogService
+{
+    public List<RecordingStartResult> Shown { get; } = [];
+
+    public bool Retry { get; set; }
+
+    public Action? OnShown { get; set; }
+
+    public Task<bool> ShowStartFailedAsync(RecordingStartResult failure)
+    {
+        Shown.Add(failure);
+        OnShown?.Invoke();
+        return Task.FromResult(Retry);
+    }
+}
+
+internal sealed class FakeNavigation : INavigationService
+{
+    public List<(NavigationTarget Target, object? Parameter)> Visited { get; } = [];
+
+    public void NavigateTo(NavigationTarget target, object? parameter = null) => Visited.Add((target, parameter));
+}

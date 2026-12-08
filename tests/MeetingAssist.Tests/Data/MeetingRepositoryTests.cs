@@ -67,6 +67,16 @@ public sealed class MeetingRepositoryTests : DataTestBase
     }
 
     [TestMethod]
+    public void DurationIsStored()
+    {
+        var id = Meetings.Create("Planung", Day1);
+
+        Meetings.SetDuration(id, 65_000);
+
+        Assert.AreEqual(65_000, Meetings.Get(id)!.DurationMs);
+    }
+
+    [TestMethod]
     public void SettingStatusWithoutErrorClearsError()
     {
         var id = Meetings.Create("Planung", Day1);

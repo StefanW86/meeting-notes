@@ -12,6 +12,7 @@
     <PackageReference Include="FlaUI.UIA3" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\src\MeetingAssist.Core\MeetingAssist.Core.csproj" />
     <ProjectReference Include="..\MeetingAssist.TestSupport\MeetingAssist.TestSupport.csproj" />
   </ItemGroup>
 </Project>
