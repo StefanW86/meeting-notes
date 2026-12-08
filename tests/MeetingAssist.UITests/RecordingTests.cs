@@ -5,6 +5,7 @@ using MeetingAssist.Core.Data;
 using MeetingAssist.Core.Model;
 using MeetingAssist.TestSupport;
 using MeetingAssist.UITests.Support;
+using Microsoft.Data.Sqlite;
 
 namespace MeetingAssist.UITests;
 
@@ -47,7 +48,7 @@ public sealed class RecordingTests
         app.Element("StopRecordingButton").Click();
         app.Element("StartRecordingButton");
 
-        var meeting = Assert.ContainsSingle(new MeetingRepository(new Database(profile.Folder)).List());
+        var meeting = Assert.ContainsSingle(Meetings(profile));
         Assert.AreEqual("E2E-Meeting", meeting.Title);
         Assert.AreEqual(MeetingStatus.Queued, meeting.Status);
         foreach (var file in new[] { "me.wav", "others.wav" })
@@ -69,10 +70,22 @@ public sealed class RecordingTests
         app.Element("StartRecordingButton").Click();
 
         app.Element("TeamsNotFoundDialog");
-        app.Window.FindFirstDescendant(cf => cf.ByName("Abbrechen")).AsButton().Click();
+        app.Window.FindFirstDescendant(cf => cf.ByName("Abbrechen"))!.AsButton().Click();
         Retry(() => app.Window.FindFirstDescendant(cf => cf.ByAutomationId("TeamsNotFoundDialog")) is null);
         Assert.IsNull(app.Window.FindFirstDescendant(cf => cf.ByAutomationId("StopRecordingButton")));
-        Assert.IsEmpty(new MeetingRepository(new Database(profile.Folder)).List());
+        Assert.IsEmpty(Meetings(profile));
+    }
+
+    private static IReadOnlyList<Meeting> Meetings(TestProfile profile)
+    {
+        try
+        {
+            return new MeetingRepository(new Database(profile.Folder)).List();
+        }
+        finally
+        {
+            SqliteConnection.ClearAllPools();
+        }
     }
 
     private static string Clipboard()

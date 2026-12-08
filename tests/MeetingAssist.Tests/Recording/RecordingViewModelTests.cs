@@ -37,6 +37,17 @@ public sealed class RecordingViewModelTests : RecordingServiceTestBase
     }
 
     [TestMethod]
+    public async Task ViewCreatedAfterStartShowsTheRunningRecording()
+    {
+        await Service.StartAsync();
+
+        var late = new RecordingViewModel(Service, Settings, clipboard, new InlineDispatcher(), Time);
+
+        Assert.AreEqual("Meeting vom 08.12.2026, 10:00", late.Title);
+        Assert.AreEqual(SettingsDefaults.ConsentText, late.ConsentText);
+    }
+
+    [TestMethod]
     public async Task CancelKeepsOldTitle()
     {
         await Service.StartAsync();

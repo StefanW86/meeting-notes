@@ -30,4 +30,85 @@
   <data name="ContentFrame.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Inhalt</value>
   </data>
+  <data name="StartRecordingButtonText.Text" xml:space="preserve">
+    <value>Aufnahme starten</value>
+  </data>
+  <data name="StartRecordingButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Aufnahme starten</value>
+  </data>
+  <data name="RecordingRunningText.Text" xml:space="preserve">
+    <value>Aufnahme läuft</value>
+  </data>
+  <data name="StopRecordingButtonText.Text" xml:space="preserve">
+    <value>Aufnahme stoppen</value>
+  </data>
+  <data name="StopRecordingButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Aufnahme stoppen</value>
+  </data>
+  <data name="EditTitleButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Titel ändern</value>
+  </data>
+  <data name="TitleTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Titel</value>
+  </data>
+  <data name="TitleFromTeamsText.Text" xml:space="preserve">
+    <value>Titel aus dem Teams-Fenster übernommen</value>
+  </data>
+  <data name="StartedAtText.Text" xml:space="preserve">
+    <value>gestartet um</value>
+  </data>
+  <data name="ConsentHeading.Text" xml:space="preserve">
+    <value>Teilnehmer informieren</value>
+  </data>
+  <data name="CopyConsentText.Text" xml:space="preserve">
+    <value>Hinweis kopieren</value>
+  </data>
+  <data name="CopiedText.Text" xml:space="preserve">
+    <value>Kopiert</value>
+  </data>
+  <data name="ConsentHelpText.Text" xml:space="preserve">
+    <value>Füge den Hinweis in den Teams-Chat ein. Den Wortlaut änderst du in den Einstellungen.</value>
+  </data>
+  <data name="SourcesHeading.Text" xml:space="preserve">
+    <value>Tonquellen</value>
+  </data>
+  <data name="MicrophoneSourceText.Text" xml:space="preserve">
+    <value>Mikrofon (Ich)</value>
+  </data>
+  <data name="TeamsSourceText.Text" xml:space="preserve">
+    <value>Microsoft Teams (die anderen)</value>
+  </data>
+  <data name="TeamsSourceHint.Text" xml:space="preserve">
+    <value>Nur der Ton von Teams, keine Systemklänge</value>
+  </data>
+  <data name="OthersTrackFailedInfoBar.Message" xml:space="preserve">
+    <value>Microsoft Teams wurde beendet. Die Aufnahme läuft mit dem Mikrofon weiter.</value>
+  </data>
+  <data name="MeTrackFailedInfoBar.Message" xml:space="preserve">
+    <value>Das Mikrofon ist nicht mehr verfügbar. Die Aufnahme läuft mit dem Teams-Ton weiter.</value>
+  </data>
+  <data name="FallbackMicrophoneInfoBar.Message" xml:space="preserve">
+    <value>Das eingestellte Mikrofon wurde nicht gefunden. Es wird das Standardgerät verwendet.</value>
+  </data>
+  <data name="AfterStopInfoBar.Message" xml:space="preserve">
+    <value>Transkript und Zusammenfassung entstehen nach dem Stoppen. Die Aufnahme verändert den Ton im Meeting nicht.</value>
+  </data>
+  <data name="TeamsNotFoundDialog_Title" xml:space="preserve">
+    <value>Teams wurde nicht gefunden</value>
+  </data>
+  <data name="TeamsNotFoundDialog_Content" xml:space="preserve">
+    <value>MeetingAssist nimmt nur den Ton von Microsoft Teams auf. Starte Teams, tritt dem Meeting bei und versuche es dann erneut.</value>
+  </data>
+  <data name="MicNotFoundDialog_Title" xml:space="preserve">
+    <value>Kein Mikrofon gefunden</value>
+  </data>
+  <data name="MicNotFoundDialog_Content" xml:space="preserve">
+    <value>Schließe ein Mikrofon an oder wähle eines in den Einstellungen.</value>
+  </data>
+  <data name="DialogRetry" xml:space="preserve">
+    <value>Erneut versuchen</value>
+  </data>
+  <data name="DialogCancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
 </root>

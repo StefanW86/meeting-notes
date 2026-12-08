@@ -49,6 +49,7 @@ public sealed class RecordingServiceTests : RecordingServiceTestBase
 
         var id = Service.Current!.MeetingId;
         Assert.AreEqual(Path.Combine(ProfileFolder, "audio", id.ToString()), Recorder.Folder);
+        Assert.IsTrue(Recorder.FolderExisted);
     }
 
     [TestMethod]

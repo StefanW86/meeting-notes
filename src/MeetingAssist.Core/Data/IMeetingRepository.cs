@@ -14,6 +14,8 @@ public interface IMeetingRepository
     /// <returns>False, and the old title stays, when the new one is blank.</returns>
     bool SetTitle(long id, string title);
 
+    void SetDuration(long id, long durationMs);
+
     /// <param name="error">Replaces the stored error; null clears it.</param>
     void SetStatus(long id, MeetingStatus status, ProcessingError? error = null);
 

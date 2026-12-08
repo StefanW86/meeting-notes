@@ -11,6 +11,8 @@ public partial class App : Application
 {
     private readonly ServiceProvider _services;
 
+    public static IServiceProvider Services { get; private set; } = null!;
+
     public App()
     {
         var environment = AppEnvironment.Read(Environment.GetEnvironmentVariable, PackageFolders.LocalFolderOrNull());
@@ -22,7 +24,7 @@ public partial class App : Application
         _services = new ServiceCollection()
             .AddSingleton(environment)
             .AddSingleton<MainWindow>()
-            .AddSingleton<INavigationService>(sp => new FrameNavigationService(sp.GetRequiredService<MainWindow>().ContentFrame))
+            .AddSingleton<INavigationService>(sp => new FrameNavigationService(() => sp.GetRequiredService<MainWindow>().ContentFrame))
             .AddDataServices()
             .AddRecordingServices()
             .AddSegmentationServices()
@@ -30,6 +32,7 @@ public partial class App : Application
             .AddProcessingServices()
             .AddUiServices()
             .BuildServiceProvider();
+        Services = _services;
         InitializeComponent();
     }
 

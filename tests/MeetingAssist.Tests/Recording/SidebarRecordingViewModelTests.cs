@@ -1,3 +1,4 @@
+using MeetingAssist.Core.Model;
 using MeetingAssist.Core.Navigation;
 using MeetingAssist.Core.Recording;
 
@@ -64,7 +65,7 @@ public sealed class SidebarRecordingViewModelTests : RecordingServiceTestBase
         Assert.IsFalse(viewModel.IsRecording);
         var (target, parameter) = navigation.Visited[^1];
         Assert.AreEqual(NavigationTarget.Meeting, target);
-        Assert.AreEqual("Meeting vom 08.12.2026, 10:00", ((Core.Model.Meeting)parameter!).Title);
+        Assert.AreEqual("Meeting vom 08.12.2026, 10:00", ((Meeting)parameter!).Title);
     }
 
     [TestMethod]

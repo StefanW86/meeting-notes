@@ -1,7 +1,8 @@
 <Window
     x:Class="MeetingAssist.App.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:MeetingAssist.App.Controls">
   <Window.SystemBackdrop>
     <MicaBackdrop />
   </Window.SystemBackdrop>
@@ -21,6 +22,7 @@
         Padding="12,4,12,12"
         AutomationProperties.AutomationId="Sidebar"
         AutomationProperties.LandmarkType="Navigation">
+      <controls:RecordButton VerticalAlignment="Top" />
       <Button
           x:Uid="SettingsButton"
           HorizontalAlignment="Stretch"

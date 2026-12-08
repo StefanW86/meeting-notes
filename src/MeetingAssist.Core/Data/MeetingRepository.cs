@@ -79,6 +79,12 @@ public sealed class MeetingRepository(Database database) : IMeetingRepository
         command.ExecuteNonQuery();
     }
 
+    public void SetDuration(long id, long durationMs)
+    {
+        using var connection = database.Open();
+        Update(connection, "duration_ms = $value", id, durationMs);
+    }
+
     public void SetSummary(long id, string? summary)
     {
         using var connection = database.Open();
@@ -104,12 +110,12 @@ public sealed class MeetingRepository(Database database) : IMeetingRepository
         transaction.Commit();
     }
 
-    private static int Update(SqliteConnection connection, string set, long id, string? value)
+    private static int Update(SqliteConnection connection, string set, long id, object? value)
     {
         using var command = connection.CreateCommand();
         command.CommandText = $"UPDATE meetings SET {set} WHERE id = $id";
         command.Parameters.AddWithValue("$id", id);
-        command.Parameters.AddWithValue("$value", (object?)value ?? DBNull.Value);
+        command.Parameters.AddWithValue("$value", value ?? DBNull.Value);
         return command.ExecuteNonQuery();
     }
 

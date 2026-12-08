@@ -1,14 +1,18 @@
+using MeetingAssist.App.Views;
 using MeetingAssist.Core.Navigation;
 using Microsoft.UI.Xaml.Controls;
 
 namespace MeetingAssist.App;
 
-public sealed class FrameNavigationService(Frame frame) : INavigationService
+/// <param name="frame">Resolved on use: the window that owns the frame creates this service's consumers while it is built.</param>
+public sealed class FrameNavigationService(Func<Frame> frame) : INavigationService
 {
-    public void NavigateTo(NavigationTarget target) => frame.Navigate(PageType(target));
+    public void NavigateTo(NavigationTarget target, object? parameter = null) => frame().Navigate(PageType(target), parameter);
 
     private static Type PageType(NavigationTarget target) => target switch
     {
+        NavigationTarget.Recording => typeof(RecordingPage),
+        NavigationTarget.Meeting => typeof(MeetingPage),
         _ => throw new ArgumentOutOfRangeException(nameof(target), target, null),
     };
 }
