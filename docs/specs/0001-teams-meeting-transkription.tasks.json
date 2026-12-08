@@ -103,9 +103,9 @@
     "REQ-49"
    ],
    "model": "sonnet",
-   "status": "todo",
-   "commit": null,
-   "notes": "OPENAI_API_KEY ist als Benutzer-Variable gesetzt; in bereits laufenden Shells per $env:OPENAI_API_KEY = [Environment]::GetEnvironmentVariable('OPENAI_API_KEY','User') übernehmen."
+   "status": "done",
+   "commit": "6747a79",
+   "notes": "OPENAI_API_KEY ist als Benutzer-Variable gesetzt; in bereits laufenden Shells per $env:OPENAI_API_KEY = [Environment]::GetEnvironmentVariable('OPENAI_API_KEY','User') übernehmen. Live 4/4 grün: Annahmen Abschnitt 7 belegt (text-Feld, Stille → leer, gpt-6.1-terra erreichbar, output_text). Medium (kein CancellationToken) und Low-Medium (FormatException bei Schlüssel mit Steuerzeichen) behoben. Low: tests/MeetingAssist.Tests/OpenAi/OpenAiClientCancellationTests.cs Kommentar zu [DoNotParallelize] nennt falsche Ursache – tatsächlich stockt der synchrone PasswordVault-Zugriff (ApiKeyStore.cs:21, RequireKey) unter paralleler Last; Abbruch kann dort nicht greifen."
   },
   {
    "id": "T07",
