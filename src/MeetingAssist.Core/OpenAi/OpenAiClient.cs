@@ -34,7 +34,7 @@ public sealed class OpenAiClient : IOpenAiClient
         this.keys = keys;
     }
 
-    public async Task<string> TranscribeAsync(Stream wav, string? previousText)
+    public async Task<string> TranscribeAsync(Stream wav, string? previousText, CancellationToken cancellationToken = default)
     {
         using var form = new MultipartFormDataContent { { new StringContent(OpenAiModels.Transcription), "model" } };
         if (!string.IsNullOrEmpty(previousText))
@@ -48,27 +48,33 @@ public sealed class OpenAiClient : IOpenAiClient
         form.Add(file, "file", "segment.wav");
 
         using var request = new HttpRequestMessage(HttpMethod.Post, "v1/audio/transcriptions") { Content = form };
-        using var json = await SendAsync(request, RequireKey());
+        using var json = await SendAsync(request, RequireKey(), cancellationToken);
         return Text(json.RootElement).Trim();
     }
 
-    public async Task<string> SummarizeAsync(string transcript, string instructions)
+    public async Task<string> SummarizeAsync(string transcript, string instructions, CancellationToken cancellationToken = default)
     {
         var body = JsonSerializer.Serialize(new { model = OpenAiModels.Summary, instructions, input = transcript });
         using var request = new HttpRequestMessage(HttpMethod.Post, "v1/responses")
         {
             Content = new StringContent(body, Encoding.UTF8, "application/json"),
         };
-        using var json = await SendAsync(request, RequireKey());
+        using var json = await SendAsync(request, RequireKey(), cancellationToken);
         return OutputText(json.RootElement);
     }
 
-    public async Task<KeyValidationResult> ValidateKeyAsync(string key)
+    public async Task<KeyValidationResult> ValidateKeyAsync(string key, CancellationToken cancellationToken = default)
     {
+        key = key.Trim();
+        if (!IsValidKey(key))
+        {
+            return KeyValidationResult.Invalid;
+        }
+
         try
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, "v1/models");
-            using var response = await SendRawAsync(request, key);
+            using var response = await SendRawAsync(request, key, cancellationToken);
             return response.StatusCode switch
             {
                 HttpStatusCode.OK => KeyValidationResult.Valid,
@@ -76,7 +82,7 @@ public sealed class OpenAiClient : IOpenAiClient
                 _ => KeyValidationResult.Unreachable,
             };
         }
-        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
+        catch (Exception ex) when (ex is HttpRequestException || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested))
         {
             return KeyValidationResult.Unreachable;
         }
@@ -163,26 +169,31 @@ public sealed class OpenAiClient : IOpenAiClient
         };
     }
 
-    private string RequireKey() =>
-        keys.Get() ?? throw new OpenAiException(ProcessingError.MissingKey, false, "No OpenAI key is stored.");
+    private static bool IsValidKey(string key) => key.Length > 0 && key.All(c => c is > ' ' and < '');
 
-    private async Task<HttpResponseMessage> SendRawAsync(HttpRequestMessage request, string key)
+    private string RequireKey()
     {
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
-        return await http.SendAsync(request);
+        var key = (keys.Get() ?? throw new OpenAiException(ProcessingError.MissingKey, false, "No OpenAI key is stored.")).Trim();
+        return IsValidKey(key) ? key : throw new OpenAiException(ProcessingError.InvalidKey, false, "The stored OpenAI key contains invalid characters.");
     }
 
-    private async Task<JsonDocument> SendAsync(HttpRequestMessage request, string key)
+    private async Task<HttpResponseMessage> SendRawAsync(HttpRequestMessage request, string key, CancellationToken cancellationToken)
+    {
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
+        return await http.SendAsync(request, cancellationToken);
+    }
+
+    private async Task<JsonDocument> SendAsync(HttpRequestMessage request, string key, CancellationToken cancellationToken)
     {
         try
         {
-            using var response = await SendRawAsync(request, key);
-            var body = await response.Content.ReadAsStringAsync();
+            using var response = await SendRawAsync(request, key, cancellationToken);
+            var body = await response.Content.ReadAsStringAsync(cancellationToken);
             return response.IsSuccessStatusCode
                 ? TryParse(body) ?? throw Malformed()
                 : throw Classify(response, body);
         }
-        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
+        catch (Exception ex) when (ex is HttpRequestException || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested))
         {
             throw new OpenAiException(ProcessingError.Network, true, "OpenAI could not be reached.", inner: ex);
         }

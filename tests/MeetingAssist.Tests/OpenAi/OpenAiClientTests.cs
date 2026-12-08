@@ -12,13 +12,13 @@ public sealed class OpenAiClientTests
     private const string Responses = "/v1/responses";
     private const string Models = "/v1/models";
 
-    private static OpenAiClient CreateClient(OpenAiStub stub, TestProfile profile, TimeSpan? timeout = null)
+    internal static OpenAiClient CreateClient(OpenAiStub stub, TestProfile profile, TimeSpan? timeout = null)
     {
         profile.StoreStubKey();
         return new OpenAiClient(stub.BaseUrl, profile.ApiKeys, timeout);
     }
 
-    private static MemoryStream Wav(int size = 1000) => new(new byte[size]);
+    internal static MemoryStream Wav(int size = 1000) => new(new byte[size]);
 
     [TestMethod]
     public async Task TranscribeSendsModelFileAndBearerKey()
@@ -221,51 +221,6 @@ public sealed class OpenAiClientTests
         stub.Dispose();
 
         Assert.AreEqual(KeyValidationResult.Unreachable, await client.ValidateKeyAsync("sk-candidate"));
-    }
-
-    [TestMethod]
-    public async Task CancellingDuringTranscribeThrowsOperationCanceledPromptly()
-    {
-        using var profile = TestProfile.Create();
-        using var stub = new OpenAiStub();
-        stub.Enqueue(Transcriptions, 200, """{"text":"late"}""", delay: TimeSpan.FromSeconds(10));
-        using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
-        var watch = System.Diagnostics.Stopwatch.StartNew();
-
-        await Assert.ThrowsAsync<OperationCanceledException>(
-            () => CreateClient(stub, profile).TranscribeAsync(Wav(), previousText: null, cts.Token));
-
-        Assert.IsLessThan(1000, watch.ElapsedMilliseconds);
-    }
-
-    [TestMethod]
-    public async Task CancellingDuringSummarizeThrowsOperationCanceledPromptly()
-    {
-        using var profile = TestProfile.Create();
-        using var stub = new OpenAiStub();
-        stub.Enqueue(Responses, 200, "{}", delay: TimeSpan.FromSeconds(10));
-        using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
-        var watch = System.Diagnostics.Stopwatch.StartNew();
-
-        await Assert.ThrowsAsync<OperationCanceledException>(
-            () => CreateClient(stub, profile).SummarizeAsync("t", "i", cts.Token));
-
-        Assert.IsLessThan(1000, watch.ElapsedMilliseconds);
-    }
-
-    [TestMethod]
-    public async Task CancellingDuringValidateKeyThrowsOperationCanceledPromptly()
-    {
-        using var profile = TestProfile.Create();
-        using var stub = new OpenAiStub();
-        stub.Enqueue(Models, 200, "{}", delay: TimeSpan.FromSeconds(10));
-        var client = new OpenAiClient(stub.BaseUrl, profile.ApiKeys, timeout: null);
-        using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
-        var watch = System.Diagnostics.Stopwatch.StartNew();
-
-        await Assert.ThrowsAsync<OperationCanceledException>(() => client.ValidateKeyAsync("sk-candidate", cts.Token));
-
-        Assert.IsLessThan(1000, watch.ElapsedMilliseconds);
     }
 
     [TestMethod]
