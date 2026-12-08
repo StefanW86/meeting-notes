@@ -10,8 +10,12 @@ public sealed class Segmenter(ISpeechDetector detector) : ISegmenter
     private const long PaddingMs = 200;
     private const long MaxSegmentMs = 120_000;
 
-    public IReadOnlyList<SegmentRange> Segment(string mePath, string othersPath) =>
-        FromSpeech(detector.Detect(mePath), PcmWav.LengthMs(mePath), detector.Detect(othersPath), PcmWav.LengthMs(othersPath));
+    public IReadOnlyList<SegmentRange> Segment(string mePath, string othersPath)
+    {
+        var (me, meLengthMs) = Read(mePath);
+        var (others, othersLengthMs) = Read(othersPath);
+        return FromSpeech(me, meLengthMs, others, othersLengthMs);
+    }
 
     /// <summary>Applies the segment rules to the speech of each track and orders the segments by start, <see cref="Track.Me"/> first.</summary>
     public static IReadOnlyList<SegmentRange> FromSpeech(IReadOnlyList<SpeechRange> me, long meLengthMs, IReadOnlyList<SpeechRange> others, long othersLengthMs) =>
@@ -21,6 +25,19 @@ public sealed class Segmenter(ISpeechDetector detector) : ISegmenter
             .OrderBy(segment => segment.StartMs)
             .ThenBy(segment => segment.Track),
     ];
+
+    /// <summary>A track that is missing or unreadable (a crashed recording) counts as silence.</summary>
+    private (IReadOnlyList<SpeechRange> Speech, long LengthMs) Read(string path)
+    {
+        try
+        {
+            return (detector.Detect(path), PcmWav.LengthMs(path));
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException or InvalidDataException or EndOfStreamException)
+        {
+            return ([], 0);
+        }
+    }
 
     private static IEnumerable<SegmentRange> TrackSegments(Track track, IReadOnlyList<SpeechRange> speech, long lengthMs)
     {

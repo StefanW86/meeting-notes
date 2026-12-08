@@ -17,12 +17,13 @@ public sealed class AacAudioCompressor : IAudioCompressor
         var partial = outputPath + ".partial";
         try
         {
-            using (var me = new WaveFileReader(mePath))
-            using (var others = new WaveFileReader(othersPath))
+            using (var me = Open(mePath))
+            using (var others = Open(othersPath))
             using (var output = File.Create(partial))
             {
+                var length = TimeSpan.FromTicks(Math.Max(me?.TotalTime.Ticks ?? 0, others?.TotalTime.Ticks ?? 0));
                 // Multiplexing pads the shorter track with silence.
-                var stereo = new MultiplexingSampleProvider([Resample(me), Resample(others)], 2);
+                var stereo = new MultiplexingSampleProvider([Resample(me, length), Resample(others, length)], 2);
                 MediaFoundationEncoder.EncodeToAac(stereo.ToWaveProvider16(), output, BitRate);
             }
 
@@ -34,5 +35,20 @@ public sealed class AacAudioCompressor : IAudioCompressor
         }
     }
 
-    private static WdlResamplingSampleProvider Resample(WaveFileReader reader) => new(reader.ToSampleProvider(), SampleRate);
+    /// <summary>A track that is missing or unreadable (a crashed recording) counts as silence.</summary>
+    private static WaveFileReader? Open(string path)
+    {
+        try
+        {
+            return new WaveFileReader(path);
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException or InvalidDataException or FormatException or EndOfStreamException)
+        {
+            return null;
+        }
+    }
+
+    private static ISampleProvider Resample(WaveFileReader? reader, TimeSpan silenceLength) => reader is null
+        ? new SilenceProvider(new WaveFormat(SampleRate, 1)).ToSampleProvider().Take(silenceLength)
+        : new WdlResamplingSampleProvider(reader.ToSampleProvider(), SampleRate);
 }

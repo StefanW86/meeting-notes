@@ -66,14 +66,22 @@ public sealed class ProcessingQueue(
     {
         foreach (var meeting in meetings.List())
         {
-            switch (meeting.Status)
+            try
             {
-                case MeetingStatus.Recording:
-                    RecoverRecording(meeting.Id);
-                    break;
-                case MeetingStatus.Transcribing or MeetingStatus.Summarizing:
-                    meetings.SetStatus(meeting.Id, MeetingStatus.Queued);
-                    break;
+                switch (meeting.Status)
+                {
+                    case MeetingStatus.Recording:
+                        RecoverRecording(meeting.Id);
+                        break;
+                    case MeetingStatus.Transcribing or MeetingStatus.Summarizing:
+                        meetings.SetStatus(meeting.Id, MeetingStatus.Queued);
+                        break;
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // One broken meeting must not keep the app from starting.
+                Fail(meeting.Id, ProcessingError.Unknown, retryable: false, retryAfter: null);
             }
         }
     }
@@ -183,6 +191,11 @@ public sealed class ProcessingQueue(
         catch (OpenAiException ex)
         {
             Fail(meeting.Id, ex.Error, ex.IsRetryable, ex.RetryAfter);
+            if (ex.Error == ProcessingError.MissingKey && apiKeys.Get() is not null)
+            {
+                // The key was saved while this run was still using the old state: OnApiKeyChanged did not see the meeting as failed.
+                Requeue(meeting.Id);
+            }
         }
         catch (Exception)
         {
