@@ -150,9 +150,9 @@
     "REQ-51"
    ],
    "model": "sonnet",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "2fe3752",
+   "notes": "MarkdownTextBlock mit WinAppSDK 2.7 belegt. Behoben: Löschen wartet auf laufende Verarbeitung (CancelAsync, abgebrochenes Meeting wird nicht erneut aufgenommen – kein OpenAI-Aufruf nach Löschen), Ordner-Löschen mit Wiederholung, Waisen-Aufräumen beim Start; Liste aktualisiert sich nach Stopp (auch Fehlerfall) und ändert Einträge in place; E2E-Flake (Klick während Seitenanimation) behoben, 10/10 grün. Offen für UI-Walk: Sichtprüfung gegen Artboards (Hell/Dunkel, < 1000 px Umbruch, Menü, Löschdialog) nicht gemacht. Low: Gruppierung Heute/Diese Woche und Minutenangabe nur bei Ereignissen neu berechnet (Tageswechsel); Retry-Knopf nicht explizit deaktiviert während des Versuchs; Segmenter/Kompressor kennen keinen Abbruch (Löschen kann während Kompression länger warten); _cancelled-Menge in ProcessingQueue wächst mit gelöschten IDs."
   },
   {
    "id": "T09",
