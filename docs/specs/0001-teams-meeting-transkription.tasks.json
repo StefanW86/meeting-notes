@@ -85,9 +85,9 @@
     "REQ-14"
    ],
    "model": "opus",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "05a291b",
+   "notes": "Silero VAD v6.3 mit OnnxRuntime unter .NET 10 belegt. Medium (kein Hysterese, leise Sprache zerfällt) behoben: Beginn ≥ 0,5, Ende < 0,35 für ≥ 100 ms. Low: Silero-Zustandsführung nur über Ergebnis an echter Datei getestet; Rot des Hysterese-Fixes nur als Kompilierfehler belegt."
   },
   {
    "id": "T06",
