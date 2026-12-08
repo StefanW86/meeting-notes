@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using MeetingAssist.App.Views;
 using MeetingAssist.Core.Meetings;
 using MeetingAssist.Core.Model;
+using MeetingAssist.Core.Navigation;
 using MeetingAssist.Core.Search;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Windowing;
@@ -41,6 +42,9 @@ public sealed partial class MainWindow : Window
     }
 
     public SearchViewModel Search { get; }
+
+    private void OnSettingsClick(object sender, RoutedEventArgs e) =>
+        App.Services.GetRequiredService<INavigationService>().NavigateTo(NavigationTarget.Settings);
 
     // The box handles Esc itself (closing its suggestions) and marks it as handled.
     private void OnSearchBoxLoaded(object sender, RoutedEventArgs e) =>

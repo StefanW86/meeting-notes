@@ -4,6 +4,7 @@ using MeetingAssist.Core.OpenAi;
 using MeetingAssist.Core.Settings;
 using MeetingAssist.Tests.Meetings;
 using MeetingAssist.Tests.Recording;
+using MeetingAssist.TestSupport;
 
 namespace MeetingAssist.Tests.Settings;
 
@@ -14,13 +15,13 @@ public sealed class SettingsViewModelTests : MeetingsTestBase
 
     private FakeHotkeys _hotkeys = null!;
 
-    private SettingsViewModel Create(StartupState startup = StartupState.Disabled, FakeStartup? service = null)
+    private SettingsViewModel Create(StartupState startup = StartupState.Disabled, FakeStartup? service = null, string? baseUrl = null)
     {
         _hotkeys = new FakeHotkeys();
         return new SettingsViewModel(
             Settings,
             Keys,
-            new OpenAiClient(Stub.BaseUrl, Keys, timeout: null),
+            new OpenAiClient(baseUrl ?? Stub.BaseUrl, Keys, timeout: null),
             new FakeDevices(),
             _hotkeys,
             service ?? new FakeStartup(startup),
@@ -40,7 +41,7 @@ public sealed class SettingsViewModelTests : MeetingsTestBase
         Assert.AreEqual("sk-test", Keys.Get());
         Assert.AreEqual("Gültig", viewModel.ApiKeyStatus);
         Assert.AreEqual(string.Empty, viewModel.ApiKeyInput);
-        Assert.AreEqual("••••••••", viewModel.ApiKeyMask);
+        Assert.AreEqual("••••••••", viewModel.StoredKeyMask);
     }
 
     [TestMethod]
@@ -61,8 +62,10 @@ public sealed class SettingsViewModelTests : MeetingsTestBase
     public async Task UnreachableOpenAiKeepsTheKeyAndShowsTheWarning()
     {
         Keys.Clear();
-        var viewModel = Create();
-        Stub.Dispose();
+        var stopped = new OpenAiStub();
+        var baseUrl = stopped.BaseUrl;
+        stopped.Dispose();
+        var viewModel = Create(baseUrl: baseUrl);
         viewModel.ApiKeyInput = "sk-test";
 
         await viewModel.SaveApiKeyCommand.ExecuteAsync(null);
@@ -103,13 +106,13 @@ public sealed class SettingsViewModelTests : MeetingsTestBase
     {
         Keys.Set("sk-abcdefgh3fQa");
         var viewModel = Create();
-        Assert.AreEqual("••••••••3fQa", viewModel.ApiKeyMask);
+        Assert.AreEqual("••••••••3fQa", viewModel.StoredKeyMask);
         Assert.AreEqual(string.Empty, viewModel.ApiKeyInput);
 
         viewModel.RemoveApiKeyCommand.Execute(null);
 
         Assert.IsNull(Keys.Get());
-        Assert.AreEqual(string.Empty, viewModel.ApiKeyMask);
+        Assert.AreEqual(string.Empty, viewModel.StoredKeyMask);
         Assert.AreEqual(string.Empty, viewModel.ApiKeyInput);
         Assert.AreEqual(string.Empty, viewModel.ApiKeyStatus);
     }

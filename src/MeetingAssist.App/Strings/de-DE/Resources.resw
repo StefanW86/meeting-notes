@@ -408,4 +408,130 @@
   <data name="Search_LocationTitle" xml:space="preserve">
     <value>{0} · Titel</value>
   </data>
+  <data name="GroupOpenAi.Text" xml:space="preserve">
+    <value>OpenAI</value>
+  </data>
+  <data name="GroupRecording.Text" xml:space="preserve">
+    <value>Aufnahme</value>
+  </data>
+  <data name="GroupBehavior.Text" xml:space="preserve">
+    <value>Verhalten</value>
+  </data>
+  <data name="GroupTexts.Text" xml:space="preserve">
+    <value>Texte</value>
+  </data>
+  <data name="ApiKeyCard.Header" xml:space="preserve">
+    <value>OpenAI-Schlüssel</value>
+  </data>
+  <data name="ApiKeyCard.Description" xml:space="preserve">
+    <value>Wird in der Windows-Anmeldeinformationsverwaltung gespeichert. Transkription und Zusammenfassung laufen über dein OpenAI-Konto.</value>
+  </data>
+  <data name="ApiKeyBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>OpenAI-Schlüssel</value>
+  </data>
+  <data name="SaveApiKeyButton.Content" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="ValidateApiKeyButton.Content" xml:space="preserve">
+    <value>Prüfen</value>
+  </data>
+  <data name="RemoveApiKeyButton.Content" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="MicrophoneCard.Header" xml:space="preserve">
+    <value>Mikrofon</value>
+  </data>
+  <data name="MicrophoneComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Mikrofon</value>
+  </data>
+  <data name="MicrophoneMissingInfo.Message" xml:space="preserve">
+    <value>Das gewählte Mikrofon ist nicht verbunden. Bis dahin wird das Standard-Kommunikationsgerät verwendet.</value>
+  </data>
+  <data name="HotkeyCard.Header" xml:space="preserve">
+    <value>Tastenkürzel</value>
+  </data>
+  <data name="HotkeyCard.Description" xml:space="preserve">
+    <value>Feld anklicken und die neue Kombination drücken.</value>
+  </data>
+  <data name="HotkeyBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Tastenkürzel</value>
+  </data>
+  <data name="RetentionCard.Header" xml:space="preserve">
+    <value>Audio löschen nach</value>
+  </data>
+  <data name="RetentionCard.Description" xml:space="preserve">
+    <value>Die Frist beginnt nach erfolgreicher Verarbeitung. Transkript und Zusammenfassung bleiben erhalten.</value>
+  </data>
+  <data name="RetentionComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Audio löschen nach</value>
+  </data>
+  <data name="StartWithWindowsCard.Header" xml:space="preserve">
+    <value>Mit Windows starten</value>
+  </data>
+  <data name="StartWithWindowsCard.Description" xml:space="preserve">
+    <value>MeetingAssist steht nach der Anmeldung im Infobereich bereit.</value>
+  </data>
+  <data name="StartWithWindowsSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Mit Windows starten</value>
+  </data>
+  <data name="StartupDisabledInfo.Message" xml:space="preserve">
+    <value>In den Windows-Einstellungen unter Apps › Autostart deaktiviert.</value>
+  </data>
+  <data name="KeepInTrayCard.Header" xml:space="preserve">
+    <value>Beim Schließen im Infobereich weiterlaufen</value>
+  </data>
+  <data name="KeepInTrayCard.Description" xml:space="preserve">
+    <value>Das Fenster wird geschlossen, die App bleibt per Symbol und Tastenkürzel erreichbar.</value>
+  </data>
+  <data name="KeepInTraySwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Beim Schließen im Infobereich weiterlaufen</value>
+  </data>
+  <data name="ConsentCard.Header" xml:space="preserve">
+    <value>Einwilligungshinweis</value>
+  </data>
+  <data name="ConsentTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Einwilligungshinweis</value>
+  </data>
+  <data name="ResetConsentButton.Content" xml:space="preserve">
+    <value>Zurücksetzen</value>
+  </data>
+  <data name="SummaryPromptCard.Header" xml:space="preserve">
+    <value>Anweisung für die Zusammenfassung</value>
+  </data>
+  <data name="SummaryPromptBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Anweisung für die Zusammenfassung</value>
+  </data>
+  <data name="ResetPromptButton.Content" xml:space="preserve">
+    <value>Zurücksetzen</value>
+  </data>
+  <data name="PrivacyNote.Text" xml:space="preserve">
+    <value>Audio und Transkripte werden zur Verarbeitung an OpenAI übermittelt und sonst nur auf diesem Gerät gespeichert.</value>
+  </data>
+  <data name="ApiKeyValid" xml:space="preserve">
+    <value>Gültig</value>
+  </data>
+  <data name="ApiKeyInvalid" xml:space="preserve">
+    <value>Ungültig</value>
+  </data>
+  <data name="ApiKeyUnreachable" xml:space="preserve">
+    <value>OpenAI nicht erreichbar</value>
+  </data>
+  <data name="DefaultMicrophone" xml:space="preserve">
+    <value>Standard-Kommunikationsgerät</value>
+  </data>
+  <data name="MicrophoneNotConnected" xml:space="preserve">
+    <value>{0} (nicht verbunden)</value>
+  </data>
+  <data name="HotkeyTooFewKeys" xml:space="preserve">
+    <value>Mindestens Strg, Alt oder Umschalt und eine weitere Taste.</value>
+  </data>
+  <data name="HotkeyInUse" xml:space="preserve">
+    <value>Diese Kombination wird schon von einem anderen Programm verwendet.</value>
+  </data>
+  <data name="RetentionDays" xml:space="preserve">
+    <value>{0} Tage</value>
+  </data>
+  <data name="AppVersion" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
 </root>

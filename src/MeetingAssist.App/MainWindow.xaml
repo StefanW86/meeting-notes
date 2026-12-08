@@ -54,6 +54,7 @@
           VerticalAlignment="Bottom"
           Background="Transparent"
           BorderThickness="0"
+          Click="OnSettingsClick"
           AutomationProperties.AutomationId="SettingsButton">
         <StackPanel Orientation="Horizontal" Spacing="12">
           <FontIcon FontSize="16" Glyph="&#xE713;" />
