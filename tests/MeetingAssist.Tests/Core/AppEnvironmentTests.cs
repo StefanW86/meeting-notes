@@ -49,4 +49,28 @@ public sealed class AppEnvironmentTests
 
         Assert.IsNull(environment.Theme);
     }
+
+    [TestMethod]
+    public void TargetProcessDefaultsToTeams()
+    {
+        var environment = AppEnvironment.Read(_ => null, null);
+
+        Assert.AreEqual("ms-teams", environment.TargetProcess);
+        Assert.IsNull(environment.AudioFiles);
+    }
+
+    [TestMethod]
+    public void AudioVariablesSetTargetProcessAndAudioFiles()
+    {
+        var variables = new Dictionary<string, string>
+        {
+            ["MEETINGASSIST_TARGET_PROCESS"] = "powershell",
+            ["MEETINGASSIST_AUDIO_FILES"] = @"D:\Audio",
+        };
+
+        var environment = AppEnvironment.Read(variables.GetValueOrDefault, null);
+
+        Assert.AreEqual("powershell", environment.TargetProcess);
+        Assert.AreEqual(@"D:\Audio", environment.AudioFiles);
+    }
 }

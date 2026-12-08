@@ -5,6 +5,9 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="NAudio.Wasapi" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\MeetingAssist.Core\MeetingAssist.Core.csproj" />
   </ItemGroup>
 </Project>
