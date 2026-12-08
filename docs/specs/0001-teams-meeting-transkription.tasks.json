@@ -217,9 +217,9 @@
     "REQ-41"
    ],
    "model": "sonnet",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "91a4891",
+   "notes": "Review ohne Befund ab Medium. NoHotkeyService/NoStartupService sind Platzhalter laut T12.md, Wirkung in T13. Low: SettingsViewModel.cs:49 fehlendes Mikrofon zeigt '<Id> (nicht verbunden)' statt Name (Name mitspeichern); Resources.resw 441-455, 489-500 Beschreibungstexte der Karten Mikrofon, Einwilligungshinweis, Anweisung fehlen und Tastenkürzel-Karte weicht vom Artboard Settings.dc.html ab (Überschrift 'Tastenkürzel für Start und Stopp', Text 'Gilt in ganz Windows, auch wenn MeetingAssist im Hintergrund läuft.'); SettingsPage.xaml.cs:62 KeyName zeigt VirtualKey-Enum-Namen (Strg + 186, NumberPad0, englische Pfeilnamen). Unit-Suite: einmal 1 von 342 Tests fehlgeschlagen (Name unbekannt), zwei Wiederholungen grün – instabilen Test im Abschluss finden."
   },
   {
    "id": "T13",
