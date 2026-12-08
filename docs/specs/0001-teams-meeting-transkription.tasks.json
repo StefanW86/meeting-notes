@@ -184,9 +184,9 @@
     "REQ-39"
    ],
    "model": "sonnet",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "435d7a1",
+   "notes": "Wiedergabe mit echter m4a belegt; MediaSource sperrt die Datei nicht (Schutz nur im AudioRetentionService). Behoben: jeder Aufnahmestart pausiert die Wiedergabe (RecordingStarted, auch ohne Navigation – wichtig für T13), exakter Ordnervergleich, geladenes Audio wird nicht gelöscht, Wiedergabe nach Ende von vorn, Abschnittstext wieder markierbar (Tapped mit handledEventsToo). Low: src/MeetingAssist.App/Views/MeetingPage.xaml.cs OnLineLoaded hängt bei jedem Loaded (ItemsRepeater-Recycling) einen weiteren Tapped-Handler an – Handler sammeln sich an; einmalig anhängen. Offen für UI-Walk: Sichtprüfung Wiedergabeleiste gegen Artboard Hell/Dunkel."
   },
   {
    "id": "T11",
