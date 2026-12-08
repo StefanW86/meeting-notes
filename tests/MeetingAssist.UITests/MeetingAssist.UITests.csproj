@@ -13,6 +13,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\MeetingAssist.Core\MeetingAssist.Core.csproj" />
+    <ProjectReference Include="..\..\src\MeetingAssist.Platform\MeetingAssist.Platform.csproj" />
     <ProjectReference Include="..\MeetingAssist.TestSupport\MeetingAssist.TestSupport.csproj" />
   </ItemGroup>
 </Project>

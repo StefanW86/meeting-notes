@@ -4,6 +4,7 @@ using MeetingAssist.Core.Meetings;
 using MeetingAssist.Core.Model;
 using MeetingAssist.Core.OpenAi;
 using MeetingAssist.Core.Recording;
+using MeetingAssist.Tests.Audio;
 using MeetingAssist.Tests.Recording;
 using MeetingAssist.TestSupport;
 using Microsoft.Data.Sqlite;
@@ -44,7 +45,9 @@ public abstract class MeetingsTestBase
 
     protected string ProfileFolder => _profile.Folder;
 
-    private SettingsStore Settings { get; set; } = null!;
+    internal SettingsStore Settings { get; private set; } = null!;
+
+    internal FakeAudioPlayer Player { get; private set; } = null!;
 
     [TestInitialize]
     public void CreateProfile()
@@ -55,6 +58,7 @@ public abstract class MeetingsTestBase
         Segments = new SegmentRepository(database);
         Settings = new SettingsStore(database);
         Time = new FakeTimeProvider(Now);
+        Player = new FakeAudioPlayer();
         Queue = new FakeQueue();
         Dialogs = new FakeDialogs();
         Navigation = new FakeNavigation();
@@ -99,5 +103,6 @@ public abstract class MeetingsTestBase
         new AppEnvironment(_profile.Folder, null, "x", null, "x"),
         new OpenAiClient(Stub.BaseUrl, Keys, timeout: null),
         Clipboard,
-        SaveDialog);
+        SaveDialog,
+        Player);
 }

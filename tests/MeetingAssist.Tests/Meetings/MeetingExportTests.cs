@@ -9,9 +9,9 @@ public sealed class MeetingExportTests
 
     private static readonly TranscriptLine[] Lines =
     [
-        new(1, "00:00:01", "Ich", true, "Guten Tag"),
-        new(2, "00:00:03", "Andere", false, string.Empty),
-        new(3, "00:00:05", "Andere", false, "Hallo"),
+        new(1, "00:00:01", "Ich", true, "Guten Tag", 0, 0),
+        new(2, "00:00:03", "Andere", false, string.Empty, 0, 0),
+        new(3, "00:00:05", "Andere", false, "Hallo", 0, 0),
     ];
 
     [TestMethod]
@@ -56,7 +56,7 @@ public sealed class MeetingExportTests
     [TestMethod]
     public void HtmlShowsRawHtmlFromTheTextsAsVisibleTextAndKeepsTheFormatting()
     {
-        var lines = new TranscriptLine[] { new(1, "00:00:01", "Ich", true, "<script>alert(1)</script> <img src=\"http://x/y.png\">") };
+        var lines = new TranscriptLine[] { new(1, "00:00:01", "Ich", true, "<script>alert(1)</script> <img src=\"http://x/y.png\">", 0, 0) };
         var markdown = MeetingExport.ToMarkdown(ExportParts.Both, "Titel", Date, "## Plan\n- <b>fett</b>", lines);
 
         var html = MeetingExport.ToHtml(markdown);

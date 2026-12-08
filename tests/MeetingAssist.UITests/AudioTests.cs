@@ -1,0 +1,60 @@
+using System.Globalization;
+using FlaUI.Core.Tools;
+using MeetingAssist.Core.Model;
+using MeetingAssist.TestSupport;
+using MeetingAssist.UITests.Support;
+
+namespace MeetingAssist.UITests;
+
+[TestClass]
+public sealed class AudioTests
+{
+    private static readonly DateTimeOffset Started = DateTimeOffset.Now.AddMinutes(-1);
+
+    private static TimeSpan PositionOf(AppDriver app) =>
+        TimeSpan.Parse(app.Element("AudioPosition").Name.Split(" / ")[0], CultureInfo.InvariantCulture);
+
+    [TestMethod]
+    public void PlaysFromTheClickedSectionAndPauses()
+    {
+        using var profile = TestProfile.Create();
+        profile.StoreStubKey();
+        var meeting = Seed.Done(profile, "Wochenplanung", Started, "## Kurz", Seed.Section(Track.Me, 1000, "Guten Morgen"), Seed.Section(Track.Others, 5000, "Hallo zusammen"));
+        Seed.Audio(profile, meeting);
+        var ids = UiActions.SectionIds(profile, meeting);
+        using var app = AppDriver.Launch(profile);
+        var expected = Started.AddHours(1).AddDays(30).LocalDateTime.ToString("d. MMMM yyyy", CultureInfo.GetCultureInfo("de-DE"));
+
+        Assert.AreEqual($"Audio wird am {expected} gelöscht", app.Element("AudioDeleteInfo").Name);
+        app.Element($"Segment_{ids[1]}").FindFirstDescendant(cf => cf.ByName("Hallo zusammen")).Click();
+        app.Element($"PlaySegment_{ids[1]}").Click();
+        Thread.Sleep(TimeSpan.FromSeconds(2));
+
+        Assert.IsGreaterThanOrEqualTo(TimeSpan.FromSeconds(5), PositionOf(app));
+        Assert.AreEqual("Pause", app.Element("PlayPauseButton").Name);
+        app.Element("PlayPauseButton").Click();
+        Assert.IsTrue(Retry.WhileFalse(() => app.Element("PlayPauseButton").Name == "Wiedergabe", TimeSpan.FromSeconds(5)).Success);
+        var paused = PositionOf(app);
+        Thread.Sleep(TimeSpan.FromSeconds(1));
+        Assert.AreEqual(paused, PositionOf(app));
+    }
+
+    [TestMethod]
+    public void DeletedAudioOnlyShowsTheDateAndOffersNoPlayback()
+    {
+        using var profile = TestProfile.Create();
+        profile.StoreStubKey();
+        var meeting = Seed.Done(profile, "Wochenplanung", Started, "## Kurz", Seed.Section(Track.Me, 1000, "Guten Morgen"));
+        var deleted = DateTimeOffset.Now.AddDays(-2);
+        Seed.AudioDeleted(profile, meeting, deleted);
+        var ids = UiActions.SectionIds(profile, meeting);
+        using var app = AppDriver.Launch(profile);
+
+        Assert.AreEqual($"Das Audio wurde am {deleted.LocalDateTime.ToString("d. MMMM yyyy", CultureInfo.GetCultureInfo("de-DE"))} gelöscht.", app.Element("AudioDeleteInfo").Name);
+        app.Element($"Segment_{ids[0]}").FindFirstDescendant(cf => cf.ByName("Guten Morgen")).Click();
+        Thread.Sleep(TimeSpan.FromSeconds(1));
+
+        Assert.IsNull(app.Window.FindFirstDescendant(cf => cf.ByAutomationId($"PlaySegment_{ids[0]}")));
+        Assert.IsNull(app.Window.FindFirstDescendant(cf => cf.ByAutomationId("PlayPauseButton")));
+    }
+}
