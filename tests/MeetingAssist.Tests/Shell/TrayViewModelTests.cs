@@ -36,7 +36,7 @@ public sealed class TrayViewModelTests : RecordingServiceTestBase
     public void ReadyOffersStartWithShortcutAndPlainToolTip()
     {
         Assert.IsFalse(viewModel.IsRecording);
-        Assert.AreEqual("MeetingAssist", viewModel.ToolTip);
+        Assert.AreEqual("Meeting Notes", viewModel.ToolTip);
         Assert.AreEqual("Strg + Alt + R", viewModel.HotkeyText);
     }
 
@@ -89,7 +89,7 @@ public sealed class TrayViewModelTests : RecordingServiceTestBase
         await viewModel.StopRecordingCommand.ExecuteAsync(null);
 
         Assert.IsFalse(viewModel.IsRecording);
-        Assert.AreEqual("MeetingAssist", viewModel.ToolTip);
+        Assert.AreEqual("Meeting Notes", viewModel.ToolTip);
         Assert.AreEqual(MeetingStatus.Queued, Assert.ContainsSingle(Meetings.List()).Status);
     }
 

@@ -103,7 +103,7 @@ public sealed class TrayAndHotkeyTests
 
     /// <summary>The icon in the taskbar, or, when Windows hides it, in the overflow (opened if needed).</summary>
     /// <param name="name">Part of the icon's name: Windows puts the app name before the tooltip.</param>
-    private static AutomationElement TrayIcon(AppDriver app, string name = "MeetingAssist")
+    private static AutomationElement TrayIcon(AppDriver app, string name = "Meeting Notes")
     {
         var taskbar = app.Desktop.FindFirstChild(cf => cf.ByClassName("Shell_TrayWnd"))!;
         AutomationElement? Visible() =>

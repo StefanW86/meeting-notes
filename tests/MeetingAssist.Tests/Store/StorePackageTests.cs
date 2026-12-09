@@ -30,7 +30,7 @@ public sealed class StorePackageTests
     {
         var manifest = Manifest();
 
-        Assert.AreEqual("MeetingAssist", Descendants(manifest, "DisplayName").First().Value);
+        Assert.AreEqual("Meeting Notes", Descendants(manifest, "DisplayName").First().Value);
         Assert.IsTrue(Descendants(manifest, "Resource").Any(resource => (string?)resource.Attribute("Language") == "de-DE"));
         CollectionAssert.IsSubsetOf(
             new[] { "runFullTrust", "internetClient", "microphone" },

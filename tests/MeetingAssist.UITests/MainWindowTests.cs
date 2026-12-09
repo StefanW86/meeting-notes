@@ -17,7 +17,7 @@ public sealed class MainWindowTests
         using (var app = AppDriver.Launch(profile))
         {
             processId = app.ProcessId;
-            Assert.AreEqual("MeetingAssist", app.Window.Title);
+            Assert.AreEqual("Meeting Notes", app.Window.Title);
             app.Element("Sidebar");
             app.Element("ContentFrame");
             app.Element("SettingsButton");
