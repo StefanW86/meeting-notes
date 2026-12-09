@@ -244,7 +244,10 @@ public sealed class ProcessingQueueTests : ProcessingTestBase
     [TestMethod]
     public async Task CancelledMeetingIsNotPickedUpAgainUntilItIsEnqueued()
     {
-        var queue = await StartQueueAsync();
+        var lists = 0;
+        var queue = await StartQueueAsync(queueMeetings: new HookedMeetings(Meetings, () => Interlocked.Increment(ref lists)));
+        // The loop has looked at the (empty) list once and waits; a first look after the meetings were added would process the cancelled one.
+        await WaitUntil(() => Volatile.Read(ref lists) >= 2, "the loop to run once");
         var cancelled = AddMeeting(Start, Me(1000, 2000));
         var wanted = AddMeeting(Start.AddHours(1), Me(1000, 2000));
         await queue.CancelAsync(cancelled);
@@ -298,12 +301,15 @@ public sealed class ProcessingQueueTests : ProcessingTestBase
         var lists = 0;
         var meetings = new HookedMeetings(Meetings, () => Interlocked.Increment(ref lists));
         var cancelled = AddMeeting(Start, Me(1000, 2000));
+        Meetings.SetStatus(cancelled, MeetingStatus.Done);
         var queue = await StartQueueAsync(queueMeetings: meetings);
+        await WaitUntil(() => Volatile.Read(ref lists) >= 2, "the loop to run once");
         await queue.CancelAsync(cancelled);
         Meetings.Delete(cancelled);
         var before = Volatile.Read(ref lists);
         ApiKeys.Set("sk-other");
-        await WaitUntil(() => Volatile.Read(ref lists) > before, "the queue to look at the meetings again");
+        // Once for the changed key, once for the loop that was woken (its marks are cleaned before it lists).
+        await WaitUntil(() => Volatile.Read(ref lists) >= before + 2, "the loop to run again");
 
         var reused = AddMeeting(Start, Me(1000, 2000));
         AnswerTranscription("Eins");
