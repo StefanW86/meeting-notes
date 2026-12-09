@@ -27,9 +27,12 @@ public sealed record AppEnvironment(string ProfileFolder, ThemeOverride? Theme, 
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MeetingAssist");
         }
 
-        ThemeOverride? theme = Enum.TryParse<ThemeOverride>(getVariable(ThemeVariable), ignoreCase: true, out var parsed)
-            ? parsed
-            : null;
+        ThemeOverride? theme = getVariable(ThemeVariable)?.Trim().ToUpperInvariant() switch
+        {
+            "LIGHT" => ThemeOverride.Light,
+            "DARK" => ThemeOverride.Dark,
+            _ => null,
+        };
         var targetProcess = getVariable(TargetProcessVariable);
         var audioFiles = getVariable(AudioFilesVariable);
         var openAiBaseUrl = getVariable(OpenAiBaseUrlVariable);

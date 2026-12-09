@@ -55,7 +55,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         Microphones = new ReadOnlyCollection<MicrophoneOption>(options);
         _selectedMicrophone = options.Single(option => option.Id == storedId);
 
-        HotkeyDisplay = (Hotkey.Parse(settings.Hotkey) ?? Hotkey.Parse(SettingsDefaults.Hotkey)!).Display;
+        HotkeyDisplay = Hotkey.FromSettings(settings.Hotkey).Display;
         HotkeyError = hotkeys.Registered is null ? strings.Get("HotkeyInUse") : string.Empty;
 
         RetentionOptions = SettingsDefaults.AllowedRetentionDays.Select(days => new RetentionOption(days, strings.Format("RetentionDays", days))).ToList();

@@ -45,7 +45,7 @@ public sealed partial class TrayViewModel : ObservableObject
         _strings = strings;
 
         // Busy at start: the app runs without a shortcut and the settings page says so.
-        hotkeys.TryRegister(Hotkey.Parse(settings.Hotkey)!);
+        hotkeys.TryRegister(Hotkey.FromSettings(settings.Hotkey));
         hotkeys.Pressed += async (_, _) => await ToggleRecordingAsync();
         hotkeys.RegisteredChanged += (_, _) => OnPropertyChanged(nameof(HotkeyText));
         recording.RecordingStarted += (_, _) => dispatcher.Post(() => IsRecording = true);

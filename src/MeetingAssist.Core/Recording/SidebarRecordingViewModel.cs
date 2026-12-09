@@ -1,7 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MeetingAssist.Core.Abstractions;
-using MeetingAssist.Core.Data;
 using MeetingAssist.Core.Meetings;
 using MeetingAssist.Core.Navigation;
 
@@ -14,6 +13,7 @@ public sealed partial class SidebarRecordingViewModel : ObservableObject
     private readonly IDialogService _dialogs;
     private readonly INavigationService _navigation;
     private readonly IAppShell _shell;
+    private readonly IHotkeyService _hotkeys;
 
     [ObservableProperty]
     public partial bool IsRecording { get; private set; }
@@ -34,6 +34,8 @@ public sealed partial class SidebarRecordingViewModel : ObservableObject
         _dialogs = dialogs;
         _navigation = navigation;
         _shell = shell;
+        _hotkeys = hotkeys;
+        hotkeys.RegisteredChanged += (_, _) => OnPropertyChanged(nameof(HotkeyText));
         service.RecordingStarted += (_, _) => dispatcher.Post(() =>
         {
             ElapsedText = DurationFormat.Clock(TimeSpan.Zero);
@@ -48,7 +50,7 @@ public sealed partial class SidebarRecordingViewModel : ObservableObject
         service.Levels += (_, _) => dispatcher.Post(() => ElapsedText = DurationFormat.Clock(service.Elapsed));
     }
 
-    public string HotkeyText => string.Empty;
+    public string HotkeyText => _hotkeys.Registered?.Display ?? string.Empty;
 
     [RelayCommand]
     private async Task StartAsync()

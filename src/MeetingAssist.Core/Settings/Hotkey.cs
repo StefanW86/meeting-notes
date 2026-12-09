@@ -1,3 +1,5 @@
+using MeetingAssist.Core.Data;
+
 namespace MeetingAssist.Core.Settings;
 
 /// <summary>A shortcut: at least one modifier and exactly one other key.</summary>
@@ -15,6 +17,9 @@ public sealed record Hotkey(HotkeyModifiers Modifiers, string Key)
 
     /// <summary>Accepts the stored form (Ctrl+Alt+R) and the displayed one (Strg + Alt + R).</summary>
     /// <returns>Null when the text is no valid shortcut.</returns>
+    /// <summary>The stored shortcut, or the default when the stored text is not valid.</summary>
+    public static Hotkey FromSettings(string stored) => Parse(stored) ?? Parse(SettingsDefaults.Hotkey)!;
+
     public static Hotkey? Parse(string text)
     {
         var modifiers = HotkeyModifiers.None;
