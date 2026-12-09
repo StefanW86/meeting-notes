@@ -24,6 +24,7 @@ public sealed class ProcessingQueue(
     private readonly HashSet<long> _cancelled = [];
     private (long MeetingId, CancellationTokenSource Cancellation, Task Finished)? _running;
     private Task _loop = Task.CompletedTask;
+    private int _keyChanges;
 
     public event EventHandler<long>? MeetingChanged;
 
@@ -108,7 +109,7 @@ public sealed class ProcessingQueue(
                         break;
                 }
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            catch (Exception)
             {
                 // One broken meeting must not keep the app from starting.
                 Fail(meeting.Id, ProcessingError.Unknown, retryable: false, retryAfter: null);
@@ -165,6 +166,7 @@ public sealed class ProcessingQueue(
             return;
         }
 
+        Interlocked.Increment(ref _keyChanges);
         foreach (var meeting in meetings.List())
         {
             if (meeting is { Status: MeetingStatus.Failed, Error: ProcessingError.MissingKey or ProcessingError.InvalidKey })
@@ -189,12 +191,15 @@ public sealed class ProcessingQueue(
             while (true)
             {
                 var now = time.GetUtcNow();
-                var all = meetings.List();
                 HashSet<long> cancelled;
                 lock (_lock)
                 {
+                    // A deleted meeting needs no mark any more, and its id may be used again.
+                    _cancelled.RemoveWhere(id => meetings.Get(id) is null);
                     cancelled = [.. _cancelled];
                 }
+
+                var all = meetings.List();
 
                 var active = all.Where(meeting => !cancelled.Contains(meeting.Id)).ToList();
                 var next = active
@@ -246,6 +251,7 @@ public sealed class ProcessingQueue(
             _running = (meeting.Id, cancellation, finished.Task);
         }
 
+        var keyChanges = Volatile.Read(ref _keyChanges);
         try
         {
             await processor.ProcessAsync(meeting.Id, () => MeetingChanged?.Invoke(this, meeting.Id), cancellation.Token);
@@ -257,7 +263,8 @@ public sealed class ProcessingQueue(
         catch (OpenAiException ex)
         {
             Fail(meeting.Id, ex.Error, ex.IsRetryable, ex.RetryAfter);
-            if (ex.Error == ProcessingError.MissingKey && apiKeys.Get() is not null)
+            if (ex.Error is ProcessingError.MissingKey or ProcessingError.InvalidKey
+                && (Volatile.Read(ref _keyChanges) != keyChanges || (ex.Error == ProcessingError.MissingKey && apiKeys.Get() is not null)))
             {
                 // The key was saved while this run was still using the old state: OnApiKeyChanged did not see the meeting as failed.
                 Requeue(meeting.Id);
