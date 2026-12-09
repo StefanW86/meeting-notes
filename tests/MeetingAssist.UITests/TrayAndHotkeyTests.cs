@@ -129,8 +129,7 @@ public sealed class TrayAndHotkeyTests
     {
         // Stopping stores "Queued"; processing picks the meeting up at once and, without a key, fails at the first request.
         var meeting = UiActions.Meetings(profile).Single();
-        Assert.AreNotEqual(MeetingStatus.Recording, meeting.Status);
-        Assert.IsTrue(meeting.Status != MeetingStatus.Failed || meeting.Error == ProcessingError.MissingKey, meeting.Error.ToString());
+        Assert.IsTrue(meeting.Status == MeetingStatus.Queued || meeting is { Status: MeetingStatus.Failed, Error: ProcessingError.MissingKey }, meeting.Status.ToString());
         Assert.IsGreaterThanOrEqualTo(2000, meeting.DurationMs);
         Assert.IsTrue(UiActions.HasAudio(Path.Combine(profile.Folder, "audio", meeting.Id.ToString())));
     }

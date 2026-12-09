@@ -147,11 +147,14 @@ internal sealed class FakeDialogs : IDialogService
 
     public int ExitPrompts { get; private set; }
 
+    /// <summary>When set, the exit prompt stays open until this is completed.</summary>
+    public TaskCompletionSource<bool>? ExitAnswer { get; set; }
+
     public Task<bool> ConfirmStopAndExitAsync()
     {
         ExitPrompts++;
         OnShown?.Invoke();
-        return Task.FromResult(ConfirmExit);
+        return ExitAnswer?.Task ?? Task.FromResult(ConfirmExit);
     }
 
     public Task ShowStopFailedAsync()

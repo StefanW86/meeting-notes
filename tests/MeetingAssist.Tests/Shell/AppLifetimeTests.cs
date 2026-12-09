@@ -94,6 +94,35 @@ public sealed class AppLifetimeTests : RecordingServiceTestBase
     }
 
     [TestMethod]
+    [Timeout(5000)]
+    public async Task ExitWhileThePromptIsOpenDoesNotAskAgain()
+    {
+        Settings.KeepRunningInTray = false;
+        await Service.StartAsync();
+        dialogs.ExitAnswer = new TaskCompletionSource<bool>();
+
+        var first = lifetime.ExitAsync();
+        await lifetime.ExitAsync();
+        await lifetime.CloseWindowAsync();
+        dialogs.ExitAnswer.SetResult(false);
+        await first;
+
+        Assert.AreEqual(1, dialogs.ExitPrompts);
+    }
+
+    [TestMethod]
+    public async Task ExitAfterCancelAsksAgain()
+    {
+        await Service.StartAsync();
+        dialogs.ConfirmExit = false;
+
+        await lifetime.ExitAsync();
+        await lifetime.ExitAsync();
+
+        Assert.AreEqual(2, dialogs.ExitPrompts);
+    }
+
+    [TestMethod]
     public async Task ExitWithoutRecordingExitsAtOnce()
     {
         await lifetime.ExitAsync();
