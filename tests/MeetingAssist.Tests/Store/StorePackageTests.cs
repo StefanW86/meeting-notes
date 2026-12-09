@@ -85,11 +85,64 @@ public sealed class StorePackageTests
     {
         var text = Read(".github/workflows/release.yml");
 
-        foreach (var term in new[] { "v*", "workflow_dispatch", "dry_run", "contents: read", "scripts/check.ps1 -SkipE2E", "scripts/build-msix.ps1", "microsoft-store-apppublisher@v1.4", "STORE_TENANT_ID", "STORE_CLIENT_ID", "STORE_CLIENT_SECRET", "STORE_SELLER_ID", "STORE_PRODUCT_ID", "STORE_IDENTITY_NAME", "STORE_PUBLISHER", "STORE_PUBLISHER_DISPLAY_NAME" })
+        foreach (var term in new[] { "v*", "workflow_dispatch", "contents: read", "scripts/check.ps1 -SkipE2E", "scripts/build-msix.ps1", "microsoft-store-apppublisher@v1.4", "STORE_TENANT_ID", "STORE_CLIENT_ID", "STORE_CLIENT_SECRET", "STORE_SELLER_ID", "STORE_PRODUCT_ID", "STORE_IDENTITY_NAME", "STORE_PUBLISHER", "STORE_PUBLISHER_DISPLAY_NAME" })
         {
             StringAssert.Contains(text, term);
         }
     }
+
+    [TestMethod]
+    public void Release_workflow_keeps_secrets_out_of_job_env()
+    {
+        var lines = ReleaseLines();
+
+        Assert.IsFalse(lines.Any(line => line == "    env:"), "Job-wide env would expose the Store secrets to every step.");
+        Assert.IsFalse(lines.Any(line => line.Contains("dry_run")), "workflow_dispatch is always a dry run; no input needed.");
+    }
+
+    [TestMethod]
+    public void Release_workflow_passes_context_values_to_scripts_only_through_env()
+    {
+        var lines = ReleaseLines();
+        var offenders = new List<string>();
+        for (var i = 0; i < lines.Length; i++)
+        {
+            var trimmed = lines[i].TrimStart();
+            if (!trimmed.StartsWith("run:", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var indent = lines[i].Length - trimmed.Length;
+            var block = new List<string> { trimmed };
+            for (var j = i + 1; j < lines.Length && (lines[j].Trim().Length == 0 || lines[j].Length - lines[j].TrimStart().Length > indent); j++)
+            {
+                block.Add(lines[j]);
+            }
+
+            offenders.AddRange(block.Where(line => line.Contains("${{")));
+        }
+
+        CollectionAssert.AreEqual(Array.Empty<string>(), offenders, "Expressions inside run: allow script injection.");
+    }
+
+    [TestMethod]
+    public void Release_workflow_publishes_only_for_tags_with_all_required_values()
+    {
+        var lines = ReleaseLines();
+        var conditions = lines.Where(line => line.Contains("steps.store.outputs.ready")).ToArray();
+
+        Assert.IsTrue(conditions.Length >= 2);
+        Assert.IsTrue(conditions.All(line => line.Contains("github.ref_type == 'tag'")), "Publishing steps must require a tag.");
+        var missing = lines.Single(line => line.Contains("$missing ="));
+        foreach (var name in new[] { "STORE_IDENTITY_NAME", "STORE_PUBLISHER", "STORE_PUBLISHER_DISPLAY_NAME" })
+        {
+            StringAssert.Contains(missing, "'" + name + "'");
+        }
+    }
+
+    private static string[] ReleaseLines() =>
+        Read(".github/workflows/release.yml").Split('\n').Select(line => line.TrimEnd('\r')).ToArray();
 
     [TestMethod]
     public void Readme_covers_purpose_install_development_release_and_privacy()
