@@ -13,13 +13,35 @@ public sealed record Hotkey(HotkeyModifiers Modifiers, string Key)
         new(HotkeyModifiers.Win, "Win", "Windows", ["win", "windows"]),
     ];
 
-    public string Display => string.Join(" + ", Parts(name => name.Shown));
+    /// <summary>German key names for the keys whose VirtualKey name is not what a user reads on the keyboard.</summary>
+    private static readonly Dictionary<string, string> KeyLabels = new()
+    {
+        ["LEFT"] = "Pfeil links",
+        ["RIGHT"] = "Pfeil rechts",
+        ["UP"] = "Pfeil oben",
+        ["DOWN"] = "Pfeil unten",
+        ["SPACE"] = "Leertaste",
+        ["BACK"] = "Rücktaste",
+        ["DELETE"] = "Entf",
+        ["INSERT"] = "Einfg",
+        ["HOME"] = "Pos1",
+        ["END"] = "Ende",
+        ["PAGEUP"] = "Bild auf",
+        ["PAGEDOWN"] = "Bild ab",
+        ["ADD"] = "Ziffernblock +",
+        ["SUBTRACT"] = "Ziffernblock -",
+        ["MULTIPLY"] = "Ziffernblock *",
+        ["DIVIDE"] = "Ziffernblock /",
+        ["DECIMAL"] = "Ziffernblock ,",
+    };
 
-    /// <summary>Accepts the stored form (Ctrl+Alt+R) and the displayed one (Strg + Alt + R).</summary>
-    /// <returns>Null when the text is no valid shortcut.</returns>
+    public string Display => string.Join(" + ", Parts(name => name.Shown, KeyLabel));
+
     /// <summary>The stored shortcut, or the default when the stored text is not valid.</summary>
     public static Hotkey FromSettings(string stored) => Parse(stored) ?? Parse(SettingsDefaults.Hotkey)!;
 
+    /// <summary>Accepts the stored form (Ctrl+Alt+R) and the displayed one (Strg + Alt + R).</summary>
+    /// <returns>Null when the text is no valid shortcut.</returns>
     public static Hotkey? Parse(string text)
     {
         var modifiers = HotkeyModifiers.None;
@@ -46,8 +68,11 @@ public sealed record Hotkey(HotkeyModifiers Modifiers, string Key)
 
     public override string ToString() => string.Join("+", Parts(name => name.Stored));
 
-    private IEnumerable<string> Parts(Func<ModifierName, string> label) =>
-        ModifierNames.Where(name => Modifiers.HasFlag(name.Modifier)).Select(label).Append(Key);
+    private IEnumerable<string> Parts(Func<ModifierName, string> label, string? key = null) =>
+        ModifierNames.Where(name => Modifiers.HasFlag(name.Modifier)).Select(label).Append(key ?? Key);
+
+    private string KeyLabel =>
+        Key.StartsWith("NUMBERPAD", StringComparison.Ordinal) ? $"Ziffernblock {Key["NUMBERPAD".Length..]}" : KeyLabels.GetValueOrDefault(Key, Key);
 
     private sealed record ModifierName(HotkeyModifiers Modifier, string Stored, string Shown, string[] Names);
 }
