@@ -17,19 +17,22 @@ public sealed class WasapiAudioRecorder(AudioDevices devices) : IAudioRecorder
             {
                 var microphone = devices.OpenMicrophone(target.MicrophoneDeviceId, out var usedFallback);
                 var me = new WasapiSource(new WasapiRecorderBuilder().WithDevice(microphone).WithSharedMode().WithFormat(WasapiSource.Format).Build(), microphone);
+                WasapiRecorder others;
                 try
                 {
-                    var others = await new WasapiRecorderBuilder()
+                    others = await new WasapiRecorderBuilder()
                         .WithProcessLoopback((uint)target.ProcessId, ProcessLoopbackMode.IncludeTargetProcessTree)
                         .WithFormat(WasapiSource.Format)
                         .BuildAsync();
-                    return (IRecordingSession)RecordingSession.Start(process, folder, me, new WasapiSource(others, null), usedFallback);
                 }
                 catch
                 {
                     me.Dispose();
                     throw;
                 }
+
+                // Start owns both sources from here on and disposes them when it fails.
+                return (IRecordingSession)RecordingSession.Start(process, folder, me, new WasapiSource(others, null), usedFallback);
             });
         }
         catch

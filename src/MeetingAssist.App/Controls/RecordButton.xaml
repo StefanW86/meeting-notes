@@ -16,7 +16,7 @@
       <StackPanel Orientation="Horizontal" Spacing="8">
         <FontIcon FontSize="16" Glyph="&#xE7C8;" />
         <TextBlock x:Uid="StartRecordingButtonText" />
-        <TextBlock Text="{x:Bind ViewModel.HotkeyText}" FontSize="12" FontWeight="Normal" Opacity="0.85" />
+        <TextBlock Text="{x:Bind ViewModel.HotkeyText, Mode=OneWay}" FontSize="12" FontWeight="Normal" Opacity="0.85" />
       </StackPanel>
     </Button>
     <Border
@@ -67,7 +67,7 @@
           <StackPanel Orientation="Horizontal" Spacing="8">
             <FontIcon FontSize="16" Glyph="&#xE71A;" />
             <TextBlock x:Uid="StopRecordingButtonText" FontWeight="SemiBold" />
-            <TextBlock Text="{x:Bind ViewModel.HotkeyText}" FontSize="12" Opacity="0.85" />
+            <TextBlock Text="{x:Bind ViewModel.HotkeyText, Mode=OneWay}" FontSize="12" Opacity="0.85" />
           </StackPanel>
         </Button>
       </StackPanel>
