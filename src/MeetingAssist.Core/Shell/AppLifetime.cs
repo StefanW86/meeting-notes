@@ -7,6 +7,8 @@ namespace MeetingAssist.Core.Shell;
 /// <summary>What closing the window and exiting the app do.</summary>
 public sealed class AppLifetime(ISettingsStore settings, RecordingService recording, IDialogService dialogs, IAppShell shell)
 {
+    private bool exiting;
+
     public async Task CloseWindowAsync()
     {
         if (!settings.KeepRunningInTray)
@@ -25,6 +27,24 @@ public sealed class AppLifetime(ISettingsStore settings, RecordingService record
 
     /// <summary>Asks first while recording; a running processing continues at the next start.</summary>
     public async Task ExitAsync()
+    {
+        if (exiting)
+        {
+            return;
+        }
+
+        exiting = true;
+        try
+        {
+            await ConfirmStopAndExitAsync();
+        }
+        finally
+        {
+            exiting = false;
+        }
+    }
+
+    private async Task ConfirmStopAndExitAsync()
     {
         if (recording.IsRecording)
         {
