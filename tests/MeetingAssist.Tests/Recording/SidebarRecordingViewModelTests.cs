@@ -99,6 +99,24 @@ public sealed class SidebarRecordingViewModelTests : RecordingServiceTestBase
     }
 
     [TestMethod]
+    public async Task SecondStopWhileStoppingDoesNothing()
+    {
+        await viewModel.StartCommand.ExecuteAsync(null);
+        Session.StopGate = new TaskCompletionSource();
+        var first = viewModel.StopCommand.ExecuteAsync(null);
+
+        var second = viewModel.StopCommand.ExecuteAsync(null);
+        Session.StopGate.SetResult();
+        await first;
+        await second;
+        await viewModel.StopCommand.ExecuteAsync(null);
+
+        Assert.AreEqual(0, dialogs.StopFailedShown);
+        Assert.AreEqual(1, Session.StopCalls);
+        Assert.AreEqual(1, navigation.Visited.Count(visit => visit.Target == NavigationTarget.Meeting));
+    }
+
+    [TestMethod]
     public async Task FailedStopShowsMessageAndEndsRecordingState()
     {
         await viewModel.StartCommand.ExecuteAsync(null);

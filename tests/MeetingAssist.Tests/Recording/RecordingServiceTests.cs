@@ -62,6 +62,24 @@ public sealed class RecordingServiceTests : RecordingServiceTestBase
     }
 
     [TestMethod]
+    public async Task SecondStopWhileStoppingJoinsTheFirstAndStopsTheSessionOnce()
+    {
+        var stopped = new List<long>();
+        Service.RecordingStopped += (_, id) => stopped.Add(id);
+        await Service.StartAsync();
+        Session.StopGate = new TaskCompletionSource();
+
+        var first = Service.StopAsync();
+        var second = Service.StopAsync();
+        Session.StopGate.SetResult();
+
+        Assert.AreEqual((await first).Id, (await second).Id);
+        Assert.AreEqual(1, Session.StopCalls);
+        Assert.AreEqual(1, stopped.Count);
+        Assert.AreEqual(MeetingStatus.Queued, Meetings.Get(stopped[0])!.Status);
+    }
+
+    [TestMethod]
     public async Task StartWhileRecordingIsRejected()
     {
         await Service.StartAsync();

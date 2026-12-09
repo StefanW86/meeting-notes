@@ -21,7 +21,21 @@ internal sealed class FakeSession : IRecordingSession
 
     public Exception? StopFailWith { get; set; }
 
-    public Task<TimeSpan> StopAsync() => StopFailWith is null ? Task.FromResult(Elapsed) : Task.FromException<TimeSpan>(StopFailWith);
+    public int StopCalls { get; private set; }
+
+    /// <summary>When set, the stop stays open until this is completed.</summary>
+    public TaskCompletionSource? StopGate { get; set; }
+
+    public async Task<TimeSpan> StopAsync()
+    {
+        StopCalls++;
+        if (StopGate is { } gate)
+        {
+            await gate.Task;
+        }
+
+        return StopFailWith is null ? Elapsed : throw StopFailWith;
+    }
 }
 
 internal sealed class FakeRecorder : IAudioRecorder
