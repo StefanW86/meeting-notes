@@ -46,6 +46,28 @@ public sealed class RecordingServiceTests : RecordingServiceTestBase
     }
 
     [TestMethod]
+    public async Task ActiveMeetingIdCoversTheStartAndEndsWithTheStopOrAFailedStart()
+    {
+        Recorder.StartGate = new TaskCompletionSource();
+        Assert.IsNull(Service.ActiveMeetingId);
+
+        var starting = Service.StartAsync();
+
+        Assert.IsNotNull(Service.ActiveMeetingId);
+        var id = Service.ActiveMeetingId.Value;
+        Assert.AreEqual(id, Assert.ContainsSingle(Meetings.List()).Id);
+        Recorder.StartGate.SetResult();
+        await starting;
+        Assert.AreEqual(id, Service.ActiveMeetingId);
+        await Service.StopAsync();
+        Assert.IsNull(Service.ActiveMeetingId);
+
+        Recorder.FailWith = new IOException("device busy");
+        await Service.StartAsync();
+        Assert.IsNull(Service.ActiveMeetingId);
+    }
+
+    [TestMethod]
     public async Task StopFailingStillEndsTheRecordingAndRethrows()
     {
         var stopped = new List<long>();

@@ -31,6 +31,9 @@ public sealed class RecordingService(
 
     public RecordingInfo? Current { get; private set; }
 
+    /// <summary>The meeting of a recording that is starting, running or stopping.</summary>
+    public long? ActiveMeetingId => Current?.MeetingId;
+
     public bool IsRecording => Current is not null;
 
     public bool IsStopping => _stopping is { IsCompleted: false };
