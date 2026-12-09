@@ -6,7 +6,6 @@ namespace MeetingAssist.Tests.OpenAi;
 // The key comes from memory: the synchronous vault access (PasswordVault) stalls for seconds under load and would count as cancellation time.
 // Measured from the cancellation, so the first cold request does not count.
 [TestClass]
-[DoNotParallelize]
 public sealed class OpenAiClientCancellationTests
 {
     [TestMethod]
