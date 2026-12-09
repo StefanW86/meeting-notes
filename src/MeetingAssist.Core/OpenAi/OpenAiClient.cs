@@ -82,7 +82,7 @@ public sealed class OpenAiClient : IOpenAiClient
                 _ => KeyValidationResult.Unreachable,
             };
         }
-        catch (Exception ex) when (ex is HttpRequestException || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested))
+        catch (Exception ex) when (IsNetworkFailure(ex, cancellationToken))
         {
             return KeyValidationResult.Unreachable;
         }
@@ -169,6 +169,10 @@ public sealed class OpenAiClient : IOpenAiClient
         };
     }
 
+    // A cancellation not requested by the caller is the HttpClient timeout.
+    private static bool IsNetworkFailure(Exception ex, CancellationToken cancellationToken) =>
+        ex is HttpRequestException || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested);
+
     private static bool IsValidKey(string key) => key.Length > 0 && key.All(c => c is > ' ' and < '');
 
     private string RequireKey()
@@ -193,7 +197,7 @@ public sealed class OpenAiClient : IOpenAiClient
                 ? TryParse(body) ?? throw Malformed()
                 : throw Classify(response, body);
         }
-        catch (Exception ex) when (ex is HttpRequestException || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested))
+        catch (Exception ex) when (IsNetworkFailure(ex, cancellationToken))
         {
             throw new OpenAiException(ProcessingError.Network, true, "OpenAI could not be reached.", inner: ex);
         }
