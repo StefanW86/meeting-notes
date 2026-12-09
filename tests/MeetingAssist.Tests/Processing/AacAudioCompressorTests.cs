@@ -90,6 +90,8 @@ public sealed class AacAudioCompressorTests
     }
 
     [TestMethod]
+    [TestCategory("Audio")]
+    [ExplicitCategory("Audio")] // MediaPlayer needs an audio output device; CI runners have none.
     public async Task MediaPlayerOpensTheFileAndSeeks()
     {
         TestAudio.WriteWav(MePath, (440, 10));
