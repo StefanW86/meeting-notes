@@ -1,4 +1,4 @@
-# Store-Eintrag MeetingAssist (Deutsch)
+# Store-Eintrag Meeting Notes (Deutsch)
 
 Zum Einfügen ins Partner Center. Datenschutz-URL: Adresse der veröffentlichten `docs/datenschutz.md`.
 
@@ -8,7 +8,7 @@ Nimmt Teams-Besprechungen auf, transkribiert sie und fasst sie zusammen.
 
 ## Beschreibung
 
-MeetingAssist nimmt Ihr Mikrofon und den Ton von Microsoft Teams auf, lässt die Aufnahme über OpenAI in Text umsetzen und erstellt eine Zusammenfassung. Alles bleibt lokal auf Ihrem Rechner; die App hat keinen eigenen Server und keine Telemetrie. Zur Transkription und Zusammenfassung sendet sie Audio-Abschnitte und Transkript mit Ihrem eigenen OpenAI-Schlüssel an OpenAI.
+Meeting Notes nimmt Ihr Mikrofon und den Ton von Microsoft Teams auf, lässt die Aufnahme über OpenAI in Text umsetzen und erstellt eine Zusammenfassung. Alles bleibt lokal auf Ihrem Rechner; die App hat keinen eigenen Server und keine Telemetrie. Zur Transkription und Zusammenfassung sendet sie Audio-Abschnitte und Transkript mit Ihrem eigenen OpenAI-Schlüssel an OpenAI.
 
 Holen Sie vor jeder Aufnahme die Einwilligung aller Gesprächsteilnehmer ein.
 

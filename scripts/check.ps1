@@ -65,11 +65,11 @@ try {
 
     if ($built) {
         $unitArguments = @(Get-TestFilter -Conditions @('TestCategory!=Audio', 'TestCategory!=Live', $(if ($Filter) { "FullyQualifiedName~$Filter" })))
-        Invoke-Step -Name 'Unit/Integration' -Arguments (@('test', '--project', 'tests/MeetingAssist.Tests', '--no-build', '--no-progress') + $unitArguments) | Out-Null
+        Invoke-Step -Name 'Unit/Integration' -Arguments (@('test', '--project', 'tests/MeetingNotes.Tests', '--no-build', '--no-progress') + $unitArguments) | Out-Null
 
         if (-not $SkipE2E) {
             $e2eArguments = @(Get-TestFilter -Conditions @($(if ($E2EFilter) { "FullyQualifiedName~$E2EFilter" })))
-            Invoke-Step -Name 'E2E' -Arguments (@('test', '--project', 'tests/MeetingAssist.UITests', '--no-build', '--no-progress') + $e2eArguments) | Out-Null
+            Invoke-Step -Name 'E2E' -Arguments (@('test', '--project', 'tests/MeetingNotes.UITests', '--no-build', '--no-progress') + $e2eArguments) | Out-Null
         }
     }
 } finally {

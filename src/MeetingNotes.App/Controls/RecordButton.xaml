@@ -1,0 +1,76 @@
+<UserControl
+    x:Class="MeetingNotes.App.Controls.RecordButton"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:app="using:MeetingNotes.App">
+  <Grid>
+    <Button
+        x:Uid="StartRecordingButton"
+        HorizontalAlignment="Stretch"
+        HorizontalContentAlignment="Center"
+        MinHeight="40"
+        Style="{StaticResource AccentButtonStyle}"
+        Visibility="{x:Bind app:Visibilities.Invert(ViewModel.IsRecording), Mode=OneWay}"
+        Command="{x:Bind ViewModel.StartCommand}"
+        AutomationProperties.AutomationId="StartRecordingButton">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <FontIcon FontSize="16" Glyph="&#xE7C8;" />
+        <TextBlock x:Uid="StartRecordingButtonText" />
+        <TextBlock Text="{x:Bind ViewModel.HotkeyText, Mode=OneWay}" FontSize="12" FontWeight="Normal" Opacity="0.85" />
+      </StackPanel>
+    </Button>
+    <Border
+        Visibility="{x:Bind ViewModel.IsRecording, Mode=OneWay}"
+        Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
+        BorderBrush="{ThemeResource SystemFillColorCriticalBrush}"
+        BorderThickness="1"
+        CornerRadius="6"
+        Padding="12">
+      <StackPanel Spacing="10">
+        <Grid ColumnSpacing="8">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <Ellipse Width="10" Height="10" VerticalAlignment="Center" Fill="{ThemeResource SystemFillColorCriticalBrush}" />
+          <TextBlock
+              x:Uid="RecordingRunningText"
+              Grid.Column="1"
+              FontWeight="SemiBold"
+              Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+          <TextBlock
+              Grid.Column="2"
+              FontWeight="SemiBold"
+              Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+              Text="{x:Bind ViewModel.ElapsedText, Mode=OneWay}"
+              AutomationProperties.AutomationId="RecordingElapsed" />
+        </Grid>
+        <Button
+            x:Uid="StopRecordingButton"
+            HorizontalAlignment="Stretch"
+            HorizontalContentAlignment="Center"
+            MinHeight="40"
+            Command="{x:Bind ViewModel.StopCommand}"
+            AutomationProperties.AutomationId="StopRecordingButton">
+          <Button.Resources>
+            <StaticResource x:Key="ButtonBackground" ResourceKey="SystemFillColorCriticalBrush" />
+            <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="SystemFillColorCriticalBrush" />
+            <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="SystemFillColorCriticalBrush" />
+            <StaticResource x:Key="ButtonBorderBrush" ResourceKey="SystemFillColorCriticalBrush" />
+            <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="SystemFillColorCriticalBrush" />
+            <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="SystemFillColorCriticalBrush" />
+            <StaticResource x:Key="ButtonForeground" ResourceKey="TextOnAccentFillColorPrimaryBrush" />
+            <StaticResource x:Key="ButtonForegroundPointerOver" ResourceKey="TextOnAccentFillColorPrimaryBrush" />
+            <StaticResource x:Key="ButtonForegroundPressed" ResourceKey="TextOnAccentFillColorPrimaryBrush" />
+          </Button.Resources>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <FontIcon FontSize="16" Glyph="&#xE71A;" />
+            <TextBlock x:Uid="StopRecordingButtonText" FontWeight="SemiBold" />
+            <TextBlock Text="{x:Bind ViewModel.HotkeyText, Mode=OneWay}" FontSize="12" Opacity="0.85" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

@@ -6,7 +6,7 @@
 
 ## Intent
 
-Die in Teams eingebaute Transkription steht nicht in jedem Meeting zur Verfügung. MeetingAssist ist eine Windows-Desktop-App, die den Ton eines Teams-Meetings direkt am eigenen Rechner mitschneidet (eigenes Mikrofon und Ton der Gegenseite), nach dem Meeting ein Transkript erstellt, das „Ich“ und „Andere“ unterscheidet, und daraus eine strukturierte Zusammenfassung erzeugt. Zunächst nutzt der Autor die App allein; sie wird aber öffentlich über den Microsoft Store angeboten, sodass auch andere sie mit ihrem eigenen OpenAI-Schlüssel nutzen können.
+Die in Teams eingebaute Transkription steht nicht in jedem Meeting zur Verfügung. Meeting Notes ist eine Windows-Desktop-App, die den Ton eines Teams-Meetings direkt am eigenen Rechner mitschneidet (eigenes Mikrofon und Ton der Gegenseite), nach dem Meeting ein Transkript erstellt, das „Ich“ und „Andere“ unterscheidet, und daraus eine strukturierte Zusammenfassung erzeugt. Zunächst nutzt der Autor die App allein; sie wird aber öffentlich über den Microsoft Store angeboten, sodass auch andere sie mit ihrem eigenen OpenAI-Schlüssel nutzen können.
 
 ## User stories
 

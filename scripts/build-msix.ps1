@@ -34,10 +34,10 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Path $PSScriptRoot -Parent
-$project = Join-Path -Path $root -ChildPath 'src\MeetingAssist.App\MeetingAssist.App.csproj'
-$manifestPath = Join-Path -Path $root -ChildPath 'src\MeetingAssist.App\Package.appxmanifest'
+$project = Join-Path -Path $root -ChildPath 'src\MeetingNotes.App\MeetingNotes.App.csproj'
+$manifestPath = Join-Path -Path $root -ChildPath 'src\MeetingNotes.App\Package.appxmanifest'
 $artifacts = Join-Path -Path $root -ChildPath 'artifacts'
-$certificateSubject = 'CN=MeetingAssist Test'
+$certificateSubject = 'CN=MeetingNotes Test'
 
 function Invoke-Native {
     param([Parameter(Mandatory)][string]$Command, [string[]]$Arguments)
@@ -62,9 +62,9 @@ New-Item -Path $artifacts -ItemType Directory | Out-Null
 if ($SelfSigned) {
     $Publisher = $certificateSubject
     $certificate = New-SelfSignedCertificate -Type Custom -Subject $certificateSubject -KeyUsage DigitalSignature `
-        -FriendlyName 'MeetingAssist Test' -CertStoreLocation 'Cert:\CurrentUser\My' `
+        -FriendlyName 'MeetingNotes Test' -CertStoreLocation 'Cert:\CurrentUser\My' `
         -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
-    Export-Certificate -Cert $certificate -FilePath (Join-Path -Path $artifacts -ChildPath 'MeetingAssist-Test.cer') | Out-Null
+    Export-Certificate -Cert $certificate -FilePath (Join-Path -Path $artifacts -ChildPath 'MeetingNotes-Test.cer') | Out-Null
 }
 
 $original = [System.IO.File]::ReadAllBytes($manifestPath)
@@ -93,12 +93,12 @@ try {
 $msix = Get-ChildItem -Path $output -Recurse -Filter '*.msix' | Select-Object -First 1
 if (-not $msix) { throw 'The build produced no .msix.' }
 # The Store upload container of the build tools does not run under the dotnet CLI; a .msixupload is a zip holding the .msix.
-$zip = Join-Path -Path $artifacts -ChildPath 'MeetingAssist.zip'
+$zip = Join-Path -Path $artifacts -ChildPath 'MeetingNotes.zip'
 Compress-Archive -Path $msix.FullName -DestinationPath $zip
-Move-Item -Path $zip -Destination (Join-Path -Path $artifacts -ChildPath "MeetingAssist_$Version.msixupload")
+Move-Item -Path $zip -Destination (Join-Path -Path $artifacts -ChildPath "MeetingNotes_$Version.msixupload")
 
 if ($SelfSigned) {
-    $signed = Join-Path -Path $artifacts -ChildPath 'MeetingAssist-Test.msix'
+    $signed = Join-Path -Path $artifacts -ChildPath 'MeetingNotes-Test.msix'
     Copy-Item -Path $msix.FullName -Destination $signed
     Invoke-Native -Command (Find-SdkTool -Name 'signtool.exe') -Arguments @('sign', '/fd', 'SHA256', '/sha1', $certificate.Thumbprint, $signed)
     Remove-Item -Path ('Cert:\CurrentUser\My\' + $certificate.Thumbprint)

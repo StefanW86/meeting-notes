@@ -1,0 +1,80 @@
+using System.Diagnostics;
+using FlaUI.Core.AutomationElements;
+using FlaUI.Core.Input;
+using MeetingNotes.Core.Data;
+using MeetingNotes.Core.Model;
+using MeetingNotes.TestSupport;
+using MeetingNotes.UITests.Support;
+using Microsoft.Data.Sqlite;
+
+namespace MeetingNotes.UITests;
+
+[TestClass]
+public sealed class RecordingTests
+{
+    [TestMethod]
+    public void RecordsWithTitleAndNoticeAndSavesMeeting()
+    {
+        using var profile = TestProfile.Create();
+        using var audio = TestProfile.Create();
+        TestAudio.WriteWav(Path.Combine(audio.Folder, "me.wav"), (440, 8));
+        TestAudio.WriteWav(Path.Combine(audio.Folder, "others.wav"), (1000, 8));
+        using var app = AppDriver.Launch(profile, new Dictionary<string, string>
+        {
+            ["MEETINGNOTES_AUDIO_FILES"] = audio.Folder,
+            ["MEETINGNOTES_TARGET_PROCESS"] = Process.GetCurrentProcess().ProcessName,
+        });
+
+        // Click next to the label, on the edge of the button.
+        var start = app.Element("StartRecordingButton");
+        var bounds = start.BoundingRectangle;
+        Mouse.Click(new System.Drawing.Point(bounds.Left + 4, bounds.Top + (bounds.Height / 2)));
+
+        app.Element("StopRecordingButton");
+        Thread.Sleep(3000);
+        StringAssert.Matches(app.Element("RecordingElapsed").Name, new System.Text.RegularExpressions.Regex("^00:00:0[2-9]$"));
+        Assert.IsGreaterThan(0, app.Element("LevelMe").AsProgressBar().Value);
+
+        app.Element("CopyConsentButton").Click();
+        Assert.AreEqual(SettingsDefaults.ConsentText, UiActions.ReadClipboard());
+
+        app.Element("EditTitleButton").Click();
+        var box = app.Element("TitleTextBox").AsTextBox();
+        box.Focus();
+        box.Text = "E2E-Meeting";
+        Keyboard.Type(FlaUI.Core.WindowsAPI.VirtualKeyShort.ENTER);
+        Assert.AreEqual("E2E-Meeting", app.Element("RecordingTitle").Name);
+
+        app.Element("StopRecordingButton").Click();
+        app.Element("StartRecordingButton");
+
+        // Processing starts at once, so the status and the files depend on how far it got.
+        Assert.AreEqual("E2E-Meeting", app.Element("MeetingTitle").Name);
+        var meeting = Assert.ContainsSingle(UiActions.Meetings(profile));
+        Assert.AreEqual("E2E-Meeting", meeting.Title);
+        Assert.AreNotEqual(MeetingStatus.Recording, meeting.Status);
+        Assert.IsGreaterThanOrEqualTo(2000, meeting.DurationMs);
+        Assert.IsTrue(UiActions.HasAudio(Path.Combine(profile.Folder, "audio", meeting.Id.ToString())));
+    }
+
+    [TestMethod]
+    public void MissingTeamsShowsDialogAndCancelRecordsNothing()
+    {
+        using var profile = TestProfile.Create();
+        using var app = AppDriver.Launch(profile, new Dictionary<string, string>
+        {
+            ["MEETINGNOTES_TARGET_PROCESS"] = "gibt-es-nicht",
+        });
+
+        app.Element("StartRecordingButton").Click();
+
+        app.Element("TeamsNotFoundDialog");
+        app.Window.FindFirstDescendant(cf => cf.ByName("Abbrechen"))!.AsButton().Click();
+        Retry(() => app.Window.FindFirstDescendant(cf => cf.ByAutomationId("TeamsNotFoundDialog")) is null);
+        Assert.IsNull(app.Window.FindFirstDescendant(cf => cf.ByAutomationId("StopRecordingButton")));
+        Assert.IsEmpty(UiActions.Meetings(profile));
+    }
+
+    private static void Retry(Func<bool> condition) =>
+        Assert.IsTrue(FlaUI.Core.Tools.Retry.WhileFalse(condition, TimeSpan.FromSeconds(5)).Success);
+}

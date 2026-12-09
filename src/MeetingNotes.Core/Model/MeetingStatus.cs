@@ -1,0 +1,11 @@
+namespace MeetingNotes.Core.Model;
+
+public enum MeetingStatus
+{
+    Recording,
+    Queued,
+    Transcribing,
+    Summarizing,
+    Done,
+    Failed,
+}

@@ -22,21 +22,21 @@ Windows-Desktop-App, die auf Knopfdruck das eigene Mikrofon und ausschließlich 
 - Ohne Headset nimmt das Mikrofon auch die Lautsprecher auf: Beiträge der anderen erscheinen dann zusätzlich unter „Ich“.
 - Abschnitte entstehen an Sprechpausen; sprechen mehrere der Gegenseite ohne Pause, bilden sie einen Abschnitt.
 - Der Titelvorschlag aus dem Teams-Fenster ist unbelegt (Rückfall: Datum und Uhrzeit).
-- Test-Schalter per Umgebungsvariable (`MEETINGASSIST_*`) sind auch im Store-Build wirksam.
+- Test-Schalter per Umgebungsvariable (`MEETINGNOTES_*`) sind auch im Store-Build wirksam.
 
 ## 2. Stack, Plattformen, Struktur
 - C# auf .NET 10 (LTS; .NET 11 wird vom Windows App SDK noch nicht ausdrücklich unterstützt), Windows App SDK 2.7.0 (WinUI 3; in T01 mit SettingsCard und TaskbarIcon belegt, kein Rückfall nötig), CommunityToolkit.Mvvm 8.4.2, CommunityToolkit.WinUI SettingsControls 8.3.261203, CommunityToolkit Labs MarkdownTextBlock, H.NotifyIcon.WinUI 2.4.1, NAudio 3.3.0, Microsoft.ML.OnnxRuntime + Silero VAD, Microsoft.Data.Sqlite 11.0.0 (FTS5), Markdig, `HttpClient` gegen die OpenAI-API (`gpt-transcribe`, `gpt-6.1-terra`).
 - Tests: MSTest 4.5.3 auf Microsoft.Testing.Platform, FlaUI.UIA3 5.0.0.
 - **Plattformen:** Windows 11 x64, native Desktop-App; Auslieferung als MSIX über den Microsoft Store, Entwicklung und Tests unpackaged.
-- **Test-Geräte:** Hauptfenster 1360×860 im hellen und im dunklen Theme (`MEETINGASSIST_THEME`), bedient mit FlaUI (echte Maus und Tastatur). Funktionale E2E-Testfälle laufen in einem Theme, visuelle Testfälle in beiden. E2E läuft nacheinander (ein Desktop), nicht in CI.
+- **Test-Geräte:** Hauptfenster 1360×860 im hellen und im dunklen Theme (`MEETINGNOTES_THEME`), bedient mit FlaUI (echte Maus und Tastatur). Funktionale E2E-Testfälle laufen in einem Theme, visuelle Testfälle in beiden. E2E läuft nacheinander (ein Desktop), nicht in CI.
 - **Projektstruktur** (legt T01 an):
   ```
-  src/MeetingAssist.Core/        net10.0 – Domäne, Daten, Verarbeitung, ViewModels, Schnittstellen zu Windows
-  src/MeetingAssist.Platform/    net10.0-windows – Audio, Teams-Prozess, Tresor, Tastenkürzel, Autostart
-  src/MeetingAssist.App/         WinUI 3 – Views, Komposition (Composition/*.cs), Strings/de-DE/Resources.resw
-  tests/MeetingAssist.TestSupport/  TestProfile, OpenAiStub, TestAudio
-  tests/MeetingAssist.Tests/     Unit und Integration
-  tests/MeetingAssist.UITests/   E2E (FlaUI), Support/AppDriver.cs, Support/Seed.cs
+  src/MeetingNotes.Core/        net10.0 – Domäne, Daten, Verarbeitung, ViewModels, Schnittstellen zu Windows
+  src/MeetingNotes.Platform/    net10.0-windows – Audio, Teams-Prozess, Tresor, Tastenkürzel, Autostart
+  src/MeetingNotes.App/         WinUI 3 – Views, Komposition (Composition/*.cs), Strings/de-DE/Resources.resw
+  tests/MeetingNotes.TestSupport/  TestProfile, OpenAiStub, TestAudio
+  tests/MeetingNotes.Tests/     Unit und Integration
+  tests/MeetingNotes.UITests/   E2E (FlaUI), Support/AppDriver.cs, Support/Seed.cs
   scripts/                       check.ps1, clean-test.ps1, build-msix.ps1
   ```
   Je Klasse eine Datei, Testklasse `<Klasse>Tests`. Logik nur in Core, Views ohne Logik.
@@ -44,24 +44,24 @@ Windows-Desktop-App, die auf Knopfdruck das eigene Mikrofon und ausschließlich 
 | Zweck | Befehl |
 |---|---|
 | Install | `dotnet restore` |
-| Dev | `dotnet run --project src/MeetingAssist.App` |
-| Alle Tests / Einzeltest | `dotnet test --project tests/MeetingAssist.Tests --no-progress` / `… --filter "FullyQualifiedName~<Klasse>"` |
+| Dev | `dotnet run --project src/MeetingNotes.App` |
+| Alle Tests / Einzeltest | `dotnet test --project tests/MeetingNotes.Tests --no-progress` / `… --filter "FullyQualifiedName~<Klasse>"` |
 | Lint / Typecheck | `dotnet format --verify-no-changes` / `dotnet build -warnaserror` |
 | Build (Store-Paket) | `powershell -File scripts/build-msix.ps1 -Version <x.y.z>` |
 | E2E | `powershell -File scripts/check.ps1 -E2EFilter <Klasse>` |
 | Testdaten zurücksetzen / Branch-Umgebung abräumen | entfällt (jedes Testprofil ist ein eigener Temp-Ordner) / `powershell -File scripts/clean-test.ps1` |
 | Prüfen: Lint, Typecheck, Unit, E2E, nur Fehler und Zusammenfassung | `powershell -File scripts/check.ps1` |
 
-Test-Schalter (nur Umgebungsvariablen): `MEETINGASSIST_PROFILE` (Profilordner, Tresor-Name, Instanz-Schlüssel), `MEETINGASSIST_THEME`, `MEETINGASSIST_OPENAI_BASEURL`, `MEETINGASSIST_AUDIO_FILES` (Dateien statt Geräte), `MEETINGASSIST_TARGET_PROCESS` (Standard `ms-teams`).
+Test-Schalter (nur Umgebungsvariablen): `MEETINGNOTES_PROFILE` (Profilordner, Tresor-Name, Instanz-Schlüssel), `MEETINGNOTES_THEME`, `MEETINGNOTES_OPENAI_BASEURL`, `MEETINGNOTES_AUDIO_FILES` (Dateien statt Geräte), `MEETINGNOTES_TARGET_PROCESS` (Standard `ms-teams`).
 
 ## 3. Datenmodell
-SQLite `<profil>\meetingassist.db` (WAL, Fremdschlüssel an, Version über `user_version`).
+SQLite `<profil>\meetingnotes.db` (WAL, Fremdschlüssel an, Version über `user_version`).
 - `meetings`: `id` PK · `title` NOT NULL · `started_at` UTC NOT NULL (Index) · `duration_ms` · `status` (`Recording`, `Queued`, `Transcribing`, `Summarizing`, `Done`, `Failed`) · `error` NULL (`Network`, `RateLimit`, `Server`, `InvalidKey`, `Quota`, `BadRequest`, `MissingKey`, `Unknown`) · `attempt` · `next_attempt_at` NULL · `summary` NULL (Markdown) · `summary_edited` · `processed_at` NULL · `audio_deleted_at` NULL.
 - `segments`: `id` PK · `meeting_id` → meetings ON DELETE CASCADE · `track` (`Me`, `Others`) · `start_ms` · `end_ms` · `text` NULL (NULL = offen, leer = keine Sprache). Index `(meeting_id, start_ms)`.
 - `settings`: `key` PK · `value`. Schlüssel und Standardwerte: `MicrophoneDeviceId` leer · `Hotkey` `Ctrl+Alt+R` · `AudioRetentionDays` 30 (7/14/30/90) · `StartWithWindows` false · `KeepRunningInTray` true · `ConsentText` · `SummaryPrompt` (Wortlaut in T02).
 - `search_index`: FTS5 über Titel, Abschnittstexte, Zusammenfassungen.
 - Dateien: `<profil>\audio\<id>\me.wav`, `others.wav` (16 kHz, mono, 16 bit) bis zur erfolgreichen Verarbeitung, danach `audio.m4a` (Stereo: links Ich, rechts Andere). Löschdatum = `processed_at` + Frist (berechnet, nicht gespeichert).
-- OpenAI-Schlüssel: Windows-Anmeldeinformationsverwaltung, Ressource `MeetingAssist`.
+- OpenAI-Schlüssel: Windows-Anmeldeinformationsverwaltung, Ressource `MeetingNotes`.
 
 ## 4. Schnittstellen
 Kein eigener Server. OpenAI (Basis `https://api.openai.com`, Bearer-Schlüssel des Nutzers):

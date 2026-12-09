@@ -1,6 +1,6 @@
-# Datenschutzerklärung MeetingAssist
+# Datenschutzerklärung Meeting Notes
 
-MeetingAssist nimmt Ihr Mikrofon und den Ton von Microsoft Teams auf, lässt ihn von OpenAI transkribieren und fasst ihn zusammen. Die App hat keinen Server des Herausgebers; es gibt keine Telemetrie und keine Nutzungsstatistik.
+Meeting Notes nimmt Ihr Mikrofon und den Ton von Microsoft Teams auf, lässt ihn von OpenAI transkribieren und fasst ihn zusammen. Die App hat keinen Server des Herausgebers; es gibt keine Telemetrie und keine Nutzungsstatistik.
 
 ## Welche Daten verarbeitet werden
 

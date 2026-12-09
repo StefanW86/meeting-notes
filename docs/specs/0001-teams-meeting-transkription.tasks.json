@@ -14,7 +14,7 @@
    "model": "opus",
    "status": "done",
    "commit": "e5afa3f",
-   "notes": "Low: src/MeetingAssist.Core/AppEnvironment.cs:19 Enum.TryParse akzeptiert Zahlen (MEETINGASSIST_THEME=99 → Light statt System); nur Light/Dark zulassen. Offen: PreferredMinimumWidth bei Skalierung > 100 % ungeprüft."
+   "notes": "Low: src/MeetingNotes.Core/AppEnvironment.cs:19 Enum.TryParse akzeptiert Zahlen (MEETINGNOTES_THEME=99 → Light statt System); nur Light/Dark zulassen. Offen: PreferredMinimumWidth bei Skalierung > 100 % ungeprüft."
   },
   {
    "id": "T02",
@@ -105,7 +105,7 @@
    "model": "sonnet",
    "status": "done",
    "commit": "6747a79",
-   "notes": "OPENAI_API_KEY ist als Benutzer-Variable gesetzt; in bereits laufenden Shells per $env:OPENAI_API_KEY = [Environment]::GetEnvironmentVariable('OPENAI_API_KEY','User') übernehmen. Live 4/4 grün: Annahmen Abschnitt 7 belegt (text-Feld, Stille → leer, gpt-6.1-terra erreichbar, output_text). Medium (kein CancellationToken) und Low-Medium (FormatException bei Schlüssel mit Steuerzeichen) behoben. Low: tests/MeetingAssist.Tests/OpenAi/OpenAiClientCancellationTests.cs Kommentar zu [DoNotParallelize] nennt falsche Ursache – tatsächlich stockt der synchrone PasswordVault-Zugriff (ApiKeyStore.cs:21, RequireKey) unter paralleler Last; Abbruch kann dort nicht greifen."
+   "notes": "OPENAI_API_KEY ist als Benutzer-Variable gesetzt; in bereits laufenden Shells per $env:OPENAI_API_KEY = [Environment]::GetEnvironmentVariable('OPENAI_API_KEY','User') übernehmen. Live 4/4 grün: Annahmen Abschnitt 7 belegt (text-Feld, Stille → leer, gpt-6.1-terra erreichbar, output_text). Medium (kein CancellationToken) und Low-Medium (FormatException bei Schlüssel mit Steuerzeichen) behoben. Low: tests/MeetingNotes.Tests/OpenAi/OpenAiClientCancellationTests.cs Kommentar zu [DoNotParallelize] nennt falsche Ursache – tatsächlich stockt der synchrone PasswordVault-Zugriff (ApiKeyStore.cs:21, RequireKey) unter paralleler Last; Abbruch kann dort nicht greifen."
   },
   {
    "id": "T07",
@@ -186,7 +186,7 @@
    "model": "sonnet",
    "status": "done",
    "commit": "435d7a1",
-   "notes": "Wiedergabe mit echter m4a belegt; MediaSource sperrt die Datei nicht (Schutz nur im AudioRetentionService). Behoben: jeder Aufnahmestart pausiert die Wiedergabe (RecordingStarted, auch ohne Navigation – wichtig für T13), exakter Ordnervergleich, geladenes Audio wird nicht gelöscht, Wiedergabe nach Ende von vorn, Abschnittstext wieder markierbar (Tapped mit handledEventsToo). Low: src/MeetingAssist.App/Views/MeetingPage.xaml.cs OnLineLoaded hängt bei jedem Loaded (ItemsRepeater-Recycling) einen weiteren Tapped-Handler an – Handler sammeln sich an; einmalig anhängen. Offen für UI-Walk: Sichtprüfung Wiedergabeleiste gegen Artboard Hell/Dunkel."
+   "notes": "Wiedergabe mit echter m4a belegt; MediaSource sperrt die Datei nicht (Schutz nur im AudioRetentionService). Behoben: jeder Aufnahmestart pausiert die Wiedergabe (RecordingStarted, auch ohne Navigation – wichtig für T13), exakter Ordnervergleich, geladenes Audio wird nicht gelöscht, Wiedergabe nach Ende von vorn, Abschnittstext wieder markierbar (Tapped mit handledEventsToo). Low: src/MeetingNotes.App/Views/MeetingPage.xaml.cs OnLineLoaded hängt bei jedem Loaded (ItemsRepeater-Recycling) einen weiteren Tapped-Handler an – Handler sammeln sich an; einmalig anhängen. Offen für UI-Walk: Sichtprüfung Wiedergabeleiste gegen Artboard Hell/Dunkel."
   },
   {
    "id": "T11",
@@ -219,7 +219,7 @@
    "model": "sonnet",
    "status": "done",
    "commit": "91a4891",
-   "notes": "Review ohne Befund ab Medium. NoHotkeyService/NoStartupService sind Platzhalter laut T12.md, Wirkung in T13. Low: SettingsViewModel.cs:49 fehlendes Mikrofon zeigt '<Id> (nicht verbunden)' statt Name (Name mitspeichern); Resources.resw 441-455, 489-500 Beschreibungstexte der Karten Mikrofon, Einwilligungshinweis, Anweisung fehlen und Tastenkürzel-Karte weicht vom Artboard Settings.dc.html ab (Überschrift 'Tastenkürzel für Start und Stopp', Text 'Gilt in ganz Windows, auch wenn MeetingAssist im Hintergrund läuft.'); SettingsPage.xaml.cs:62 KeyName zeigt VirtualKey-Enum-Namen (Strg + 186, NumberPad0, englische Pfeilnamen). Unit-Suite: einmal 1 von 342 Tests fehlgeschlagen (Name unbekannt), zwei Wiederholungen grün – instabilen Test im Abschluss finden."
+   "notes": "Review ohne Befund ab Medium. NoHotkeyService/NoStartupService sind Platzhalter laut T12.md, Wirkung in T13. Low: SettingsViewModel.cs:49 fehlendes Mikrofon zeigt '<Id> (nicht verbunden)' statt Name (Name mitspeichern); Resources.resw 441-455, 489-500 Beschreibungstexte der Karten Mikrofon, Einwilligungshinweis, Anweisung fehlen und Tastenkürzel-Karte weicht vom Artboard Settings.dc.html ab (Überschrift 'Tastenkürzel für Start und Stopp', Text 'Gilt in ganz Windows, auch wenn Meeting Notes im Hintergrund läuft.'); SettingsPage.xaml.cs:62 KeyName zeigt VirtualKey-Enum-Namen (Strg + 186, NumberPad0, englische Pfeilnamen). Unit-Suite: einmal 1 von 342 Tests fehlgeschlagen (Name unbekannt), zwei Wiederholungen grün – instabilen Test im Abschluss finden."
   },
   {
    "id": "T13",
@@ -264,7 +264,7 @@
    "model": "sonnet",
    "status": "done",
    "commit": "12aeb2c",
-   "notes": "Directory.Build.props: BaseOutputPath/BaseIntermediateOutputPath je Projekt im Wurzelordner; AppDriver und CLAUDE.md angepasst, Skripte/Workflows/.gitignore unverändert. check.ps1 komplett grün (inkl. E2E), build-msix grün. Kein Unit-Test für den Exe-Pfad (E2E belegt ihn). Leerer Altordner src/MeetingAssist.App/bin/x64/Release/… gesperrt durch laufende Nutzer-Instanz."
+   "notes": "Directory.Build.props: BaseOutputPath/BaseIntermediateOutputPath je Projekt im Wurzelordner; AppDriver und CLAUDE.md angepasst, Skripte/Workflows/.gitignore unverändert. check.ps1 komplett grün (inkl. E2E), build-msix grün. Kein Unit-Test für den Exe-Pfad (E2E belegt ihn). Leerer Altordner src/MeetingNotes.App/bin/x64/Release/… gesperrt durch laufende Nutzer-Instanz."
   }
  ],
  "closing": {
