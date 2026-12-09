@@ -41,6 +41,17 @@ public sealed class AudioTests
     }
 
     [TestMethod]
+    public void PositionSliderKeepsAUsableWidthNextToTheDeleteInfo()
+    {
+        using var profile = TestProfile.Create();
+        var meeting = Seed.Done(profile, "Wochenplanung", Started, "## Kurz", Seed.Section(Track.Me, 1000, "Guten Morgen"));
+        Seed.Audio(profile, meeting);
+        using var app = AppDriver.Launch(profile);
+
+        Assert.IsGreaterThanOrEqualTo(120, app.Element("AudioSlider").BoundingRectangle.Width);
+    }
+
+    [TestMethod]
     public void DraggingOverASectionTextSelectsItWithoutPlayingIt()
     {
         using var profile = TestProfile.Create();
