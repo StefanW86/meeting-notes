@@ -52,6 +52,21 @@ public sealed class AudioTests
     }
 
     [TestMethod]
+    public void DeleteInfoIsNotClippedByTheAudioBar()
+    {
+        using var profile = TestProfile.Create();
+        var meeting = Seed.Done(profile, "Wochenplanung", Started, "## Kurz", Seed.Section(Track.Me, 1000, "Guten Morgen"));
+        Seed.Audio(profile, meeting);
+        using var app = AppDriver.Launch(profile);
+
+        using var image = FlaUI.Core.Capturing.Capture.Element(app.Element("AudioDeleteInfo")).Bitmap;
+        var background = image.GetPixel(0, 0);
+        var lastColumn = Enumerable.Range(0, image.Height).Select(y => image.GetPixel(image.Width - 1, y));
+
+        Assert.IsTrue(lastColumn.All(p => p == background), "Der Löschhinweis ist am rechten Rand abgeschnitten.");
+    }
+
+    [TestMethod]
     public void DraggingOverASectionTextSelectsItWithoutPlayingIt()
     {
         using var profile = TestProfile.Create();
