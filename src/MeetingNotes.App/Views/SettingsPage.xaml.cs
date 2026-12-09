@@ -14,10 +14,13 @@ public sealed partial class SettingsPage : Page
     public SettingsPage()
     {
         ViewModel = App.Services.GetRequiredService<SettingsViewModel>();
+        Navigation = App.Services.GetRequiredService<SettingsNavigation>();
         InitializeComponent();
     }
 
     public SettingsViewModel ViewModel { get; }
+
+    public SettingsNavigation Navigation { get; }
 
     // The field takes the next combination as it is pressed; Tab and Esc leave it.
     private void HotkeyBox_PreviewKeyDown(object sender, KeyRoutedEventArgs e)

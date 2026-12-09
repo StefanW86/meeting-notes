@@ -2,8 +2,8 @@ using System.Runtime.InteropServices;
 using MeetingNotes.App.Views;
 using MeetingNotes.Core.Meetings;
 using MeetingNotes.Core.Model;
-using MeetingNotes.Core.Navigation;
 using MeetingNotes.Core.Search;
+using MeetingNotes.Core.Settings;
 using MeetingNotes.Core.Shell;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Windowing;
@@ -20,6 +20,7 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         Search = App.Services.GetRequiredService<SearchViewModel>();
+        Settings = App.Services.GetRequiredService<SettingsNavigation>();
         InitializeComponent();
         Title = new ResourceLoader().GetString("AppTitle");
         ExtendsContentIntoTitleBar = true;
@@ -52,8 +53,7 @@ public sealed partial class MainWindow : Window
 
     public SearchViewModel Search { get; }
 
-    private void OnSettingsClick(object sender, RoutedEventArgs e) =>
-        App.Services.GetRequiredService<INavigationService>().NavigateTo(NavigationTarget.Settings);
+    public SettingsNavigation Settings { get; }
 
     // The box handles Esc itself (closing its suggestions) and marks it as handled.
     private void OnSearchBoxLoaded(object sender, RoutedEventArgs e) =>

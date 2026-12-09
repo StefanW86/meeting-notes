@@ -46,7 +46,7 @@
           Grid.Row="2"
           Margin="0,12,0,8"
           Visibility="{x:Bind Search.IsActive, Mode=OneWay}" />
-      <Button
+      <ToggleButton
           x:Uid="SettingsButton"
           HorizontalAlignment="Stretch"
           HorizontalContentAlignment="Left"
@@ -54,13 +54,13 @@
           VerticalAlignment="Bottom"
           Background="Transparent"
           BorderThickness="0"
-          Click="OnSettingsClick"
+          IsChecked="{x:Bind Settings.IsOpen, Mode=TwoWay}"
           AutomationProperties.AutomationId="SettingsButton">
         <StackPanel Orientation="Horizontal" Spacing="12">
           <FontIcon FontSize="16" Glyph="&#xE713;" />
           <TextBlock x:Uid="SettingsButtonText" />
         </StackPanel>
-      </Button>
+      </ToggleButton>
     </Grid>
     <Frame
         x:Name="ContentFrame"

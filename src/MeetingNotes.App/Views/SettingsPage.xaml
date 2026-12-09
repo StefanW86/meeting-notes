@@ -6,11 +6,24 @@
     xmlns:toolkit="using:CommunityToolkit.WinUI.Controls">
   <ScrollViewer>
     <StackPanel Padding="28,24,28,28" Spacing="4" MaxWidth="860" HorizontalAlignment="Stretch">
-      <TextBlock
-          x:Uid="SettingsHeading"
-          Style="{StaticResource TitleTextBlockStyle}"
-          Margin="0,0,0,12"
-          AutomationProperties.AutomationId="SettingsPage" />
+      <StackPanel Orientation="Horizontal" Spacing="8" Margin="-8,0,0,12">
+        <!-- Without meetings the list offers no way back; Esc does the same from anywhere on the page. -->
+        <Button
+            x:Uid="SettingsBackButton"
+            Style="{StaticResource NavigationBackButtonNormalStyle}"
+            VerticalAlignment="Center"
+            Command="{x:Bind Navigation.CloseCommand}"
+            AutomationProperties.AutomationId="SettingsBackButton">
+          <Button.KeyboardAccelerators>
+            <KeyboardAccelerator Key="Escape" />
+          </Button.KeyboardAccelerators>
+        </Button>
+        <TextBlock
+            x:Uid="SettingsHeading"
+            VerticalAlignment="Center"
+            Style="{StaticResource TitleTextBlockStyle}"
+            AutomationProperties.AutomationId="SettingsPage" />
+      </StackPanel>
 
       <TextBlock x:Uid="GroupOpenAi" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,8,0,4" />
       <toolkit:SettingsCard x:Uid="ApiKeyCard" ContentAlignment="Vertical">

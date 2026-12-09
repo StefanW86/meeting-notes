@@ -294,6 +294,12 @@
   <data name="EmptyStep3Text.Text" xml:space="preserve">
     <value>Kurz danach findest du hier Transkript und Zusammenfassung.</value>
   </data>
+  <data name="SettingsBackButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="SettingsBackButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Zurück (Esc)</value>
+  </data>
   <data name="SettingsHeading.Text" xml:space="preserve">
     <value>Einstellungen</value>
   </data>
