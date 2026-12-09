@@ -253,10 +253,22 @@
    "status": "done",
    "commit": "4cbe026",
    "notes": "msixupload selbst als Zip gebaut (Store-Container-Task scheitert unter dotnet-CLI); Inhalt im Review geprüft (genau ein .msix im Root), Annahme durch den Store unbelegt. Medium behoben (6d39788): Veröffentlichung nur bei Tags, dry_run entfernt; Secrets nur an den nötigen Schritten; Identity-Werte Pflicht; Kontextwerte über env. CI: MediaPlayerOpensTheFileAndSeeks scheitert auf windows-latest (MediaFailed, Runner ohne Audiogerät) → Kategorie Audio. OFFEN für Abnahme: release.yml-Probelauf (workflow_dispatch) und echte Veröffentlichung; Installation des -SelfSigned-Pakets inkl. Autostart (StartupTask); Platzhalter <Kontakt> in docs/datenschutz.md, Store-Variablen und -Secrets vom Nutzer. Low: StorePackageTests prüft build-msix.ps1 nicht am Ergebnis (Version/Capabilities im entpackten MSIX); make-logos.ps1 zeichnet logo.svg per GDI+ nach (bei Logo-Änderung beide angleichen)."
+  },
+  {
+   "id": "T15",
+   "title": "Build-Ausgabe neben src/: bin/ und obj/ je Projekt",
+   "dependsOn": [
+    "T14"
+   ],
+   "requirements": [],
+   "model": "sonnet",
+   "status": "todo",
+   "commit": null,
+   "notes": ""
   }
  ],
  "closing": {
-  "status": "done",
+  "status": "todo",
   "notes": "2026-12-09: T01–T14 erledigt. Diät (d30b399). Security-Review ohne Befund. Code-Review medium: 3 wichtige Befunde (zweiter ContentDialog, doppelter Stopp, Wiederherstellung fasst laufende/startende Aufnahme an) behoben; gebündelte Lows behoben (Theme-Schalter, Kürzel-Rückfall, Kürzel-Anzeige, deutsche Tastennamen, Mikrofonname, Start-Aufräumen, Warteschlange, Handler-Doppel, instabiler Abbruch-Test). UI-Walk Hell und Dunkel: Medium Wiedergabeleiste (Regler zu schmal, Löschhinweis abgeschnitten) behoben mit E2E-Belegen. Grün: Unit-Suite (387, 11 Audio/Live übersprungen), Lint, Typecheck, frischer Clone inkl. build-msix, CI, E2E Hell und Dunkel je 26/26. Entscheidungen offen (Lows): Standardtexte in SettingsDefaults.cs statt Resources.resw; OEM-Tasten als Kürzel nicht registrierbar; 'Strg + Alt + ENTER'; Kürzeltext im Aufnahme-Knopf ohne '…'; Beenden-Rückfrage ohne Text; Doppeldruck legt 0,1-s-Meeting an; Zwischenüberschriften der Zusammenfassung zu groß; Suchausschnitte mit Markdown-Zeichen; 'Transkription unterbrochen' fehlt; leerer Titel ohne Hinweis; 900 px Titel stark gekürzt; Kopieren-Menü öffnet nach oben; Leerzustand Hell ohne Kreis-Badges; Einstellungs-Textfelder ungleich eingerückt; T12-Kartentexte weichen vom Artboard ab; Datei bleibt bei Writer-Fehler liegen. Ungeprüft: Infobereich-Menü Dunkel während Aufnahme, Teams-Titelvorschlag und Teams-Spur am echten Meeting, Autostart im installierten Paket, Store-Upload/release.yml."
  }
 }

@@ -190,6 +190,7 @@ Testdaten: jedes Testprofil ist ein eigener Temp-Ordner mit eigener Datenbank, e
 | T12 | Einstellungen | T11 | [T12](0001-teams-meeting-transkription/T12.md) |
 | T13 | Infobereich, Tastenkürzel, Schließen, Einzelinstanz, Autostart | T12 | [T13](0001-teams-meeting-transkription/T13.md) |
 | T14 | Store-Paket, Datenschutzerklärung, CI | T13 | [T14](0001-teams-meeting-transkription/T14.md) |
+| T15 | Build-Ausgabe neben src/ (bin/, obj/ je Projekt) | T14 | [T15](0001-teams-meeting-transkription/T15.md) |
 
 T08–T13 hängen aneinander, weil sie dieselben Dateien ändern (`MainWindow.xaml`, `MeetingPage.xaml`, `Resources.resw`). T03, T05 und T06 sind voneinander unabhängig.
 
