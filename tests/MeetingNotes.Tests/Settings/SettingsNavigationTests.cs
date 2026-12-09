@@ -68,6 +68,7 @@ public sealed class SettingsNavigationTests : RecordingServiceTestBase
     {
         var gone = Meetings.Create("Gelöscht", Day1);
         var left = Meetings.Create("Bleibt", Day1.AddHours(1));
+        Meetings.SetStatus(left, MeetingStatus.Done);
         navigation.NavigateTo(NavigationTarget.Meeting, Meetings.Get(gone));
 
         settings.Open();

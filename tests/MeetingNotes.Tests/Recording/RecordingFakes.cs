@@ -189,11 +189,11 @@ internal sealed class FakeNavigation : INavigationService
 {
     public List<(NavigationTarget Target, object? Parameter)> Visited { get; } = [];
 
-    public event EventHandler<NavigationTarget>? Navigated;
+    public event EventHandler<NavigatedEventArgs>? Navigated;
 
     public void NavigateTo(NavigationTarget target, object? parameter = null)
     {
         Visited.Add((target, parameter));
-        Navigated?.Invoke(this, target);
+        Navigated?.Invoke(this, new NavigatedEventArgs(target, parameter));
     }
 }

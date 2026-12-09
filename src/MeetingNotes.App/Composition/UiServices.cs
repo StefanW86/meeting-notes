@@ -26,6 +26,7 @@ public static class UiServices
         .AddSingleton<TrayViewModel>()
         .AddSingleton<TrayIcon>()
         .AddTransient<SettingsViewModel>()
+        .AddSingleton<SettingsNavigation>()
         .AddSingleton<IFileSaveDialog>(sp => new FileSaveDialog(() => sp.GetRequiredService<MainWindow>()))
         .AddSingleton<IDialogService>(sp => new DialogService(() => sp.GetRequiredService<MainWindow>().Content.XamlRoot));
 }
