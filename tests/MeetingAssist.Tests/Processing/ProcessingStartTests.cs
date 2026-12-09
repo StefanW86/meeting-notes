@@ -127,6 +127,22 @@ public sealed class ProcessingStartTests : ProcessingTestBase
     }
 
     [TestMethod]
+    public async Task KeyChangedWhileTheMeetingFailsWithInvalidKeyProcessesItAgain()
+    {
+        var id = AddMeeting(Start, Me(1000, 2000));
+        Stub.Enqueue(Transcriptions, 401, "{}", delay: TimeSpan.FromMilliseconds(300));
+        AnswerTranscription("Eins");
+        AnswerSummary("ok");
+        var queue = await StartQueueAsync();
+        queue.Enqueue(id);
+        await WaitUntil(() => Stub.Requests.Count == 1, "first transcription request");
+
+        ApiKeys.Set("sk-new");
+
+        await WaitForStatus(id, MeetingStatus.Done);
+    }
+
+    [TestMethod]
     public async Task OverdueRetryRunsAtStart()
     {
         var id = AddMeeting(Start, Me(1000, 2000));

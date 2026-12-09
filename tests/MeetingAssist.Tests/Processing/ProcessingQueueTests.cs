@@ -272,10 +272,51 @@ public sealed class ProcessingQueueTests : ProcessingTestBase
 
         Assert.IsTrue(Directory.Exists(created));
     }
+
+    [TestMethod]
+    public async Task RecoveryFailingWithAnyErrorFailsOnlyThatMeeting()
+    {
+        var interrupted = AddMeeting(Start, Me(1000, 2000));
+        Meetings.SetStatus(interrupted, MeetingStatus.Transcribing);
+        var meetings = new HookedMeetings(Meetings, () => { }, status =>
+        {
+            if (status == MeetingStatus.Queued)
+            {
+                throw new InvalidOperationException("database busy");
+            }
+        });
+
+        await StartQueueAsync(queueMeetings: meetings);
+
+        Assert.AreEqual(MeetingStatus.Failed, Meeting(interrupted).Status);
+        Assert.AreEqual(ProcessingError.Unknown, Meeting(interrupted).Error);
+    }
+
+    [TestMethod]
+    public async Task CancelledMeetingThatNoLongerExistsDoesNotBlockAReusedId()
+    {
+        var lists = 0;
+        var meetings = new HookedMeetings(Meetings, () => Interlocked.Increment(ref lists));
+        var cancelled = AddMeeting(Start, Me(1000, 2000));
+        var queue = await StartQueueAsync(queueMeetings: meetings);
+        await queue.CancelAsync(cancelled);
+        Meetings.Delete(cancelled);
+        var before = Volatile.Read(ref lists);
+        ApiKeys.Set("sk-other");
+        await WaitUntil(() => Volatile.Read(ref lists) > before, "the queue to look at the meetings again");
+
+        var reused = AddMeeting(Start, Me(1000, 2000));
+        AnswerTranscription("Eins");
+        AnswerSummary("ok");
+        ApiKeys.Set("sk-again");
+
+        Assert.AreEqual(cancelled, reused);
+        await WaitForStatus(reused, MeetingStatus.Done);
+    }
 }
 
 /// <summary>Runs <paramref name="onList"/> when the meetings are listed, like a recording that starts at that moment.</summary>
-internal sealed class HookedMeetings(IMeetingRepository inner, Action onList) : IMeetingRepository
+internal sealed class HookedMeetings(IMeetingRepository inner, Action onList, Action<MeetingStatus>? onSetStatus = null) : IMeetingRepository
 {
     public long Create(string title, DateTimeOffset startedAt) => inner.Create(title, startedAt);
 
@@ -291,7 +332,11 @@ internal sealed class HookedMeetings(IMeetingRepository inner, Action onList) : 
 
     public void SetDuration(long id, long durationMs) => inner.SetDuration(id, durationMs);
 
-    public void SetStatus(long id, MeetingStatus status, ProcessingError? error = null) => inner.SetStatus(id, status, error);
+    public void SetStatus(long id, MeetingStatus status, ProcessingError? error = null)
+    {
+        onSetStatus?.Invoke(status);
+        inner.SetStatus(id, status, error);
+    }
 
     public void SetSummary(long id, string? summary, bool edited = false) => inner.SetSummary(id, summary, edited);
 
