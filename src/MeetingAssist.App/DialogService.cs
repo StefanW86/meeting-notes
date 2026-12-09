@@ -9,6 +9,22 @@ namespace MeetingAssist.App;
 
 public sealed class DialogService(Func<XamlRoot> xamlRoot) : IDialogService
 {
+    private readonly SemaphoreSlim _open = new(1);
+
+    /// <summary>WinUI allows one ContentDialog per XamlRoot and throws on a second; a later dialog waits for the open one.</summary>
+    private async Task<ContentDialogResult> ShowOneAtATimeAsync(ContentDialog dialog)
+    {
+        await _open.WaitAsync();
+        try
+        {
+            return await dialog.ShowAsync();
+        }
+        finally
+        {
+            _open.Release();
+        }
+    }
+
     public async Task<bool> ShowStartFailedAsync(RecordingStartResult failure)
     {
         var (name, automationId) = failure switch
@@ -29,7 +45,7 @@ public sealed class DialogService(Func<XamlRoot> xamlRoot) : IDialogService
             DefaultButton = ContentDialogButton.Primary,
         };
         AutomationProperties.SetAutomationId(dialog, automationId);
-        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+        return await ShowOneAtATimeAsync(dialog) == ContentDialogResult.Primary;
     }
 
     public async Task ShowStopFailedAsync()
@@ -43,7 +59,7 @@ public sealed class DialogService(Func<XamlRoot> xamlRoot) : IDialogService
             CloseButtonText = resources.GetString("DialogClose"),
         };
         AutomationProperties.SetAutomationId(dialog, "StopFailedDialog");
-        await dialog.ShowAsync();
+        await ShowOneAtATimeAsync(dialog);
     }
 
     public async Task<bool> ConfirmDeleteMeetingAsync(string title)
@@ -59,7 +75,7 @@ public sealed class DialogService(Func<XamlRoot> xamlRoot) : IDialogService
             DefaultButton = ContentDialogButton.Close,
         };
         AutomationProperties.SetAutomationId(dialog, "ConfirmDeleteDialog");
-        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+        return await ShowOneAtATimeAsync(dialog) == ContentDialogResult.Primary;
     }
 
     public async Task<bool> ConfirmRegenerateSummaryAsync()
@@ -75,7 +91,7 @@ public sealed class DialogService(Func<XamlRoot> xamlRoot) : IDialogService
             DefaultButton = ContentDialogButton.Close,
         };
         AutomationProperties.SetAutomationId(dialog, "ConfirmRegenerateDialog");
-        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+        return await ShowOneAtATimeAsync(dialog) == ContentDialogResult.Primary;
     }
 
     public async Task<bool> ConfirmStopAndExitAsync()
@@ -90,7 +106,7 @@ public sealed class DialogService(Func<XamlRoot> xamlRoot) : IDialogService
             DefaultButton = ContentDialogButton.Close,
         };
         AutomationProperties.SetAutomationId(dialog, "ConfirmExitDialog");
-        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+        return await ShowOneAtATimeAsync(dialog) == ContentDialogResult.Primary;
     }
 
     public async Task<bool> ConfirmDiscardChangesAsync()
@@ -106,6 +122,6 @@ public sealed class DialogService(Func<XamlRoot> xamlRoot) : IDialogService
             DefaultButton = ContentDialogButton.Close,
         };
         AutomationProperties.SetAutomationId(dialog, "DiscardChangesDialog");
-        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+        return await ShowOneAtATimeAsync(dialog) == ContentDialogResult.Primary;
     }
 }
