@@ -10,7 +10,7 @@ internal sealed class RecordingSession : IRecordingSession
 {
     private static readonly TimeSpan LevelInterval = TimeSpan.FromMilliseconds(100);
 
-    private readonly TimeProvider time = TimeProvider.System;
+    private static readonly TimeProvider time = TimeProvider.System;
     private readonly long start;
     private readonly Process target;
     private readonly Channel me;
@@ -18,12 +18,12 @@ internal sealed class RecordingSession : IRecordingSession
     private readonly ITimer levelTimer;
     private TimeSpan? duration;
 
-    private RecordingSession(Process target, string folder, IAudioSource meSource, IAudioSource othersSource, bool usedFallbackMicrophone)
+    private RecordingSession(Process target, Channel me, Channel others, bool usedFallbackMicrophone)
     {
         this.target = target;
         UsedFallbackMicrophone = usedFallbackMicrophone;
-        me = new Channel(Track.Me, meSource, new TimelineWavWriter(Path.Combine(folder, RecordingFiles.For(Track.Me)), time));
-        others = new Channel(Track.Others, othersSource, new TimelineWavWriter(Path.Combine(folder, RecordingFiles.For(Track.Others)), time));
+        this.me = me;
+        this.others = others;
         start = time.GetTimestamp();
         levelTimer = time.CreateTimer(_ => ReportLevels(), null, LevelInterval, LevelInterval);
     }
@@ -57,12 +57,46 @@ internal sealed class RecordingSession : IRecordingSession
         throw new TargetProcessNotFoundException();
     }
 
-    /// <summary>Takes ownership of the target process and both sources.</summary>
+    /// <summary>Takes ownership of the target process and both sources; when starting fails, they are disposed and the files created are removed.</summary>
     public static RecordingSession Start(Process target, string folder, IAudioSource me, IAudioSource others, bool usedFallbackMicrophone)
     {
-        var session = new RecordingSession(target, folder, me, others, usedFallbackMicrophone);
-        session.StartSources();
-        return session;
+        var created = new List<(string Path, TimelineWavWriter Writer)>();
+        RecordingSession? session = null;
+        try
+        {
+            var meChannel = new Channel(Track.Me, me, CreateWriter(folder, Track.Me, created));
+            var othersChannel = new Channel(Track.Others, others, CreateWriter(folder, Track.Others, created));
+            session = new RecordingSession(target, meChannel, othersChannel, usedFallbackMicrophone);
+            session.StartSources();
+            return session;
+        }
+        catch
+        {
+            // Sources first: a running one must not write into a closed file.
+            me.Dispose();
+            others.Dispose();
+            session?.levelTimer.Dispose();
+            foreach (var (_, writer) in created)
+            {
+                writer.Dispose();
+            }
+
+            target.Dispose();
+            foreach (var (path, _) in created)
+            {
+                File.Delete(path);
+            }
+
+            throw;
+        }
+    }
+
+    private static TimelineWavWriter CreateWriter(string folder, Track track, List<(string Path, TimelineWavWriter Writer)> created)
+    {
+        var path = Path.Combine(folder, RecordingFiles.For(track));
+        var writer = new TimelineWavWriter(path, TimeProvider.System);
+        created.Add((path, writer));
+        return writer;
     }
 
     public async Task<TimeSpan> StopAsync()
