@@ -32,7 +32,7 @@ public sealed class RecordingService(
     public RecordingInfo? Current { get; private set; }
 
     /// <summary>The meeting of a recording that is starting, running or stopping.</summary>
-    public long? ActiveMeetingId => Current?.MeetingId;
+    public long? ActiveMeetingId { get; private set; }
 
     public bool IsRecording => Current is not null;
 
@@ -56,6 +56,7 @@ public sealed class RecordingService(
             var (title, fromTeams) = MeetingTitle.Suggest(windowTitle.FindTitles(target.ProcessId), time.GetLocalNow());
             var startedAt = time.GetUtcNow();
             meetingId = meetings.Create(title, startedAt);
+            ActiveMeetingId = meetingId;
             folder = new MeetingAudio(profileFolder, meetingId.Value).Folder;
             Directory.CreateDirectory(folder);
             var session = await recorder.StartAsync(target, folder);
@@ -67,6 +68,7 @@ public sealed class RecordingService(
         }
         catch (Exception exception)
         {
+            ActiveMeetingId = null;
             if (meetingId is { } id)
             {
                 meetings.Delete(id);
@@ -114,6 +116,7 @@ public sealed class RecordingService(
         {
             _session = null;
             Current = null;
+            ActiveMeetingId = null;
             RecordingStopped?.Invoke(this, id);
         }
 
