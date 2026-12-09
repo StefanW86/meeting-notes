@@ -1,0 +1,99 @@
+<UserControl
+    x:Class="MeetingAssist.App.Controls.MeetingListView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:app="using:MeetingAssist.App"
+    xmlns:meetings="using:MeetingAssist.Core.Meetings">
+  <UserControl.Resources>
+    <CollectionViewSource
+        x:Name="GroupedMeetings"
+        IsSourceGrouped="True"
+        Source="{x:Bind ViewModel.Groups}" />
+  </UserControl.Resources>
+  <Grid>
+    <TextBlock
+        x:Uid="NoMeetingsText"
+        Margin="12,8"
+        TextWrapping="Wrap"
+        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+        Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}" />
+    <ListView
+        ItemsSource="{x:Bind GroupedMeetings.View}"
+        SelectionMode="Single"
+        IsItemClickEnabled="True"
+        SelectedItem="{x:Bind ViewModel.Selected, Mode=OneWay}"
+        ItemClick="OnItemClick"
+        AutomationProperties.AutomationId="MeetingList">
+      <ListView.ItemContainerStyle>
+        <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+          <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+          <Setter Property="MinHeight" Value="52" />
+        </Style>
+      </ListView.ItemContainerStyle>
+      <ListView.GroupStyle>
+        <GroupStyle>
+          <GroupStyle.HeaderTemplate>
+            <DataTemplate x:DataType="meetings:MeetingListGroup">
+              <TextBlock
+                  Text="{x:Bind Title}"
+                  Style="{StaticResource CaptionTextBlockStyle}"
+                  Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </DataTemplate>
+          </GroupStyle.HeaderTemplate>
+        </GroupStyle>
+      </ListView.GroupStyle>
+      <ListView.ItemTemplate>
+        <DataTemplate x:DataType="meetings:MeetingListItem">
+          <Grid
+              Padding="0,6"
+              AutomationProperties.Name="{x:Bind Title, Mode=OneWay}"
+              RowSpacing="2"
+              AutomationProperties.AutomationId="{x:Bind ItemAutomationId}">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock
+                Grid.ColumnSpan="2"
+                Text="{x:Bind Title, Mode=OneWay}"
+                MaxLines="1"
+                TextTrimming="CharacterEllipsis" />
+            <TextBlock
+                Grid.Row="1"
+                Text="{x:Bind Detail, Mode=OneWay}"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Grid
+                Grid.Row="1"
+                Grid.Column="1"
+                Visibility="{x:Bind HasStatus, Mode=OneWay}"
+                AutomationProperties.AutomationId="{x:Bind StatusAutomationId}"
+                AutomationProperties.Name="{x:Bind StatusText, Mode=OneWay}">
+              <Border
+                  Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
+                  CornerRadius="4"
+                  Padding="6,1"
+                  Visibility="{x:Bind IsFailed, Mode=OneWay}">
+                <TextBlock
+                    Text="{x:Bind StatusText, Mode=OneWay}"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+              </Border>
+              <Border
+                  Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                  CornerRadius="4"
+                  Padding="6,1"
+                  Visibility="{x:Bind HasUnfinishedStatus, Mode=OneWay}">
+                <TextBlock Text="{x:Bind StatusText, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" />
+              </Border>
+            </Grid>
+          </Grid>
+        </DataTemplate>
+      </ListView.ItemTemplate>
+    </ListView>
+  </Grid>
+</UserControl>

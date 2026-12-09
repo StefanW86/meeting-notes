@@ -1,0 +1,39 @@
+# Datenschutzerklärung MeetingAssist
+
+MeetingAssist nimmt Ihr Mikrofon und den Ton von Microsoft Teams auf, lässt ihn von OpenAI transkribieren und fasst ihn zusammen. Die App hat keinen Server des Herausgebers; es gibt keine Telemetrie und keine Nutzungsstatistik.
+
+## Welche Daten verarbeitet werden
+
+| Datenart | Inhalt |
+|---|---|
+| Audio | Aufnahme von Mikrofon und Teams-Ton während einer Aufnahme |
+| Transkript | Text der Aufnahme, in Abschnitten je Sprecherseite („Ich“, „Andere“) |
+| Zusammenfassung | von OpenAI aus dem Transkript erstellte Zusammenfassung |
+| Einstellungen | Löschfrist, Tastenkürzel, Autostart und weitere Optionen der App |
+| OpenAI-Schlüssel | Ihr eigener API-Schlüssel für OpenAI |
+
+## Wo die Daten liegen
+
+- Audio, Transkript, Zusammenfassung und Einstellungen liegen nur lokal auf Ihrem Rechner, im Datenordner der App (bei der Store-Version im lokalen App-Ordner des Pakets). Sie sind nicht verschlüsselt und für Programme Ihres Windows-Benutzers lesbar.
+- Der OpenAI-Schlüssel liegt in der Windows-Anmeldeinformationsverwaltung (Tresor). Auch er ist für Programme desselben Benutzers lesbar.
+
+## Was übertragen wird
+
+- Zur Transkription sendet die App Audio-Abschnitte an OpenAI, zur Zusammenfassung das Transkript. Die Übertragung erfolgt mit Ihrem OpenAI-Schlüssel und unterliegt den Bedingungen und der Datenschutzerklärung von OpenAI.
+- Laut OpenAI werden Daten, die über die API gesendet werden, nicht zum Training der Modelle genutzt. Texteingaben der Zusammenfassung werden laut OpenAI bis zu 30 Tage zur Missbrauchserkennung gespeichert.
+- An andere Empfänger, insbesondere den Herausgeber der App, wird nichts übertragen. Es gibt keine Telemetrie.
+
+## Löschfristen
+
+- Das Audio wird nach der eingestellten Löschfrist (7, 14, 30 oder 90 Tage) ab erfolgreicher Verarbeitung gelöscht. Transkript und Zusammenfassung bleiben, bis Sie das Meeting löschen.
+- Ein Meeting löschen Sie in der App; dabei werden seine Daten und sein Audio endgültig entfernt.
+- Beim Deinstallieren der App werden die Daten im Paketordner entfernt. Den OpenAI-Schlüssel können Sie in der Windows-Anmeldeinformationsverwaltung löschen.
+- Bei OpenAI gespeicherte Daten richten sich nach deren Fristen (siehe oben).
+
+## Einwilligung der Gesprächsteilnehmer
+
+Wer das nichtöffentlich gesprochene Wort ohne Einwilligung aufnimmt, kann sich nach § 201 StGB strafbar machen. Holen Sie vor jeder Aufnahme die Einwilligung aller Gesprächsteilnehmer ein. Dafür sind Sie als Nutzer verantwortlich.
+
+## Kontakt
+
+<Kontakt>

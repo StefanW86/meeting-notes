@@ -1,0 +1,449 @@
+<Page
+    x:Class="MeetingAssist.App.Views.MeetingPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:app="using:MeetingAssist.App"
+    xmlns:controls="using:MeetingAssist.App.Controls"
+    xmlns:meetings="using:MeetingAssist.Core.Meetings"
+    xmlns:md="using:CommunityToolkit.WinUI.Controls">
+  <Grid Padding="28,24,28,28" RowSpacing="16">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <VisualStateManager.VisualStateGroups>
+      <VisualStateGroup>
+        <VisualState x:Name="Narrow" />
+        <VisualState x:Name="Wide">
+          <VisualState.StateTriggers>
+            <AdaptiveTrigger MinWindowWidth="1000" />
+          </VisualState.StateTriggers>
+          <VisualState.Setters>
+            <Setter Target="TranscriptColumn.Width" Value="*" />
+            <Setter Target="TranscriptRow.Height" Value="0" />
+            <Setter Target="TranscriptPane.(Grid.Row)" Value="0" />
+            <Setter Target="TranscriptPane.(Grid.Column)" Value="1" />
+          </VisualState.Setters>
+        </VisualState>
+      </VisualStateGroup>
+    </VisualStateManager.VisualStateGroups>
+
+    <StackPanel Spacing="16">
+      <controls:MissingKeyInfoBar />
+      <Grid ColumnSpacing="8">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel>
+          <controls:EditableTitle ViewModel="{x:Bind ViewModel}" TitleAutomationId="MeetingTitle" />
+          <TextBlock
+              Text="{x:Bind ViewModel.DateText, Mode=OneWay}"
+              Style="{StaticResource CaptionTextBlockStyle}"
+              Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+              AutomationProperties.AutomationId="MeetingDate" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+        <DropDownButton
+            IsEnabled="{x:Bind ViewModel.CanShare, Mode=OneWay}"
+            Visibility="{x:Bind ViewModel.ShowResult, Mode=OneWay}"
+            AutomationProperties.AutomationId="CopyButton">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <FontIcon FontSize="16" Glyph="&#xE8C8;" />
+            <TextBlock x:Uid="CopyMeetingText" Visibility="{x:Bind app:Visibilities.Invert(ViewModel.IsCopied), Mode=OneWay}" />
+            <TextBlock x:Uid="CopiedText" Visibility="{x:Bind ViewModel.IsCopied, Mode=OneWay}" />
+          </StackPanel>
+          <DropDownButton.Flyout>
+            <MenuFlyout>
+              <MenuFlyoutItem
+                  x:Uid="CopySummaryItem"
+                  Command="{x:Bind ViewModel.CopySummaryCommand}"
+                  AutomationProperties.AutomationId="CopySummaryItem" />
+              <MenuFlyoutItem
+                  x:Uid="CopyTranscriptItem"
+                  Command="{x:Bind ViewModel.CopyTranscriptCommand}"
+                  AutomationProperties.AutomationId="CopyTranscriptItem" />
+              <MenuFlyoutItem
+                  x:Uid="CopyBothItem"
+                  Command="{x:Bind ViewModel.CopyBothCommand}"
+                  AutomationProperties.AutomationId="CopyBothItem" />
+            </MenuFlyout>
+          </DropDownButton.Flyout>
+        </DropDownButton>
+        <Button
+            x:Uid="ExportButton"
+            Command="{x:Bind ViewModel.ExportCommand}"
+            Visibility="{x:Bind ViewModel.ShowResult, Mode=OneWay}"
+            AutomationProperties.AutomationId="ExportButton" />
+        <Button
+            x:Uid="MoreActionsButton"
+            AutomationProperties.AutomationId="MoreActionsButton">
+          <FontIcon FontSize="16" Glyph="&#xE712;" />
+          <Button.Flyout>
+            <MenuFlyout>
+              <MenuFlyoutItem
+                  x:Uid="DeleteMeetingItem"
+                  Command="{x:Bind ViewModel.DeleteCommand}"
+                  AutomationProperties.AutomationId="DeleteMeetingItem">
+                <MenuFlyoutItem.Icon>
+                  <FontIcon Glyph="&#xE74D;" />
+                </MenuFlyoutItem.Icon>
+              </MenuFlyoutItem>
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+        </StackPanel>
+      </Grid>
+      <InfoBar
+          Severity="Error"
+          IsOpen="True"
+          IsClosable="False"
+          Message="{x:Bind ViewModel.ExportError, Mode=OneWay}"
+          Visibility="{x:Bind app:Visibilities.IsNotNull(ViewModel.ExportError), Mode=OneWay}"
+          AutomationProperties.AutomationId="ExportError" />
+    </StackPanel>
+
+    <!-- Finished meeting: summary left, transcript right; below 1000 px one above the other. -->
+    <Grid
+        Grid.Row="1"
+        ColumnSpacing="16"
+        RowSpacing="16"
+        Visibility="{x:Bind ViewModel.ShowResult, Mode=OneWay}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition x:Name="TranscriptColumn" Width="0" />
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="*" />
+        <RowDefinition x:Name="TranscriptRow" Height="*" />
+      </Grid.RowDefinitions>
+      <Border Style="{StaticResource PaneStyle}">
+        <Grid RowSpacing="8">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+          <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Uid="SummaryHeading" Style="{StaticResource SubtitleTextBlockStyle}" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+              <ProgressRing
+                  Width="20"
+                  Height="20"
+                  IsActive="{x:Bind ViewModel.IsRegenerating, Mode=OneWay}"
+                  Visibility="{x:Bind ViewModel.IsRegenerating, Mode=OneWay}"
+                  AutomationProperties.AutomationId="SummaryProgress" />
+              <StackPanel
+                  Orientation="Horizontal"
+                  Spacing="8"
+                  Visibility="{x:Bind app:Visibilities.Invert(ViewModel.SummaryEdit.IsEditing), Mode=OneWay}">
+                <Button
+                    x:Uid="RegenerateButton"
+                    Command="{x:Bind ViewModel.RegenerateSummaryCommand}"
+                    AutomationProperties.AutomationId="RegenerateSummaryButton" />
+                <Button
+                    x:Uid="EditButton"
+                    IsEnabled="{x:Bind ViewModel.CanEdit, Mode=OneWay}"
+                    Command="{x:Bind ViewModel.SummaryEdit.BeginCommand}"
+                    AutomationProperties.AutomationId="EditSummaryButton" />
+              </StackPanel>
+              <StackPanel
+                  Orientation="Horizontal"
+                  Spacing="8"
+                  Visibility="{x:Bind ViewModel.SummaryEdit.IsEditing, Mode=OneWay}">
+                <Button
+                    x:Uid="SaveButton"
+                    Style="{StaticResource AccentButtonStyle}"
+                    Command="{x:Bind ViewModel.SummaryEdit.SaveCommand}"
+                    AutomationProperties.AutomationId="SaveSummaryButton" />
+                <Button
+                    x:Uid="CancelButton"
+                    Command="{x:Bind ViewModel.SummaryEdit.CancelCommand}"
+                    AutomationProperties.AutomationId="CancelSummaryButton" />
+              </StackPanel>
+            </StackPanel>
+          </Grid>
+          <InfoBar
+              Grid.Row="1"
+              Severity="Error"
+              IsOpen="True"
+              IsClosable="False"
+              Message="{x:Bind ViewModel.SummaryError, Mode=OneWay}"
+              Visibility="{x:Bind app:Visibilities.IsNotNull(ViewModel.SummaryError), Mode=OneWay}"
+              AutomationProperties.AutomationId="SummaryError" />
+          <ScrollViewer
+              Grid.Row="2"
+              Visibility="{x:Bind app:Visibilities.Invert(ViewModel.SummaryEdit.IsEditing), Mode=OneWay}"
+              AutomationProperties.AutomationId="SummaryView">
+            <md:MarkdownTextBlock Text="{x:Bind ViewModel.Summary, Mode=OneWay}" />
+          </ScrollViewer>
+          <TextBox
+              Grid.Row="2"
+              AcceptsReturn="True"
+              TextWrapping="Wrap"
+              Text="{x:Bind ViewModel.SummaryEdit.Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+              Visibility="{x:Bind ViewModel.SummaryEdit.IsEditing, Mode=OneWay}"
+              AutomationProperties.AutomationId="SummaryEditor" />
+        </Grid>
+      </Border>
+      <Border x:Name="TranscriptPane" Grid.Row="1" Style="{StaticResource PaneStyle}">
+        <Grid RowSpacing="8">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Uid="TranscriptHeading" Style="{StaticResource SubtitleTextBlockStyle}" VerticalAlignment="Center" />
+            <Button
+                x:Uid="EditButton"
+                Grid.Column="1"
+                IsEnabled="{x:Bind ViewModel.CanEdit, Mode=OneWay}"
+                Command="{x:Bind ViewModel.TranscriptEdit.BeginCommand}"
+                Visibility="{x:Bind app:Visibilities.Invert(ViewModel.TranscriptEdit.IsEditing), Mode=OneWay}"
+                AutomationProperties.AutomationId="EditTranscriptButton" />
+            <StackPanel
+                Grid.Column="1"
+                Orientation="Horizontal"
+                Spacing="8"
+                Visibility="{x:Bind ViewModel.TranscriptEdit.IsEditing, Mode=OneWay}">
+              <Button
+                  x:Uid="SaveButton"
+                  Style="{StaticResource AccentButtonStyle}"
+                  Command="{x:Bind ViewModel.TranscriptEdit.SaveCommand}"
+                  AutomationProperties.AutomationId="SaveTranscriptButton" />
+              <Button
+                  x:Uid="CancelButton"
+                  Command="{x:Bind ViewModel.TranscriptEdit.CancelCommand}"
+                  AutomationProperties.AutomationId="CancelTranscriptButton" />
+            </StackPanel>
+          </Grid>
+          <ScrollViewer
+              Grid.Row="1"
+              Visibility="{x:Bind ViewModel.TranscriptEdit.IsEditing, Mode=OneWay}">
+            <ItemsRepeater ItemsSource="{x:Bind ViewModel.TranscriptEdit.Entries, Mode=OneWay}">
+              <ItemsRepeater.Layout>
+                <StackLayout Spacing="12" />
+              </ItemsRepeater.Layout>
+              <ItemsRepeater.ItemTemplate>
+                <DataTemplate x:DataType="meetings:TranscriptEntry">
+                  <StackPanel Spacing="4">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock
+                          Text="{x:Bind Line.Time}"
+                          Style="{StaticResource CaptionTextBlockStyle}"
+                          Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                      <TextBlock
+                          Text="{x:Bind Line.Speaker}"
+                          FontWeight="SemiBold"
+                          Style="{StaticResource CaptionTextBlockStyle}" />
+                    </StackPanel>
+                    <TextBox
+                        Text="{x:Bind Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        AcceptsReturn="True"
+                        TextWrapping="Wrap"
+                        AutomationProperties.AutomationId="{x:Bind EditorAutomationId}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+          </ScrollViewer>
+          <ScrollViewer
+              Grid.Row="1"
+              Visibility="{x:Bind app:Visibilities.Invert(ViewModel.TranscriptEdit.IsEditing), Mode=OneWay}"
+              AutomationProperties.AutomationId="TranscriptList">
+            <ItemsRepeater x:Name="TranscriptRepeater" ItemsSource="{x:Bind ViewModel.Lines, Mode=OneWay}">
+              <ItemsRepeater.Layout>
+                <StackLayout Spacing="12" />
+              </ItemsRepeater.Layout>
+              <ItemsRepeater.ItemTemplate>
+                <DataTemplate x:DataType="meetings:TranscriptLine">
+                  <Grid Background="Transparent" Tag="{x:Bind Id}" Loaded="OnLineLoaded">
+                    <Border
+                        CornerRadius="4"
+                        Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                        Visibility="{x:Bind IsHighlighted, Mode=OneWay}" />
+                    <StackPanel
+                        Margin="8"
+                        AutomationProperties.Name="{x:Bind Text}"
+                        AutomationProperties.AutomationId="{x:Bind SegmentAutomationId}">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock
+                            Text="{x:Bind Time}"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock
+                            Text="{x:Bind Speaker}"
+                            FontWeight="SemiBold"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                            Visibility="{x:Bind IsMe}"
+                            AutomationProperties.AutomationId="{x:Bind SpeakerAutomationId}" />
+                        <TextBlock
+                            Text="{x:Bind Speaker}"
+                            FontWeight="SemiBold"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Visibility="{x:Bind app:Visibilities.Invert(IsMe)}"
+                            AutomationProperties.AutomationId="{x:Bind SpeakerAutomationId}" />
+                      </StackPanel>
+                      <TextBlock
+                          Text="{x:Bind Text}"
+                          TextWrapping="Wrap"
+                          IsTextSelectionEnabled="True"
+                          controls:HighlightText.Ranges="{x:Bind Highlights, Mode=OneWay}" />
+                      <Button
+                          Margin="0,8,0,0"
+                          Tag="{x:Bind Id}"
+                          Click="OnPlaySegmentClick"
+                          Visibility="{x:Bind IsSelected, Mode=OneWay}"
+                          AutomationProperties.AutomationId="{x:Bind PlaySegmentAutomationId}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <FontIcon FontSize="14" Glyph="&#xE768;" />
+                          <TextBlock x:Uid="PlaySegmentText" />
+                        </StackPanel>
+                      </Button>
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+          </ScrollViewer>
+          <controls:AudioBar Grid.Row="2" ViewModel="{x:Bind ViewModel.Audio}" />
+        </Grid>
+      </Border>
+    </Grid>
+
+    <TextBlock
+        x:Uid="NoSpeechText"
+        Grid.Row="1"
+        Visibility="{x:Bind ViewModel.ShowNoSpeech, Mode=OneWay}"
+        AutomationProperties.AutomationId="NoSpeechText" />
+
+    <ScrollViewer
+        Grid.Row="1"
+        Visibility="{x:Bind ViewModel.ShowProcessing, Mode=OneWay}"
+        AutomationProperties.AutomationId="ProcessingView">
+      <StackPanel Spacing="12">
+        <InfoBar
+            x:Uid="FailedInfoBar"
+            Severity="Error"
+            IsClosable="False"
+            IsOpen="{x:Bind ViewModel.Processing.IsFailed, Mode=OneWay}"
+            Message="{x:Bind ViewModel.Processing.ErrorText, Mode=OneWay}"
+            AutomationProperties.AutomationId="FailedInfoBar">
+          <StackPanel Spacing="8" Margin="0,0,0,12">
+            <TextBlock
+                Text="{x:Bind ViewModel.Processing.NextAttemptText, Mode=OneWay}"
+                TextWrapping="Wrap"
+                Visibility="{x:Bind app:Visibilities.IsNotNull(ViewModel.Processing.NextAttemptText), Mode=OneWay}" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button
+                  x:Uid="RetryNowButton"
+                  Command="{x:Bind ViewModel.RetryNowCommand}"
+                  AutomationProperties.AutomationId="RetryNowButton" />
+              <Button
+                  x:Uid="OpenSettingsButton"
+                  Command="{x:Bind ViewModel.MissingKey.OpenSettingsCommand}"
+                  Visibility="{x:Bind ViewModel.Processing.ShowSettingsButton, Mode=OneWay}"
+                  AutomationProperties.AutomationId="OpenSettingsButton" />
+            </StackPanel>
+          </StackPanel>
+        </InfoBar>
+
+        <Border Style="{StaticResource StepStyle}">
+          <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="24" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <FontIcon Glyph="&#xE73E;" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
+            <StackPanel Grid.Column="1">
+              <TextBlock x:Uid="SavedStepText" FontWeight="SemiBold" />
+              <TextBlock
+                  Text="{x:Bind ViewModel.Processing.SavedDetail, Mode=OneWay}"
+                  Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <Border Style="{StaticResource StepStyle}">
+          <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="24" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <ProgressRing
+                Width="20"
+                Height="20"
+                IsActive="{x:Bind ViewModel.Processing.IsTranscribing, Mode=OneWay}"
+                Visibility="{x:Bind ViewModel.Processing.IsTranscribing, Mode=OneWay}" />
+            <FontIcon
+                Glyph="&#xE73E;"
+                Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                Visibility="{x:Bind ViewModel.Processing.IsTranscriptionDone, Mode=OneWay}" />
+            <FontIcon
+                Glyph="&#xEA39;"
+                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                Visibility="{x:Bind ViewModel.Processing.IsTranscriptionInterrupted, Mode=OneWay}" />
+            <FontIcon
+                Glyph="&#xE916;"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Visibility="{x:Bind ViewModel.Processing.IsTranscriptionWaiting, Mode=OneWay}" />
+            <StackPanel Grid.Column="1" Spacing="4">
+              <TextBlock x:Uid="TranscriptionStepText" FontWeight="SemiBold" />
+              <ProgressBar
+                  Maximum="{x:Bind ViewModel.Processing.SegmentsTotal, Mode=OneWay}"
+                  Value="{x:Bind ViewModel.Processing.SegmentsDone, Mode=OneWay}"
+                  Visibility="{x:Bind ViewModel.Processing.IsTranscribing, Mode=OneWay}"
+                  AutomationProperties.AutomationId="TranscriptionProgress" />
+              <TextBlock
+                  Text="{x:Bind ViewModel.Processing.TranscriptionDetail, Mode=OneWay}"
+                  TextWrapping="Wrap"
+                  Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                  AutomationProperties.AutomationId="TranscriptionDetail" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <Border Style="{StaticResource StepStyle}">
+          <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="24" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <ProgressRing
+                Width="20"
+                Height="20"
+                IsActive="{x:Bind ViewModel.Processing.IsSummarizing, Mode=OneWay}"
+                Visibility="{x:Bind ViewModel.Processing.IsSummarizing, Mode=OneWay}" />
+            <FontIcon
+                Glyph="&#xE916;"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Visibility="{x:Bind app:Visibilities.Invert(ViewModel.Processing.IsSummarizing), Mode=OneWay}" />
+            <StackPanel Grid.Column="1">
+              <TextBlock x:Uid="SummaryStepText" FontWeight="SemiBold" />
+              <TextBlock
+                  Text="{x:Bind ViewModel.Processing.SummaryDetail, Mode=OneWay}"
+                  TextWrapping="Wrap"
+                  Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <TextBlock
+            Text="{x:Bind ViewModel.Processing.RetentionText, Mode=OneWay}"
+            TextWrapping="Wrap"
+            Style="{StaticResource CaptionTextBlockStyle}"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</Page>

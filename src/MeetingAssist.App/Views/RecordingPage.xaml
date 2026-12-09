@@ -1,0 +1,156 @@
+<Page
+    x:Class="MeetingAssist.App.Views.RecordingPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:app="using:MeetingAssist.App"
+    xmlns:controls="using:MeetingAssist.App.Controls">
+  <ScrollViewer>
+    <StackPanel Padding="28,24,28,28" Spacing="20">
+      <StackPanel>
+        <controls:EditableTitle ViewModel="{x:Bind ViewModel}" TitleAutomationId="RecordingTitle" />
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <TextBlock
+              x:Uid="TitleFromTeamsText"
+              Style="{StaticResource CaptionTextBlockStyle}"
+              Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+              Visibility="{x:Bind ViewModel.TitleFromTeams, Mode=OneWay}" />
+          <TextBlock
+              Text="·"
+              Style="{StaticResource CaptionTextBlockStyle}"
+              Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+              Visibility="{x:Bind ViewModel.TitleFromTeams, Mode=OneWay}" />
+          <TextBlock
+              x:Uid="StartedAtText"
+              Style="{StaticResource CaptionTextBlockStyle}"
+              Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <TextBlock
+              Text="{x:Bind ViewModel.StartedTime, Mode=OneWay}"
+              Style="{StaticResource CaptionTextBlockStyle}"
+              Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </StackPanel>
+      </StackPanel>
+
+      <Border
+          Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+          BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+          BorderThickness="1"
+          CornerRadius="6"
+          Padding="16">
+        <StackPanel Spacing="12">
+          <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Uid="ConsentHeading" Style="{StaticResource SubtitleTextBlockStyle}" VerticalAlignment="Center" />
+            <Button
+                Grid.Column="1"
+                Style="{StaticResource AccentButtonStyle}"
+                Command="{x:Bind ViewModel.CopyConsentCommand}"
+                AutomationProperties.AutomationId="CopyConsentButton">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <FontIcon FontSize="16" Glyph="&#xE8C8;" />
+                <TextBlock x:Uid="CopyConsentText" Visibility="{x:Bind app:Visibilities.Invert(ViewModel.IsCopied), Mode=OneWay}" />
+                <TextBlock x:Uid="CopiedText" Visibility="{x:Bind ViewModel.IsCopied, Mode=OneWay}" />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <Border
+              Background="{ThemeResource LayerFillColorDefaultBrush}"
+              BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+              BorderThickness="1"
+              CornerRadius="4"
+              Padding="12,10">
+            <TextBlock
+                Text="{x:Bind ViewModel.ConsentText, Mode=OneWay}"
+                TextWrapping="Wrap"
+                IsTextSelectionEnabled="True"
+                AutomationProperties.AutomationId="ConsentText" />
+          </Border>
+          <TextBlock
+              x:Uid="ConsentHelpText"
+              Style="{StaticResource CaptionTextBlockStyle}"
+              Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+              TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <Border
+          Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+          BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+          BorderThickness="1"
+          CornerRadius="6"
+          Padding="16">
+        <StackPanel Spacing="12">
+          <TextBlock x:Uid="SourcesHeading" Style="{StaticResource SubtitleTextBlockStyle}" />
+          <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="300" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <FontIcon FontSize="18" Glyph="&#xE720;" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <StackPanel Grid.Column="1">
+              <TextBlock x:Uid="MicrophoneSourceText" />
+              <TextBlock
+                  Text="{x:Bind ViewModel.MicrophoneName, Mode=OneWay}"
+                  Style="{StaticResource CaptionTextBlockStyle}"
+                  Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+            <ProgressBar
+                Grid.Column="2"
+                VerticalAlignment="Center"
+                Maximum="100"
+                Value="{x:Bind ViewModel.LevelMe, Mode=OneWay}"
+                AutomationProperties.AutomationId="LevelMe" />
+          </Grid>
+          <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="300" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <FontIcon FontSize="18" Glyph="&#xE767;" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <StackPanel Grid.Column="1">
+              <TextBlock x:Uid="TeamsSourceText" />
+              <TextBlock
+                  x:Uid="TeamsSourceHint"
+                  Style="{StaticResource CaptionTextBlockStyle}"
+                  Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+            <ProgressBar
+                Grid.Column="2"
+                VerticalAlignment="Center"
+                Maximum="100"
+                Value="{x:Bind ViewModel.LevelOthers, Mode=OneWay}"
+                AutomationProperties.AutomationId="LevelOthers" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <InfoBar
+          x:Uid="OthersTrackFailedInfoBar"
+          Severity="Warning"
+          IsClosable="False"
+          IsOpen="{x:Bind ViewModel.OthersTrackFailed, Mode=OneWay}"
+          AutomationProperties.AutomationId="TrackFailedInfoBar" />
+      <InfoBar
+          x:Uid="MeTrackFailedInfoBar"
+          Severity="Warning"
+          IsClosable="False"
+          IsOpen="{x:Bind ViewModel.MeTrackFailed, Mode=OneWay}"
+          AutomationProperties.AutomationId="MeTrackFailedInfoBar" />
+      <InfoBar
+          x:Uid="FallbackMicrophoneInfoBar"
+          Severity="Informational"
+          IsClosable="False"
+          IsOpen="{x:Bind ViewModel.UsedFallbackMicrophone, Mode=OneWay}"
+          AutomationProperties.AutomationId="FallbackMicrophoneInfoBar" />
+      <InfoBar
+          x:Uid="AfterStopInfoBar"
+          Severity="Informational"
+          IsClosable="False"
+          IsOpen="True" />
+    </StackPanel>
+  </ScrollViewer>
+</Page>

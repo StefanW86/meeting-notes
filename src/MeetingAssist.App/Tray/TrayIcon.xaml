@@ -1,0 +1,64 @@
+<tb:TaskbarIcon
+    x:Class="MeetingAssist.App.Tray.TrayIcon"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:tb="using:H.NotifyIcon"
+    xmlns:app="using:MeetingAssist.App"
+    ToolTipText="{x:Bind ViewModel.ToolTip, Mode=OneWay}"
+    ContextMenuMode="SecondWindow"
+    MenuActivation="RightClick"
+    NoLeftClickDelay="True"
+    LeftClickCommand="{x:Bind ViewModel.OpenCommand}">
+  <tb:TaskbarIcon.ContextFlyout>
+    <MenuFlyout>
+      <MenuFlyoutItem
+          MinWidth="300"
+          KeyboardAcceleratorTextOverride="{x:Bind ViewModel.HotkeyText, Mode=OneWay}"
+          x:Uid="TrayStartRecording"
+          Command="{x:Bind ViewModel.StartRecordingCommand}"
+          Visibility="{x:Bind app:Visibilities.Invert(ViewModel.IsRecording), Mode=OneWay}"
+          AutomationProperties.AutomationId="TrayStartRecording">
+        <MenuFlyoutItem.Icon>
+          <FontIcon Glyph="&#xE720;" />
+        </MenuFlyoutItem.Icon>
+      </MenuFlyoutItem>
+      <MenuFlyoutItem
+          MinWidth="300"
+          KeyboardAcceleratorTextOverride="{x:Bind ViewModel.HotkeyText, Mode=OneWay}"
+          Text="{x:Bind ViewModel.StopText, Mode=OneWay}"
+          Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+          Command="{x:Bind ViewModel.StopRecordingCommand}"
+          Visibility="{x:Bind ViewModel.IsRecording, Mode=OneWay}"
+          AutomationProperties.AutomationId="TrayStopRecording">
+        <MenuFlyoutItem.Icon>
+          <FontIcon Glyph="&#xE71A;" />
+        </MenuFlyoutItem.Icon>
+      </MenuFlyoutItem>
+      <MenuFlyoutItem
+          x:Uid="TrayCopyConsent"
+          Command="{x:Bind ViewModel.CopyConsentCommand}"
+          Visibility="{x:Bind ViewModel.IsRecording, Mode=OneWay}"
+          AutomationProperties.AutomationId="TrayCopyConsent">
+        <MenuFlyoutItem.Icon>
+          <FontIcon Glyph="&#xE8C8;" />
+        </MenuFlyoutItem.Icon>
+      </MenuFlyoutItem>
+      <MenuFlyoutSeparator />
+      <MenuFlyoutItem x:Uid="TrayOpen" Command="{x:Bind ViewModel.OpenCommand}" AutomationProperties.AutomationId="TrayOpen">
+        <MenuFlyoutItem.Icon>
+          <FontIcon Glyph="&#xE737;" />
+        </MenuFlyoutItem.Icon>
+      </MenuFlyoutItem>
+      <MenuFlyoutItem x:Uid="TraySettings" Command="{x:Bind ViewModel.OpenSettingsCommand}" AutomationProperties.AutomationId="TraySettings">
+        <MenuFlyoutItem.Icon>
+          <FontIcon Glyph="&#xE713;" />
+        </MenuFlyoutItem.Icon>
+      </MenuFlyoutItem>
+      <MenuFlyoutItem x:Uid="TrayExit" Command="{x:Bind ViewModel.ExitCommand}" AutomationProperties.AutomationId="TrayExit">
+        <MenuFlyoutItem.Icon>
+          <FontIcon Glyph="&#xE711;" />
+        </MenuFlyoutItem.Icon>
+      </MenuFlyoutItem>
+    </MenuFlyout>
+  </tb:TaskbarIcon.ContextFlyout>
+</tb:TaskbarIcon>

@@ -1,0 +1,567 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>MeetingAssist</value>
+  </data>
+  <data name="AppTitleBar.Title" xml:space="preserve">
+    <value>MeetingAssist</value>
+  </data>
+  <data name="SettingsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="SettingsButtonText.Text" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="Sidebar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Seitenleiste</value>
+  </data>
+  <data name="ContentFrame.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Inhalt</value>
+  </data>
+  <data name="StartRecordingButtonText.Text" xml:space="preserve">
+    <value>Aufnahme starten</value>
+  </data>
+  <data name="StartRecordingButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Aufnahme starten</value>
+  </data>
+  <data name="RecordingRunningText.Text" xml:space="preserve">
+    <value>Aufnahme läuft</value>
+  </data>
+  <data name="StopRecordingButtonText.Text" xml:space="preserve">
+    <value>Aufnahme stoppen</value>
+  </data>
+  <data name="StopRecordingButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Aufnahme stoppen</value>
+  </data>
+  <data name="EditTitleButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Titel ändern</value>
+  </data>
+  <data name="TitleTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Titel</value>
+  </data>
+  <data name="TitleFromTeamsText.Text" xml:space="preserve">
+    <value>Titel aus dem Teams-Fenster übernommen</value>
+  </data>
+  <data name="StartedAtText.Text" xml:space="preserve">
+    <value>gestartet um</value>
+  </data>
+  <data name="ConsentHeading.Text" xml:space="preserve">
+    <value>Teilnehmer informieren</value>
+  </data>
+  <data name="CopyConsentText.Text" xml:space="preserve">
+    <value>Hinweis kopieren</value>
+  </data>
+  <data name="CopiedText.Text" xml:space="preserve">
+    <value>Kopiert</value>
+  </data>
+  <data name="ConsentHelpText.Text" xml:space="preserve">
+    <value>Füge den Hinweis in den Teams-Chat ein. Den Wortlaut änderst du in den Einstellungen.</value>
+  </data>
+  <data name="SourcesHeading.Text" xml:space="preserve">
+    <value>Tonquellen</value>
+  </data>
+  <data name="MicrophoneSourceText.Text" xml:space="preserve">
+    <value>Mikrofon (Ich)</value>
+  </data>
+  <data name="TeamsSourceText.Text" xml:space="preserve">
+    <value>Microsoft Teams (die anderen)</value>
+  </data>
+  <data name="TeamsSourceHint.Text" xml:space="preserve">
+    <value>Nur der Ton von Teams, keine Systemklänge</value>
+  </data>
+  <data name="OthersTrackFailedInfoBar.Message" xml:space="preserve">
+    <value>Microsoft Teams wurde beendet. Die Aufnahme läuft mit dem Mikrofon weiter.</value>
+  </data>
+  <data name="MeTrackFailedInfoBar.Message" xml:space="preserve">
+    <value>Das Mikrofon ist nicht mehr verfügbar. Die Aufnahme läuft mit dem Teams-Ton weiter.</value>
+  </data>
+  <data name="FallbackMicrophoneInfoBar.Message" xml:space="preserve">
+    <value>Das eingestellte Mikrofon wurde nicht gefunden. Es wird das Standardgerät verwendet.</value>
+  </data>
+  <data name="AfterStopInfoBar.Message" xml:space="preserve">
+    <value>Transkript und Zusammenfassung entstehen nach dem Stoppen. Die Aufnahme verändert den Ton im Meeting nicht.</value>
+  </data>
+  <data name="TeamsNotFoundDialog_Title" xml:space="preserve">
+    <value>Teams wurde nicht gefunden</value>
+  </data>
+  <data name="TeamsNotFoundDialog_Content" xml:space="preserve">
+    <value>MeetingAssist nimmt nur den Ton von Microsoft Teams auf. Starte Teams, tritt dem Meeting bei und versuche es dann erneut.</value>
+  </data>
+  <data name="MicNotFoundDialog_Title" xml:space="preserve">
+    <value>Kein Mikrofon gefunden</value>
+  </data>
+  <data name="MicNotFoundDialog_Content" xml:space="preserve">
+    <value>Schließe ein Mikrofon an oder wähle eines in den Einstellungen.</value>
+  </data>
+  <data name="StartFailedDialog_Title" xml:space="preserve">
+    <value>Aufnahme konnte nicht starten</value>
+  </data>
+  <data name="StartFailedDialog_Content" xml:space="preserve">
+    <value>Beim Start der Aufnahme ist ein Fehler aufgetreten. Es wurde nichts aufgenommen und kein Meeting angelegt.</value>
+  </data>
+  <data name="StopFailedDialog_Title" xml:space="preserve">
+    <value>Aufnahme konnte nicht sauber beendet werden</value>
+  </data>
+  <data name="StopFailedDialog_Content" xml:space="preserve">
+    <value>Beim Beenden der Aufnahme ist ein Fehler aufgetreten. Das Meeting ist als fehlgeschlagen markiert.</value>
+  </data>
+  <data name="DialogClose" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="DialogRetry" xml:space="preserve">
+    <value>Erneut versuchen</value>
+  </data>
+  <data name="DialogCancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="NoMeetingsText.Text" xml:space="preserve">
+    <value>Hier erscheinen deine aufgenommenen Meetings.</value>
+  </data>
+  <data name="Group_Today" xml:space="preserve">
+    <value>Heute</value>
+  </data>
+  <data name="Group_ThisWeek" xml:space="preserve">
+    <value>Diese Woche</value>
+  </data>
+  <data name="Group_Older" xml:space="preserve">
+    <value>Älter</value>
+  </data>
+  <data name="Status_Queued" xml:space="preserve">
+    <value>Wartet</value>
+  </data>
+  <data name="Status_Transcribing" xml:space="preserve">
+    <value>Wird transkribiert</value>
+  </data>
+  <data name="Status_Summarizing" xml:space="preserve">
+    <value>Wird zusammengefasst</value>
+  </data>
+  <data name="Status_Failed" xml:space="preserve">
+    <value>Fehlgeschlagen</value>
+  </data>
+  <data name="Duration_Minutes" xml:space="preserve">
+    <value>{0} Min</value>
+  </data>
+  <data name="Duration_HoursMinutes" xml:space="preserve">
+    <value>{0} Std {1:00} Min</value>
+  </data>
+  <data name="Meeting_DetailToday" xml:space="preserve">
+    <value>{0:HH:mm} · {1}</value>
+  </data>
+  <data name="Meeting_DetailOther" xml:space="preserve">
+    <value>{0:ddd}., {0:d. MMM} · {1}</value>
+  </data>
+  <data name="Meeting_Date" xml:space="preserve">
+    <value>{0:dddd, d. MMMM yyyy} · {0:HH:mm}–{1:HH:mm}</value>
+  </data>
+  <data name="Speaker_Me" xml:space="preserve">
+    <value>Ich</value>
+  </data>
+  <data name="Speaker_Others" xml:space="preserve">
+    <value>Andere</value>
+  </data>
+  <data name="Error_Network" xml:space="preserve">
+    <value>OpenAI war nicht erreichbar.</value>
+  </data>
+  <data name="Error_RateLimit" xml:space="preserve">
+    <value>OpenAI hat die Anfragen vorübergehend begrenzt.</value>
+  </data>
+  <data name="Error_Server" xml:space="preserve">
+    <value>OpenAI hat einen Fehler gemeldet.</value>
+  </data>
+  <data name="Error_InvalidKey" xml:space="preserve">
+    <value>Der OpenAI-Schlüssel ist ungültig.</value>
+  </data>
+  <data name="Error_Quota" xml:space="preserve">
+    <value>Das Guthaben oder Limit deines OpenAI-Kontos ist erschöpft.</value>
+  </data>
+  <data name="Error_BadRequest" xml:space="preserve">
+    <value>OpenAI hat die Anfrage abgelehnt.</value>
+  </data>
+  <data name="Error_MissingKey" xml:space="preserve">
+    <value>Es ist kein OpenAI-Schlüssel hinterlegt.</value>
+  </data>
+  <data name="Error_Unknown" xml:space="preserve">
+    <value>Ein unerwarteter Fehler ist aufgetreten.</value>
+  </data>
+  <data name="Processing_NextAttempt" xml:space="preserve">
+    <value>Nächster automatischer Versuch in {0} Minuten (Versuch {1} von 5).</value>
+  </data>
+  <data name="Processing_NextAttemptOne" xml:space="preserve">
+    <value>Nächster automatischer Versuch in {0} Minute (Versuch {1} von 5).</value>
+  </data>
+  <data name="Processing_Retention" xml:space="preserve">
+    <value>Das Audio bleibt erhalten, bis die Verarbeitung erfolgreich war. Erst danach beginnt die Löschfrist von {0} Tagen.</value>
+  </data>
+  <data name="Transcription_Progress" xml:space="preserve">
+    <value>{0} von {1} Abschnitten</value>
+  </data>
+  <data name="Transcription_Interrupted" xml:space="preserve">
+    <value>{0} von {1} Abschnitten fertig; beim nächsten Versuch geht es mit Abschnitt {2} weiter.</value>
+  </data>
+  <data name="Transcription_Preparing" xml:space="preserve">
+    <value>Abschnitte werden vorbereitet …</value>
+  </data>
+  <data name="Transcription_Waiting" xml:space="preserve">
+    <value>Wartet auf die Verarbeitung.</value>
+  </data>
+  <data name="Summary_Waiting" xml:space="preserve">
+    <value>Startet, sobald das Transkript vollständig ist.</value>
+  </data>
+  <data name="Summary_Running" xml:space="preserve">
+    <value>Wird erstellt …</value>
+  </data>
+  <data name="Saved_Detail" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="Size_Kilobytes" xml:space="preserve">
+    <value>{0:0} KB</value>
+  </data>
+  <data name="Size_Megabytes" xml:space="preserve">
+    <value>{0:0.0} MB</value>
+  </data>
+  <data name="MissingKeyInfoBar.Title" xml:space="preserve">
+    <value>OpenAI-Schlüssel fehlt.</value>
+  </data>
+  <data name="MissingKeyInfoBar.Message" xml:space="preserve">
+    <value>Du kannst aufnehmen, aber Transkript und Zusammenfassung entstehen erst mit einem Schlüssel.</value>
+  </data>
+  <data name="OpenSettingsFromInfoBar.Content" xml:space="preserve">
+    <value>Schlüssel eintragen</value>
+  </data>
+  <data name="MoreActionsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Weitere Aktionen</value>
+  </data>
+  <data name="DeleteMeetingItem.Text" xml:space="preserve">
+    <value>Meeting löschen</value>
+  </data>
+  <data name="SummaryHeading.Text" xml:space="preserve">
+    <value>Zusammenfassung</value>
+  </data>
+  <data name="TranscriptHeading.Text" xml:space="preserve">
+    <value>Transkript</value>
+  </data>
+  <data name="NoSpeechText.Text" xml:space="preserve">
+    <value>Keine Sprache erkannt.</value>
+  </data>
+  <data name="FailedInfoBar.Title" xml:space="preserve">
+    <value>Verarbeitung fehlgeschlagen.</value>
+  </data>
+  <data name="RetryNowButton.Content" xml:space="preserve">
+    <value>Jetzt erneut versuchen</value>
+  </data>
+  <data name="OpenSettingsButton.Content" xml:space="preserve">
+    <value>Einstellungen öffnen</value>
+  </data>
+  <data name="SavedStepText.Text" xml:space="preserve">
+    <value>Aufnahme gespeichert</value>
+  </data>
+  <data name="TranscriptionStepText.Text" xml:space="preserve">
+    <value>Transkription</value>
+  </data>
+  <data name="SummaryStepText.Text" xml:space="preserve">
+    <value>Zusammenfassung</value>
+  </data>
+  <data name="EmptyHeading.Text" xml:space="preserve">
+    <value>Noch keine Meetings</value>
+  </data>
+  <data name="EmptyStep1Title.Text" xml:space="preserve">
+    <value>Teams-Meeting beitreten</value>
+  </data>
+  <data name="EmptyStep1Text.Text" xml:space="preserve">
+    <value>MeetingAssist nimmt nur den Ton von Microsoft Teams und dein Mikrofon auf.</value>
+  </data>
+  <data name="EmptyStep2Title.Text" xml:space="preserve">
+    <value>Aufnahme starten</value>
+  </data>
+  <data name="EmptyStep2Text.Text" xml:space="preserve">
+    <value>Mit Strg+Alt+R, über das Symbol im Infobereich oder den Knopf links.</value>
+  </data>
+  <data name="EmptyStep3Title.Text" xml:space="preserve">
+    <value>Aufnahme stoppen</value>
+  </data>
+  <data name="EmptyStep3Text.Text" xml:space="preserve">
+    <value>Kurz danach findest du hier Transkript und Zusammenfassung.</value>
+  </data>
+  <data name="SettingsHeading.Text" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="DeleteMeetingDialog_Title" xml:space="preserve">
+    <value>Meeting löschen</value>
+  </data>
+  <data name="DeleteMeetingDialog_Content" xml:space="preserve">
+    <value>Meeting ‚{0}‘ löschen? Transkript, Zusammenfassung und Audio werden endgültig gelöscht.</value>
+  </data>
+  <data name="DialogDelete" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="EmptyState.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Noch keine Meetings</value>
+  </data>
+  <data name="CopyMeetingText.Text" xml:space="preserve">
+    <value>Kopieren</value>
+  </data>
+  <data name="CopySummaryItem.Text" xml:space="preserve">
+    <value>Zusammenfassung</value>
+  </data>
+  <data name="CopyTranscriptItem.Text" xml:space="preserve">
+    <value>Transkript</value>
+  </data>
+  <data name="CopyBothItem.Text" xml:space="preserve">
+    <value>Beides</value>
+  </data>
+  <data name="ExportButton.Content" xml:space="preserve">
+    <value>Als Markdown exportieren</value>
+  </data>
+  <data name="EditButton.Content" xml:space="preserve">
+    <value>Bearbeiten</value>
+  </data>
+  <data name="SaveButton.Content" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="CancelButton.Content" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="RegenerateButton.Content" xml:space="preserve">
+    <value>Neu erzeugen</value>
+  </data>
+  <data name="Export_Failed" xml:space="preserve">
+    <value>Die Datei konnte nicht gespeichert werden: {0}</value>
+  </data>
+  <data name="RegenerateDialog_Title" xml:space="preserve">
+    <value>Zusammenfassung neu erzeugen</value>
+  </data>
+  <data name="RegenerateDialog_Content" xml:space="preserve">
+    <value>Die bearbeitete Zusammenfassung wird ersetzt.</value>
+  </data>
+  <data name="DialogRegenerate" xml:space="preserve">
+    <value>Neu erzeugen</value>
+  </data>
+  <data name="DiscardDialog_Title" xml:space="preserve">
+    <value>Änderungen verwerfen?</value>
+  </data>
+  <data name="DiscardDialog_Content" xml:space="preserve">
+    <value>Die Änderungen an diesem Meeting sind noch nicht gespeichert.</value>
+  </data>
+  <data name="DialogDiscard" xml:space="preserve">
+    <value>Verwerfen</value>
+  </data>
+  <data name="DialogKeepEditing" xml:space="preserve">
+    <value>Weiter bearbeiten</value>
+  </data>
+  <data name="Audio_DeleteOn" xml:space="preserve">
+    <value>Audio wird am {0:d. MMMM yyyy} gelöscht</value>
+  </data>
+  <data name="Audio_Deleted" xml:space="preserve">
+    <value>Das Audio wurde am {0:d. MMMM yyyy} gelöscht.</value>
+  </data>
+  <data name="Audio_Missing" xml:space="preserve">
+    <value>Das Audio ist nicht mehr vorhanden.</value>
+  </data>
+  <data name="Audio_Play" xml:space="preserve">
+    <value>Wiedergabe</value>
+  </data>
+  <data name="Audio_Pause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="PlaySegmentText.Text" xml:space="preserve">
+    <value>Stelle anhören</value>
+  </data>
+  <data name="AudioSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Position in der Aufnahme</value>
+  </data>
+  <data name="SearchBox.PlaceholderText" xml:space="preserve">
+    <value>Meetings durchsuchen</value>
+  </data>
+  <data name="Search_CountOneMeeting" xml:space="preserve">
+    <value>{0} Treffer in 1 Meeting</value>
+  </data>
+  <data name="Search_CountMeetings" xml:space="preserve">
+    <value>{0} Treffer in {1} Meetings</value>
+  </data>
+  <data name="Search_NoResults" xml:space="preserve">
+    <value>Keine Treffer für ‚{0}‘.</value>
+  </data>
+  <data name="Search_More" xml:space="preserve">
+    <value>Weitere Treffer vorhanden. Verfeinere die Suche.</value>
+  </data>
+  <data name="Search_Date" xml:space="preserve">
+    <value>{0:ddd}., {0:d. MMM}</value>
+  </data>
+  <data name="Search_LocationSegment" xml:space="preserve">
+    <value>{0} · {1} · {2}</value>
+  </data>
+  <data name="Search_LocationSummary" xml:space="preserve">
+    <value>{0} · Zusammenfassung</value>
+  </data>
+  <data name="Search_LocationTitle" xml:space="preserve">
+    <value>{0} · Titel</value>
+  </data>
+  <data name="GroupOpenAi.Text" xml:space="preserve">
+    <value>OpenAI</value>
+  </data>
+  <data name="GroupRecording.Text" xml:space="preserve">
+    <value>Aufnahme</value>
+  </data>
+  <data name="GroupBehavior.Text" xml:space="preserve">
+    <value>Verhalten</value>
+  </data>
+  <data name="GroupTexts.Text" xml:space="preserve">
+    <value>Texte</value>
+  </data>
+  <data name="ApiKeyCard.Header" xml:space="preserve">
+    <value>OpenAI-Schlüssel</value>
+  </data>
+  <data name="ApiKeyCard.Description" xml:space="preserve">
+    <value>Wird in der Windows-Anmeldeinformationsverwaltung gespeichert. Transkription und Zusammenfassung laufen über dein OpenAI-Konto.</value>
+  </data>
+  <data name="ApiKeyBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>OpenAI-Schlüssel</value>
+  </data>
+  <data name="SaveApiKeyButton.Content" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="ValidateApiKeyButton.Content" xml:space="preserve">
+    <value>Prüfen</value>
+  </data>
+  <data name="RemoveApiKeyButton.Content" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="MicrophoneCard.Header" xml:space="preserve">
+    <value>Mikrofon</value>
+  </data>
+  <data name="MicrophoneComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Mikrofon</value>
+  </data>
+  <data name="MicrophoneMissingInfo.Message" xml:space="preserve">
+    <value>Das gewählte Mikrofon ist nicht verbunden. Bis dahin wird das Standard-Kommunikationsgerät verwendet.</value>
+  </data>
+  <data name="HotkeyCard.Header" xml:space="preserve">
+    <value>Tastenkürzel</value>
+  </data>
+  <data name="HotkeyCard.Description" xml:space="preserve">
+    <value>Feld anklicken und die neue Kombination drücken.</value>
+  </data>
+  <data name="HotkeyBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Tastenkürzel</value>
+  </data>
+  <data name="RetentionCard.Header" xml:space="preserve">
+    <value>Audio löschen nach</value>
+  </data>
+  <data name="RetentionCard.Description" xml:space="preserve">
+    <value>Die Frist beginnt nach erfolgreicher Verarbeitung. Transkript und Zusammenfassung bleiben erhalten.</value>
+  </data>
+  <data name="RetentionComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Audio löschen nach</value>
+  </data>
+  <data name="StartWithWindowsCard.Header" xml:space="preserve">
+    <value>Mit Windows starten</value>
+  </data>
+  <data name="StartWithWindowsCard.Description" xml:space="preserve">
+    <value>MeetingAssist steht nach der Anmeldung im Infobereich bereit.</value>
+  </data>
+  <data name="StartWithWindowsSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Mit Windows starten</value>
+  </data>
+  <data name="StartupDisabledInfo.Message" xml:space="preserve">
+    <value>In den Windows-Einstellungen unter Apps › Autostart deaktiviert.</value>
+  </data>
+  <data name="KeepInTrayCard.Header" xml:space="preserve">
+    <value>Beim Schließen im Infobereich weiterlaufen</value>
+  </data>
+  <data name="KeepInTrayCard.Description" xml:space="preserve">
+    <value>Das Fenster wird geschlossen, die App bleibt per Symbol und Tastenkürzel erreichbar.</value>
+  </data>
+  <data name="KeepInTraySwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Beim Schließen im Infobereich weiterlaufen</value>
+  </data>
+  <data name="ConsentCard.Header" xml:space="preserve">
+    <value>Einwilligungshinweis</value>
+  </data>
+  <data name="ConsentTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Einwilligungshinweis</value>
+  </data>
+  <data name="ResetConsentButton.Content" xml:space="preserve">
+    <value>Zurücksetzen</value>
+  </data>
+  <data name="SummaryPromptCard.Header" xml:space="preserve">
+    <value>Anweisung für die Zusammenfassung</value>
+  </data>
+  <data name="SummaryPromptBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Anweisung für die Zusammenfassung</value>
+  </data>
+  <data name="ResetPromptButton.Content" xml:space="preserve">
+    <value>Zurücksetzen</value>
+  </data>
+  <data name="PrivacyNote.Text" xml:space="preserve">
+    <value>Audio und Transkripte werden zur Verarbeitung an OpenAI übermittelt und sonst nur auf diesem Gerät gespeichert.</value>
+  </data>
+  <data name="ApiKeyValid" xml:space="preserve">
+    <value>Gültig</value>
+  </data>
+  <data name="ApiKeyInvalid" xml:space="preserve">
+    <value>Ungültig</value>
+  </data>
+  <data name="ApiKeyUnreachable" xml:space="preserve">
+    <value>OpenAI nicht erreichbar</value>
+  </data>
+  <data name="DefaultMicrophone" xml:space="preserve">
+    <value>Standard-Kommunikationsgerät</value>
+  </data>
+  <data name="MicrophoneNotConnected" xml:space="preserve">
+    <value>{0} (nicht verbunden)</value>
+  </data>
+  <data name="HotkeyTooFewKeys" xml:space="preserve">
+    <value>Mindestens Strg, Alt oder Umschalt und eine weitere Taste.</value>
+  </data>
+  <data name="HotkeyInUse" xml:space="preserve">
+    <value>Diese Kombination wird schon von einem anderen Programm verwendet.</value>
+  </data>
+  <data name="RetentionDays" xml:space="preserve">
+    <value>{0} Tage</value>
+  </data>
+  <data name="AppVersion" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="TrayToolTipRecording" xml:space="preserve">
+    <value>Aufnahme läuft · {0}</value>
+  </data>
+  <data name="TrayStopRecordingText" xml:space="preserve">
+    <value>Aufnahme stoppen · {0}</value>
+  </data>
+  <data name="TrayStartRecording.Text" xml:space="preserve">
+    <value>Aufnahme starten</value>
+  </data>
+  <data name="TrayCopyConsent.Text" xml:space="preserve">
+    <value>Einwilligungshinweis kopieren</value>
+  </data>
+  <data name="TrayOpen.Text" xml:space="preserve">
+    <value>MeetingAssist öffnen</value>
+  </data>
+  <data name="TraySettings.Text" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="TrayExit.Text" xml:space="preserve">
+    <value>Beenden</value>
+  </data>
+  <data name="TrayNotice" xml:space="preserve">
+    <value>MeetingAssist läuft im Infobereich weiter.</value>
+  </data>
+  <data name="ConfirmExitDialog_Title" xml:space="preserve">
+    <value>Aufnahme stoppen und beenden?</value>
+  </data>
+  <data name="DialogStopAndExit" xml:space="preserve">
+    <value>Stoppen und beenden</value>
+  </data>
+</root>

@@ -1,0 +1,40 @@
+<UserControl
+    x:Class="MeetingAssist.App.Controls.EditableTitle"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:app="using:MeetingAssist.App"
+    xmlns:local="using:MeetingAssist.App.Controls">
+  <Grid ColumnSpacing="8">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="Auto" />
+      <ColumnDefinition Width="Auto" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+    <TextBlock
+        x:Name="TitleText"
+        Style="{StaticResource TitleTextBlockStyle}"
+        VerticalAlignment="Center"
+        TextTrimming="CharacterEllipsis"
+        Text="{x:Bind ViewModel.Title, Mode=OneWay}"
+        local:HighlightText.Ranges="{x:Bind ViewModel.TitleHighlights, Mode=OneWay}"
+        Visibility="{x:Bind app:Visibilities.Invert(ViewModel.IsEditingTitle), Mode=OneWay}" />
+    <TextBox
+        x:Name="TitleTextBox"
+        x:Uid="TitleTextBox"
+        MinWidth="360"
+        Text="{x:Bind ViewModel.TitleEdit, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+        Visibility="{x:Bind ViewModel.IsEditingTitle, Mode=OneWay}"
+        KeyDown="OnTitleKeyDown"
+        AutomationProperties.AutomationId="TitleTextBox" />
+    <Button
+        x:Uid="EditTitleButton"
+        Grid.Column="1"
+        Background="Transparent"
+        BorderThickness="0"
+        Visibility="{x:Bind app:Visibilities.Invert(ViewModel.IsEditingTitle), Mode=OneWay}"
+        Click="OnEditTitle"
+        AutomationProperties.AutomationId="EditTitleButton">
+      <FontIcon FontSize="16" Glyph="&#xE70F;" />
+    </Button>
+  </Grid>
+</UserControl>
