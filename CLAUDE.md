@@ -8,6 +8,7 @@ Windows-11-App (x64, WinUI 3, .NET 10): nimmt Mikrofon und Teams-Ton auf, transk
 | Alle Tests / Einzeltest | `dotnet test --project tests/MeetingAssist.Tests --no-progress` / `… --filter "FullyQualifiedName~<Klasse>"` |
 | Lint / Typecheck | `dotnet format --verify-no-changes` / `dotnet build -warnaserror` |
 | E2E (eine Klasse) | `powershell -File scripts/check.ps1 -E2EFilter <Klasse>` |
+| Store-Paket (MSIX) | `powershell -File scripts/build-msix.ps1 -Version <X.Y.Z>` (`-SelfSigned` für lokale Tests; Ergebnis in `artifacts/`) |
 | Prüfen (alles) / Testreste abräumen | `powershell -File scripts/check.ps1` (`-Filter <Name>`, `-SkipE2E`; ohne `Audio`/`Live`) / `powershell -File scripts/clean-test.ps1` |
 
 - Integration: main, merge

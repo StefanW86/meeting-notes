@@ -1,0 +1,65 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Probelauf ohne Veröffentlichung (Version 0.0.0)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      STORE_TENANT_ID: ${{ secrets.STORE_TENANT_ID }}
+      STORE_CLIENT_ID: ${{ secrets.STORE_CLIENT_ID }}
+      STORE_CLIENT_SECRET: ${{ secrets.STORE_CLIENT_SECRET }}
+      STORE_SELLER_ID: ${{ secrets.STORE_SELLER_ID }}
+      STORE_PRODUCT_ID: ${{ vars.STORE_PRODUCT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Fehlende Store-Zugangsdaten melden
+        id: store
+        shell: pwsh
+        run: |
+          $missing = 'STORE_TENANT_ID', 'STORE_CLIENT_ID', 'STORE_CLIENT_SECRET', 'STORE_SELLER_ID', 'STORE_PRODUCT_ID' |
+            Where-Object { -not (Get-Item -Path "Env:$_" -ErrorAction SilentlyContinue).Value }
+          $ready = $missing.Count -eq 0 -and '${{ inputs.dry_run }}' -ne 'true'
+          if ($missing.Count -gt 0) {
+            Write-Host "::warning::Keine Veröffentlichung, es fehlen: $($missing -join ', ')"
+          } elseif (-not $ready) {
+            Write-Host '::notice::Probelauf, keine Veröffentlichung.'
+          }
+          "ready=$($ready.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+      - name: Prüfen (ohne E2E)
+        run: powershell -File scripts/check.ps1 -SkipE2E
+      - name: MSIX bauen
+        shell: pwsh
+        run: |
+          $version = if ('${{ github.ref_type }}' -eq 'tag') { '${{ github.ref_name }}'.TrimStart('v') } else { '0.0.0' }
+          & scripts/build-msix.ps1 -Version $version `
+            -IdentityName '${{ vars.STORE_IDENTITY_NAME }}' `
+            -Publisher '${{ vars.STORE_PUBLISHER }}' `
+            -PublisherDisplayName '${{ vars.STORE_PUBLISHER_DISPLAY_NAME }}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: msix
+          path: artifacts/*.msixupload
+      - uses: microsoft/microsoft-store-apppublisher@v1.4
+        if: steps.store.outputs.ready == 'true'
+      - name: Im Store veröffentlichen
+        if: steps.store.outputs.ready == 'true'
+        shell: pwsh
+        run: |
+          msstore reconfigure --tenantId $env:STORE_TENANT_ID --sellerId $env:STORE_SELLER_ID --clientId $env:STORE_CLIENT_ID --clientSecret $env:STORE_CLIENT_SECRET
+          $upload = (Get-ChildItem -Path artifacts -Filter '*.msixupload').FullName
+          msstore publish src/MeetingAssist.App -i $upload -id $env:STORE_PRODUCT_ID
