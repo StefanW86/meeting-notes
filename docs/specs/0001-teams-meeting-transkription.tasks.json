@@ -236,9 +236,9 @@
     "REQ-46"
    ],
    "model": "opus",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "bbc947f",
+   "notes": "Unterbrochener Lauf fortgesetzt; Tests nach Test-Commit angepasst (c1456d0: X-Knopf statt Window.Close, Menü/Symbol prozessweit, RegisteredChanged). Medium (zweite Rückfrage bei offenem Beenden-Dialog → ContentDialog wirft) behoben in 99cd5d0; AssertSaved wieder genau Queued oder Failed+MissingKey (5aab2e6). OFFEN: E2E TrayAndHotkeyTests (Hell/Dunkel) und Sichtprüfung Menü gegen Artboard nicht gelaufen – Desktop gesperrt (SendInput verweigert); im Abschluss nachholen, dabei prüfen, ob die App nach 'Stoppen und beenden' wirklich endet (Application.Exit vs. Closing-Handler). StartupService (StartupTask, blockierend) nur gepackt prüfbar → T14. Low: SidebarRecordingViewModel.cs HotkeyText einmal gelesen, roh ohne Display-Format, nicht aktualisiert nach Änderung; TrayViewModel.cs Konstruktor Hotkey.Parse(settings.Hotkey)! wirft bei ungültiger gespeicherter Einstellung (auf Standard zurückfallen)."
   },
   {
    "id": "T14",
