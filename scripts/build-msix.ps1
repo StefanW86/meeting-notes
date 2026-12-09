@@ -9,11 +9,11 @@
 .PARAMETER Version
     Version X.Y.Z; the package version becomes X.Y.Z.0.
 .PARAMETER IdentityName
-    Identity name from the Partner Center. Defaults to the manifest placeholder.
+    Identity name from the Partner Center. Defaults to the value in the manifest.
 .PARAMETER Publisher
-    Publisher (CN=...) from the Partner Center. Defaults to the manifest placeholder.
+    Publisher (CN=...) from the Partner Center. Defaults to the value in the manifest.
 .PARAMETER PublisherDisplayName
-    Publisher display name from the Partner Center. Defaults to the manifest placeholder.
+    Publisher display name from the Partner Center. Defaults to the value in the manifest.
 .PARAMETER SelfSigned
     Also creates a test-signed .msix and its certificate.
 .EXAMPLE
