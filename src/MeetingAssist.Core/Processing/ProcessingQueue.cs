@@ -8,10 +8,17 @@ namespace MeetingAssist.Core.Processing;
 
 /// <summary>Picks the next due meeting from the database (oldest first) and processes one at a time.</summary>
 public sealed class ProcessingQueue(
-    MeetingProcessor processor, IMeetingRepository meetings, IApiKeyStore apiKeys, TimeProvider time, string profileFolder)
+    MeetingProcessor processor,
+    IMeetingRepository meetings,
+    IApiKeyStore apiKeys,
+    TimeProvider time,
+    string profileFolder,
+    Func<long?> recordingMeetingId)
     : IProcessingQueue, IAsyncDisposable
 {
     private const long MinRecordingMs = 1000;
+
+    private readonly Func<long?> _recordingMeetingId = recordingMeetingId;
 
     private readonly SemaphoreSlim _wake = new(0);
     private readonly CancellationTokenSource _stopping = new();

@@ -77,6 +77,24 @@ public sealed class ProcessingStartTests : ProcessingTestBase
     }
 
     [TestMethod]
+    public async Task RecordingThatIsRunningNowIsNotTouchedByRecovery()
+    {
+        var running = AddMeeting(Start, Me(1000, 2000));
+        Meetings.SetStatus(running, MeetingStatus.Recording);
+        var crashed = AddMeeting(Start.AddHours(1), Me(1000, 2000));
+        Meetings.SetStatus(crashed, MeetingStatus.Recording);
+        AnswerTranscription("Eins");
+        AnswerSummary("ok");
+
+        await StartQueueAsync(recordingMeetingId: running);
+
+        await WaitForStatus(crashed, MeetingStatus.Done);
+        Assert.AreEqual(MeetingStatus.Recording, Meeting(running).Status);
+        Assert.AreEqual(0, Meeting(running).DurationMs);
+        Assert.IsTrue(Directory.Exists(AudioFolder(running)));
+    }
+
+    [TestMethod]
     public async Task RecoveryThatFailsFailsOnlyThatMeetingAndTheOthersAreProcessed()
     {
         var broken = AddMeeting(Start, Me(1000, 2000));

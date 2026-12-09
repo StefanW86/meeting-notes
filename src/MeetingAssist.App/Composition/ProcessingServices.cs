@@ -30,7 +30,8 @@ public static class ProcessingServices
                 sp.GetRequiredService<IMeetingRepository>(),
                 sp.GetRequiredService<IApiKeyStore>(),
                 sp.GetRequiredService<TimeProvider>(),
-                sp.GetRequiredService<AppEnvironment>().ProfileFolder);
+                sp.GetRequiredService<AppEnvironment>().ProfileFolder,
+                () => sp.GetRequiredService<RecordingService>().Current?.MeetingId);
             sp.GetRequiredService<RecordingService>().RecordingStopped += (_, meetingId) => queue.Enqueue(meetingId);
             return queue;
         });
