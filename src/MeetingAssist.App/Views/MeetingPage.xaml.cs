@@ -10,7 +10,13 @@ namespace MeetingAssist.App.Views;
 
 public sealed partial class MeetingPage : Page
 {
-    public MeetingPage() => InitializeComponent();
+    private readonly TappedEventHandler _lineTapped;
+
+    public MeetingPage()
+    {
+        _lineTapped = OnLineTapped;
+        InitializeComponent();
+    }
 
     public MeetingViewModel ViewModel { get; private set; } = null!;
 
@@ -55,8 +61,13 @@ public sealed partial class MeetingPage : Page
     }
 
     // Selectable text marks Tapped as handled; a plain click must still select the section, a drag to select must not.
-    private void OnLineLoaded(object sender, RoutedEventArgs e) =>
-        ((UIElement)sender).AddHandler(TappedEvent, new TappedEventHandler(OnLineTapped), handledEventsToo: true);
+    // Loaded fires again when the repeater reuses the element: replace the handler instead of adding another.
+    private void OnLineLoaded(object sender, RoutedEventArgs e)
+    {
+        var line = (UIElement)sender;
+        line.RemoveHandler(TappedEvent, _lineTapped);
+        line.AddHandler(TappedEvent, _lineTapped, handledEventsToo: true);
+    }
 
     private void OnLineTapped(object sender, TappedRoutedEventArgs e) => ViewModel.Audio.Select((long)((FrameworkElement)sender).Tag);
 
