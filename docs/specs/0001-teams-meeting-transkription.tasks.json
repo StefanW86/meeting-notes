@@ -250,9 +250,9 @@
     "REQ-50"
    ],
    "model": "sonnet",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "4cbe026",
+   "notes": "msixupload selbst als Zip gebaut (Store-Container-Task scheitert unter dotnet-CLI); Inhalt im Review geprüft (genau ein .msix im Root), Annahme durch den Store unbelegt. Medium behoben (6d39788): Veröffentlichung nur bei Tags, dry_run entfernt; Secrets nur an den nötigen Schritten; Identity-Werte Pflicht; Kontextwerte über env. CI: MediaPlayerOpensTheFileAndSeeks scheitert auf windows-latest (MediaFailed, Runner ohne Audiogerät) → Kategorie Audio. OFFEN für Abnahme: release.yml-Probelauf (workflow_dispatch) und echte Veröffentlichung; Installation des -SelfSigned-Pakets inkl. Autostart (StartupTask); Platzhalter <Kontakt> in docs/datenschutz.md, Store-Variablen und -Secrets vom Nutzer. Low: StorePackageTests prüft build-msix.ps1 nicht am Ergebnis (Version/Capabilities im entpackten MSIX); make-logos.ps1 zeichnet logo.svg per GDI+ nach (bei Logo-Änderung beide angleichen)."
   }
  ],
  "closing": {
