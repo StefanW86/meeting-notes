@@ -80,6 +80,11 @@ public sealed partial class SidebarRecordingViewModel : ObservableObject
     [RelayCommand]
     private async Task StopAsync()
     {
+        if (!_service.IsRecording || _service.IsStopping)
+        {
+            return;
+        }
+
         try
         {
             var meeting = await _service.StopAsync();

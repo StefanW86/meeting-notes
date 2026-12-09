@@ -17,6 +17,7 @@ public sealed class RecordingService(
 {
     private IRecordingSession? _session;
     private bool _starting;
+    private Task<Meeting>? _stopping;
 
     public event EventHandler? RecordingStarted;
 
@@ -31,6 +32,8 @@ public sealed class RecordingService(
     public RecordingInfo? Current { get; private set; }
 
     public bool IsRecording => Current is not null;
+
+    public bool IsStopping => _stopping is { IsCompleted: false };
 
     public TimeSpan Elapsed => _session?.Elapsed ?? TimeSpan.Zero;
 
@@ -86,8 +89,10 @@ public sealed class RecordingService(
         return RecordingStartResult.Started;
     }
 
-    /// <summary>Ends both tracks, stores duration and status "Queued". On an error the recording ends anyway, the meeting becomes "Failed" and the error is rethrown.</summary>
-    public async Task<Meeting> StopAsync()
+    /// <summary>Ends both tracks, stores duration and status "Queued". On an error the recording ends anyway, the meeting becomes "Failed" and the error is rethrown. A second call while stopping returns the first stop.</summary>
+    public Task<Meeting> StopAsync() => IsStopping ? _stopping! : _stopping = StopSessionAsync();
+
+    private async Task<Meeting> StopSessionAsync()
     {
         var session = _session ?? throw new InvalidOperationException("No recording is running.");
         var id = Current!.MeetingId;
