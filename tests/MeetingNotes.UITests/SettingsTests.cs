@@ -114,4 +114,26 @@ public sealed class SettingsTests
         Assert.AreEqual("Mindestens Strg, Alt oder Umschalt und eine weitere Taste.", NameOf(app.Element("HotkeyError").FindFirstDescendant(cf => cf.ByAutomationId("Message"))!));
         Assert.AreEqual("Strg + Umschalt + F9", TextOf(app, "HotkeyBox"));
     }
+
+    [TestMethod]
+    public void WithoutMeetingsTheSettingsCanBeLeftByBackButtonEscAndTheSettingsButton()
+    {
+        using var profile = TestProfile.Create();
+        using var app = AppDriver.Launch(profile);
+        app.Element("EmptyState");
+
+        OpenSettings(app);
+        UiActions.ClickWhenSettled(app.Element("SettingsBackButton"));
+        app.Element("EmptyState");
+
+        OpenSettings(app);
+        Keyboard.Type(VirtualKeyShort.ESCAPE);
+        app.Element("EmptyState");
+
+        OpenSettings(app);
+        Assert.IsTrue(app.Element("SettingsButton").AsToggleButton().IsToggled);
+        UiActions.ClickWhenSettled(app.Element("SettingsButton"));
+        app.Element("EmptyState");
+        Assert.IsFalse(app.Element("SettingsButton").AsToggleButton().IsToggled);
+    }
 }
