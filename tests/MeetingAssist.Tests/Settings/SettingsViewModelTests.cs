@@ -137,6 +137,17 @@ public sealed class SettingsViewModelTests : MeetingsTestBase
     }
 
     [TestMethod]
+    public void MissingMicrophoneIsListedWithItsStoredName()
+    {
+        Settings.MicrophoneDeviceId = "mic-gone";
+        Settings.MicrophoneDeviceName = "USB-Mikrofon";
+
+        var viewModel = Create();
+
+        Assert.AreEqual("USB-Mikrofon (nicht verbunden)", viewModel.SelectedMicrophone.Name);
+    }
+
+    [TestMethod]
     public void ChosenMicrophoneIsStored()
     {
         var viewModel = Create();
@@ -146,6 +157,7 @@ public sealed class SettingsViewModelTests : MeetingsTestBase
         viewModel.SelectedMicrophone = viewModel.Microphones.Single(microphone => microphone.Name == "Headset");
 
         Assert.AreEqual("mic-1", Settings.MicrophoneDeviceId);
+        Assert.AreEqual("Headset", Settings.MicrophoneDeviceName);
     }
 
     [TestMethod]
