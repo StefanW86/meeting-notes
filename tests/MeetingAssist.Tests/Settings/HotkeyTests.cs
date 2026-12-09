@@ -26,6 +26,11 @@ public sealed class HotkeyTests
     [TestMethod]
     [DataRow("Strg+Umschalt+F9", "Ctrl+Shift+F9", "Strg + Umschalt + F9")]
     [DataRow("Win+Y", "Win+Y", "Windows + Y")]
+    [DataRow("Ctrl+NumberPad0", "Ctrl+NUMBERPAD0", "Strg + Ziffernblock 0")]
+    [DataRow("Alt+Left", "Alt+LEFT", "Alt + Pfeil links")]
+    [DataRow("Alt+Down", "Alt+DOWN", "Alt + Pfeil unten")]
+    [DataRow("Ctrl+Space", "Ctrl+SPACE", "Strg + Leertaste")]
+    [DataRow("Ctrl+PageUp", "Ctrl+PAGEUP", "Strg + Bild auf")]
     public void ModifiersWithOneKeyAreValid(string text, string stored, string display)
     {
         var hotkey = Hotkey.Parse(text)!;
