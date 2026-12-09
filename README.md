@@ -1,10 +1,10 @@
-# MeetingAssist
+# Meeting Notes
 
 Windows-11-App (x64): nimmt Mikrofon und Teams-Ton auf, transkribiert über OpenAI und fasst das Gespräch zusammen. Daten bleiben lokal; es wird ein eigener OpenAI-Schlüssel benötigt. Spec: `docs/specs/0001-teams-meeting-transkription.md`.
 
 ## Installation
 
-Aus dem Microsoft Store: nach „MeetingAssist“ suchen und installieren. Danach in den Einstellungen den OpenAI-Schlüssel eintragen.
+Aus dem Microsoft Store: nach „Meeting Notes“ suchen und installieren. Danach in den Einstellungen den OpenAI-Schlüssel eintragen.
 
 ## Entwicklung
 
@@ -12,8 +12,8 @@ Voraussetzung: .NET 10 SDK, Windows 11.
 
 | Zweck | Befehl |
 |---|---|
-| Wiederherstellen / Starten | `dotnet restore` / `dotnet run --project src/MeetingAssist.App` |
-| Alle Tests | `dotnet test --project tests/MeetingAssist.Tests --no-progress` |
+| Wiederherstellen / Starten | `dotnet restore` / `dotnet run --project src/MeetingNotes.App` |
+| Alle Tests | `dotnet test --project tests/MeetingNotes.Tests --no-progress` |
 | Lint / Typecheck | `dotnet format --verify-no-changes` / `dotnet build -warnaserror` |
 | Alles prüfen | `powershell -File scripts/check.ps1` (`-SkipE2E` ohne Oberflächentests) |
 | Store-Paket bauen | `powershell -File scripts/build-msix.ps1 -Version 1.0.0` (Ergebnis in `artifacts/`; `-SelfSigned` für ein testsigniertes `.msix`) |

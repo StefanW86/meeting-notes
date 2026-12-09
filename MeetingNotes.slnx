@@ -1,0 +1,15 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/MeetingNotes.App/MeetingNotes.App.csproj" />
+    <Project Path="src/MeetingNotes.Core/MeetingNotes.Core.csproj" />
+    <Project Path="src/MeetingNotes.Platform/MeetingNotes.Platform.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MeetingNotes.TestSupport/MeetingNotes.TestSupport.csproj" />
+    <Project Path="tests/MeetingNotes.Tests/MeetingNotes.Tests.csproj" />
+    <Project Path="tests/MeetingNotes.UITests/MeetingNotes.UITests.csproj" />
+  </Folder>
+</Solution>

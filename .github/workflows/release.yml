@@ -69,4 +69,4 @@ jobs:
         run: |
           msstore reconfigure --tenantId $env:STORE_TENANT_ID --sellerId $env:STORE_SELLER_ID --clientId $env:STORE_CLIENT_ID --clientSecret $env:STORE_CLIENT_SECRET
           $upload = (Get-ChildItem -Path artifacts -Filter '*.msixupload').FullName
-          msstore publish src/MeetingAssist.App -i $upload -id $env:STORE_PRODUCT_ID
+          msstore publish src/MeetingNotes.App -i $upload -id $env:STORE_PRODUCT_ID

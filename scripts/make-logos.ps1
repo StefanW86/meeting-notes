@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Renders the Store logos in src/MeetingAssist.App/Assets from the geometry of logo.svg.
+    Renders the Store logos in src/MeetingNotes.App/Assets from the geometry of logo.svg.
 .DESCRIPTION
     No SVG rasterizer is installed on the build machine, so the shapes of logo.svg are drawn with GDI+.
     Keep both in step when the logo changes. The PNG files are committed; run this script only after a change.
@@ -16,7 +16,7 @@ param()
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
-$assets = Join-Path -Path (Split-Path -Path $PSScriptRoot -Parent) -ChildPath 'src\MeetingAssist.App\Assets'
+$assets = Join-Path -Path (Split-Path -Path $PSScriptRoot -Parent) -ChildPath 'src\MeetingNotes.App\Assets'
 
 function New-Logo {
     param([string]$Name, [int]$Width, [int]$Height)
