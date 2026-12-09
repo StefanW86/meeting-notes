@@ -184,7 +184,7 @@ public sealed class AppDriver : IDisposable
             throw new InvalidOperationException("Repository root not found.");
         }
 
-        var exe = Path.Combine(root.FullName, @"src\MeetingAssist.App\bin\Debug\net10.0-windows10.0.26100.0\win-x64\MeetingAssist.App.exe");
+        var exe = Path.Combine(root.FullName, @"bin\MeetingAssist.App\Debug\net10.0-windows10.0.26100.0\win-x64\MeetingAssist.App.exe");
         return File.Exists(exe) ? exe : throw new FileNotFoundException("App not built.", exe);
     }
 }
