@@ -53,6 +53,17 @@ public sealed class AppEnvironmentTests
     }
 
     [TestMethod]
+    [DataRow("99")]
+    [DataRow("1")]
+    [DataRow("Sepia")]
+    public void ThemeVariableWithAnythingElseFollowsSystem(string value)
+    {
+        var environment = AppEnvironment.Read(name => name == "MEETINGASSIST_THEME" ? value : null, null);
+
+        Assert.IsNull(environment.Theme);
+    }
+
+    [TestMethod]
     public void WithoutThemeVariableFollowsSystem()
     {
         var environment = AppEnvironment.Read(_ => null, null);

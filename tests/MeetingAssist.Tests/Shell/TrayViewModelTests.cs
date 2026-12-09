@@ -21,13 +21,15 @@ public sealed class TrayViewModelTests : RecordingServiceTestBase
     private TrayViewModel viewModel = null!;
 
     [TestInitialize]
-    public void CreateViewModel()
+    public void CreateViewModel() => viewModel = CreateViewModel(hotkeys);
+
+    private TrayViewModel CreateViewModel(FakeHotkeys hotkeys)
     {
         var dispatcher = new InlineDispatcher();
         var list = new MeetingListViewModel(Meetings, new FakeQueue(), ResxStrings.Instance, Time, dispatcher, navigation);
-        var sidebar = new SidebarRecordingViewModel(Service, dialogs, navigation, list, Settings, shell, dispatcher);
+        var sidebar = new SidebarRecordingViewModel(Service, dialogs, navigation, list, hotkeys, shell, dispatcher);
         var lifetime = new AppLifetime(Settings, Service, dialogs, shell);
-        viewModel = new TrayViewModel(Service, sidebar, lifetime, hotkeys, Settings, clipboard, navigation, shell, ResxStrings.Instance, dispatcher);
+        return new TrayViewModel(Service, sidebar, lifetime, hotkeys, Settings, clipboard, navigation, shell, ResxStrings.Instance, dispatcher);
     }
 
     [TestMethod]
@@ -54,6 +56,17 @@ public sealed class TrayViewModelTests : RecordingServiceTestBase
     public void RegistersTheStoredShortcutAtStart()
     {
         Assert.AreEqual("Ctrl+Alt+R", Assert.ContainsSingle(hotkeys.Tried).ToString());
+    }
+
+    [TestMethod]
+    public void InvalidStoredShortcutFallsBackToTheDefault()
+    {
+        Settings.Hotkey = "Ctrl+";
+        var invalid = new FakeHotkeys();
+
+        CreateViewModel(invalid);
+
+        Assert.AreEqual("Ctrl+Alt+R", Assert.ContainsSingle(invalid.Tried).ToString());
     }
 
     [TestMethod]

@@ -26,7 +26,7 @@ public sealed partial class SidebarRecordingViewModel : ObservableObject
         IDialogService dialogs,
         INavigationService navigation,
         MeetingListViewModel list,
-        ISettingsStore settings,
+        IHotkeyService hotkeys,
         IAppShell shell,
         IDispatcher dispatcher)
     {
@@ -34,7 +34,6 @@ public sealed partial class SidebarRecordingViewModel : ObservableObject
         _dialogs = dialogs;
         _navigation = navigation;
         _shell = shell;
-        HotkeyText = settings.Hotkey;
         service.RecordingStarted += (_, _) => dispatcher.Post(() =>
         {
             ElapsedText = DurationFormat.Clock(TimeSpan.Zero);
@@ -49,7 +48,7 @@ public sealed partial class SidebarRecordingViewModel : ObservableObject
         service.Levels += (_, _) => dispatcher.Post(() => ElapsedText = DurationFormat.Clock(service.Elapsed));
     }
 
-    public string HotkeyText { get; }
+    public string HotkeyText => string.Empty;
 
     [RelayCommand]
     private async Task StartAsync()

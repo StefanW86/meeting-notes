@@ -2,7 +2,9 @@ using MeetingAssist.Core.Meetings;
 using MeetingAssist.Core.Model;
 using MeetingAssist.Core.Navigation;
 using MeetingAssist.Core.Recording;
+using MeetingAssist.Core.Settings;
 using MeetingAssist.Tests.Meetings;
+using MeetingAssist.Tests.Settings;
 using MeetingAssist.Tests.Shell;
 
 namespace MeetingAssist.Tests.Recording;
@@ -12,6 +14,7 @@ public sealed class SidebarRecordingViewModelTests : RecordingServiceTestBase
 {
     private readonly FakeDialogs dialogs = new();
     private readonly FakeNavigation navigation = new();
+    private readonly FakeHotkeys hotkeys = new();
     private MeetingListViewModel list = null!;
     private SidebarRecordingViewModel viewModel = null!;
 
@@ -19,7 +22,7 @@ public sealed class SidebarRecordingViewModelTests : RecordingServiceTestBase
     public void CreateViewModel()
     {
         list = new MeetingListViewModel(Meetings, new FakeQueue(), ResxStrings.Instance, Time, new InlineDispatcher(), navigation);
-        viewModel = new SidebarRecordingViewModel(Service, dialogs, navigation, list, Settings, new FakeShell(), new InlineDispatcher());
+        viewModel = new SidebarRecordingViewModel(Service, dialogs, navigation, list, hotkeys, new FakeShell(), new InlineDispatcher());
     }
 
     [TestMethod]
@@ -141,8 +144,15 @@ public sealed class SidebarRecordingViewModelTests : RecordingServiceTestBase
     }
 
     [TestMethod]
-    public void ShowsHotkeyOfTheSettings()
+    public void ShowsTheRegisteredHotkeyAndFollowsChanges()
     {
-        Assert.AreEqual("Ctrl+Alt+R", viewModel.HotkeyText);
+        var changed = new List<string?>();
+        viewModel.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        Assert.AreEqual("Strg + Alt + R", viewModel.HotkeyText);
+
+        hotkeys.TryRegister(Hotkey.Parse("Ctrl+Shift+F9")!);
+
+        Assert.Contains(nameof(SidebarRecordingViewModel.HotkeyText), changed);
+        Assert.AreEqual("Strg + Umschalt + F9", viewModel.HotkeyText);
     }
 }
