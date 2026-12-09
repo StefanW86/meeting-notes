@@ -80,6 +80,7 @@ public sealed class ProcessingStartTests : ProcessingTestBase
     public async Task RecordingThatIsRunningNowIsNotTouchedByRecovery()
     {
         var running = AddMeeting(Start, Me(1000, 2000));
+        Meetings.SetDuration(running, 0);
         Meetings.SetStatus(running, MeetingStatus.Recording);
         var crashed = AddMeeting(Start.AddHours(1), Me(1000, 2000));
         Meetings.SetStatus(crashed, MeetingStatus.Recording);

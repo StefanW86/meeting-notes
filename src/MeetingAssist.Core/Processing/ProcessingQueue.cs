@@ -18,8 +18,6 @@ public sealed class ProcessingQueue(
 {
     private const long MinRecordingMs = 1000;
 
-    private readonly Func<long?> _recordingMeetingId = recordingMeetingId;
-
     private readonly SemaphoreSlim _wake = new(0);
     private readonly CancellationTokenSource _stopping = new();
     private readonly Lock _lock = new();
@@ -94,7 +92,9 @@ public sealed class ProcessingQueue(
         var folders = ListAudioFolders();
         var all = meetings.List();
         RemoveOrphanedAudio(folders, all);
-        foreach (var meeting in all)
+        // The shortcut works before the recovery has run: a recording started meanwhile is not an interrupted one.
+        var recording = recordingMeetingId();
+        foreach (var meeting in all.Where(meeting => meeting.Id != recording))
         {
             try
             {

@@ -46,7 +46,6 @@ public partial class App : Application
     protected override async void OnLaunched(LaunchActivatedEventArgs args)
     {
         var window = _services.GetRequiredService<MainWindow>();
-        _services.GetRequiredService<TrayIcon>();
         var instance = AppInstance.GetCurrent();
         // A second start hands its activation over to this instance.
         instance.Activated += (_, _) => window.DispatcherQueue.TryEnqueue(_services.GetRequiredService<IAppShell>().ShowWindow);
@@ -56,7 +55,9 @@ public partial class App : Application
             window.Activate();
         }
 
+        // Recovery first: the tray icon registers the shortcut that starts recordings.
         await _services.GetRequiredService<IProcessingQueue>().StartAsync();
+        _services.GetRequiredService<TrayIcon>();
         _services.GetRequiredService<AudioRetentionService>().Start();
         _services.GetRequiredService<MeetingListViewModel>().ShowFirst();
     }
