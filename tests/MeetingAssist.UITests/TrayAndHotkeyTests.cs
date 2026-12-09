@@ -127,9 +127,11 @@ public sealed class TrayAndHotkeyTests
 
     private static void AssertSaved(TestProfile profile)
     {
-        // Stopping stores "Queued"; processing picks the meeting up at once and, without a key, fails at the first request.
+        // Stopping stores "Queued" (RecordingServiceTests); processing picks the meeting up at once. The test tones hold no
+        // speech, so it may already be Done; without a key, a request would fail with MissingKey.
         var meeting = UiActions.Meetings(profile).Single();
-        Assert.IsTrue(meeting.Status == MeetingStatus.Queued || meeting is { Status: MeetingStatus.Failed, Error: ProcessingError.MissingKey }, meeting.Status.ToString());
+        Assert.AreNotEqual(MeetingStatus.Recording, meeting.Status);
+        Assert.IsTrue(meeting.Status != MeetingStatus.Failed || meeting.Error == ProcessingError.MissingKey, meeting.Error.ToString());
         Assert.IsGreaterThanOrEqualTo(2000, meeting.DurationMs);
         Assert.IsTrue(UiActions.HasAudio(Path.Combine(profile.Folder, "audio", meeting.Id.ToString())));
     }
