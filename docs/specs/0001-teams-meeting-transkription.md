@@ -1,6 +1,6 @@
 # 0001 – Spec: Teams-Meetings lokal aufnehmen, transkribieren und zusammenfassen
 
-- **Status:** In Progress · **Datum:** 2026-12-08
+- **Status:** Done · **Datum:** 2026-12-08
 - **Quelle:** [Plan 0001](../plans/0001-teams-meeting-transkription.md) · **Fortschritt:** [tasks.json](0001-teams-meeting-transkription.tasks.json)
 - **Größe:** groß (14 Aufgaben, 3 Schichten, neues Projekt, > 800 Zeilen, externe Integration) → Orchestrator + Subagenten
 - **Umsetzung:** Skill `stefan:implement` (TDD, Reviews, Abschluss), Branch `feature/0001-teams-meeting-transkription`
