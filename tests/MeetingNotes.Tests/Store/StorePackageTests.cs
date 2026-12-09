@@ -39,6 +39,17 @@ public sealed class StorePackageTests
     }
 
     [TestMethod]
+    public void Manifest_carries_the_partner_center_identity()
+    {
+        var manifest = Manifest();
+        var identity = Descendants(manifest, "Identity").First();
+
+        Assert.AreEqual("StefanWendrich.meeting-notes", (string?)identity.Attribute("Name"));
+        Assert.AreEqual("CN=E1C64AE3-6557-4B03-9B72-9599D8A81A65", (string?)identity.Attribute("Publisher"));
+        Assert.AreEqual("Stefan Wendrich", Descendants(manifest, "PublisherDisplayName").First().Value);
+    }
+
+    [TestMethod]
     public void Manifest_declares_disabled_startup_task()
     {
         var task = Descendants(Manifest(), "StartupTask").Single();
