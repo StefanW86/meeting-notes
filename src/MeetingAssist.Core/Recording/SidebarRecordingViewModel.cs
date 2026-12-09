@@ -13,12 +13,13 @@ public sealed partial class SidebarRecordingViewModel : ObservableObject
     private readonly RecordingService _service;
     private readonly IDialogService _dialogs;
     private readonly INavigationService _navigation;
+    private readonly IAppShell _shell;
 
     [ObservableProperty]
     public partial bool IsRecording { get; private set; }
 
     [ObservableProperty]
-    public partial string ElapsedText { get; private set; } = Format(TimeSpan.Zero);
+    public partial string ElapsedText { get; private set; } = DurationFormat.Clock(TimeSpan.Zero);
 
     public SidebarRecordingViewModel(
         RecordingService service,
@@ -32,10 +33,11 @@ public sealed partial class SidebarRecordingViewModel : ObservableObject
         _service = service;
         _dialogs = dialogs;
         _navigation = navigation;
+        _shell = shell;
         HotkeyText = settings.Hotkey;
         service.RecordingStarted += (_, _) => dispatcher.Post(() =>
         {
-            ElapsedText = Format(TimeSpan.Zero);
+            ElapsedText = DurationFormat.Clock(TimeSpan.Zero);
             IsRecording = true;
         });
         service.RecordingStopped += (_, _) => dispatcher.Post(() =>
@@ -44,7 +46,7 @@ public sealed partial class SidebarRecordingViewModel : ObservableObject
             list.Refresh();
         });
         // The level report ticks about ten times per second, which keeps the elapsed time current.
-        service.Levels += (_, _) => dispatcher.Post(() => ElapsedText = Format(service.Elapsed));
+        service.Levels += (_, _) => dispatcher.Post(() => ElapsedText = DurationFormat.Clock(service.Elapsed));
     }
 
     public string HotkeyText { get; }
@@ -61,7 +63,14 @@ public sealed partial class SidebarRecordingViewModel : ObservableObject
                 return;
             }
 
-            if (result == RecordingStartResult.AlreadyRecording || !await _dialogs.ShowStartFailedAsync(result))
+            if (result == RecordingStartResult.AlreadyRecording)
+            {
+                return;
+            }
+
+            // Started by the shortcut or the tray menu, the window may be hidden.
+            _shell.ShowWindow();
+            if (!await _dialogs.ShowStartFailedAsync(result))
             {
                 return;
             }
@@ -78,9 +87,8 @@ public sealed partial class SidebarRecordingViewModel : ObservableObject
         }
         catch (Exception)
         {
+            _shell.ShowWindow();
             await _dialogs.ShowStopFailedAsync();
         }
     }
-
-    private static string Format(TimeSpan elapsed) => $"{(int)elapsed.TotalHours:00}:{elapsed.Minutes:00}:{elapsed.Seconds:00}";
 }

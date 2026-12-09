@@ -1,5 +1,7 @@
 using MeetingAssist.App.Composition;
+using MeetingAssist.App.Tray;
 using MeetingAssist.Core;
+using MeetingAssist.Core.Abstractions;
 using MeetingAssist.Core.Audio;
 using MeetingAssist.Core.Meetings;
 using MeetingAssist.Core.Navigation;
@@ -7,6 +9,7 @@ using MeetingAssist.Core.Processing;
 using MeetingAssist.Platform;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
+using Microsoft.Windows.AppLifecycle;
 
 namespace MeetingAssist.App;
 
@@ -42,7 +45,17 @@ public partial class App : Application
 
     protected override async void OnLaunched(LaunchActivatedEventArgs args)
     {
-        _services.GetRequiredService<MainWindow>().Activate();
+        var window = _services.GetRequiredService<MainWindow>();
+        _services.GetRequiredService<TrayIcon>();
+        var instance = AppInstance.GetCurrent();
+        // A second start hands its activation over to this instance.
+        instance.Activated += (_, _) => window.DispatcherQueue.TryEnqueue(_services.GetRequiredService<IAppShell>().ShowWindow);
+        // Started with Windows, the app waits in the notification area.
+        if (instance.GetActivatedEventArgs().Kind != ExtendedActivationKind.StartupTask)
+        {
+            window.Activate();
+        }
+
         await _services.GetRequiredService<IProcessingQueue>().StartAsync();
         _services.GetRequiredService<AudioRetentionService>().Start();
         _services.GetRequiredService<MeetingListViewModel>().ShowFirst();

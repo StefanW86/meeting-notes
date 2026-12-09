@@ -4,6 +4,7 @@ using MeetingAssist.Core.Meetings;
 using MeetingAssist.Core.Model;
 using MeetingAssist.Core.Navigation;
 using MeetingAssist.Core.Search;
+using MeetingAssist.Core.Shell;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
@@ -39,6 +40,14 @@ public sealed partial class MainWindow : Window
         var presenter = (OverlappedPresenter)AppWindow.Presenter;
         presenter.PreferredMinimumWidth = (int)(900 * scale);
         presenter.PreferredMinimumHeight = (int)(600 * scale);
+
+        // X and Alt+F4 hide the window or exit, as the settings say.
+        var lifetime = App.Services.GetRequiredService<AppLifetime>();
+        AppWindow.Closing += async (_, e) =>
+        {
+            e.Cancel = true;
+            await lifetime.CloseWindowAsync();
+        };
     }
 
     public SearchViewModel Search { get; }

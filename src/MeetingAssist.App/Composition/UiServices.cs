@@ -1,7 +1,9 @@
+using MeetingAssist.App.Tray;
 using MeetingAssist.Core.Abstractions;
 using MeetingAssist.Core.Meetings;
 using MeetingAssist.Core.Search;
 using MeetingAssist.Core.Settings;
+using MeetingAssist.Core.Shell;
 using MeetingAssist.Platform;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Dispatching;
@@ -18,7 +20,11 @@ public static class UiServices
         .AddSingleton<SearchViewModel>()
         .AddSingleton<MissingKeyViewModel>()
         .AddSingleton<IHotkeyService, HotkeyService>()
-        .AddSingleton<IStartupService, NoStartupService>()
+        .AddSingleton<IStartupService, StartupService>()
+        .AddSingleton<IAppShell>(sp => new WindowShell(sp.GetRequiredService<MainWindow>, sp.GetRequiredService<TrayIcon>, sp.GetRequiredService<IStrings>()))
+        .AddSingleton<AppLifetime>()
+        .AddSingleton<TrayViewModel>()
+        .AddSingleton<TrayIcon>()
         .AddTransient<SettingsViewModel>()
         .AddSingleton<IFileSaveDialog>(sp => new FileSaveDialog(() => sp.GetRequiredService<MainWindow>()))
         .AddSingleton<IDialogService>(sp => new DialogService(() => sp.GetRequiredService<MainWindow>().Content.XamlRoot));

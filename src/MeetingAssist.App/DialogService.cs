@@ -78,6 +78,21 @@ public sealed class DialogService(Func<XamlRoot> xamlRoot) : IDialogService
         return await dialog.ShowAsync() == ContentDialogResult.Primary;
     }
 
+    public async Task<bool> ConfirmStopAndExitAsync()
+    {
+        var resources = new ResourceLoader();
+        var dialog = new ContentDialog
+        {
+            XamlRoot = xamlRoot(),
+            Title = resources.GetString("ConfirmExitDialog_Title"),
+            PrimaryButtonText = resources.GetString("DialogStopAndExit"),
+            CloseButtonText = resources.GetString("DialogCancel"),
+            DefaultButton = ContentDialogButton.Close,
+        };
+        AutomationProperties.SetAutomationId(dialog, "ConfirmExitDialog");
+        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+    }
+
     public async Task<bool> ConfirmDiscardChangesAsync()
     {
         var resources = new ResourceLoader();

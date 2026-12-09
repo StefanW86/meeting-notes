@@ -534,4 +534,34 @@
   <data name="AppVersion" xml:space="preserve">
     <value>Version {0}</value>
   </data>
+  <data name="TrayToolTipRecording" xml:space="preserve">
+    <value>Aufnahme läuft · {0}</value>
+  </data>
+  <data name="TrayStopRecordingText" xml:space="preserve">
+    <value>Aufnahme stoppen · {0}</value>
+  </data>
+  <data name="TrayStartRecording.Text" xml:space="preserve">
+    <value>Aufnahme starten</value>
+  </data>
+  <data name="TrayCopyConsent.Text" xml:space="preserve">
+    <value>Einwilligungshinweis kopieren</value>
+  </data>
+  <data name="TrayOpen.Text" xml:space="preserve">
+    <value>MeetingAssist öffnen</value>
+  </data>
+  <data name="TraySettings.Text" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="TrayExit.Text" xml:space="preserve">
+    <value>Beenden</value>
+  </data>
+  <data name="TrayNotice" xml:space="preserve">
+    <value>MeetingAssist läuft im Infobereich weiter.</value>
+  </data>
+  <data name="ConfirmExitDialog_Title" xml:space="preserve">
+    <value>Aufnahme stoppen und beenden?</value>
+  </data>
+  <data name="DialogStopAndExit" xml:space="preserve">
+    <value>Stoppen und beenden</value>
+  </data>
 </root>

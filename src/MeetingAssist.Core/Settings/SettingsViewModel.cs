@@ -56,6 +56,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         _selectedMicrophone = options.Single(option => option.Id == storedId);
 
         HotkeyDisplay = (Hotkey.Parse(settings.Hotkey) ?? Hotkey.Parse(SettingsDefaults.Hotkey)!).Display;
+        HotkeyError = hotkeys.Registered is null ? strings.Get("HotkeyInUse") : string.Empty;
 
         RetentionOptions = SettingsDefaults.AllowedRetentionDays.Select(days => new RetentionOption(days, strings.Format("RetentionDays", days))).ToList();
         _selectedRetention = RetentionOptions.Single(option => option.Days == settings.AudioRetentionDays);
@@ -237,7 +238,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         {
             HotkeyError = _strings.Get("HotkeyTooFewKeys");
         }
-        else if (hotkey.ToString() != _settings.Hotkey && _hotkeys.TryRegister(hotkey) == HotkeyRegistration.InUse)
+        else if (hotkey != _hotkeys.Registered && _hotkeys.TryRegister(hotkey) == HotkeyRegistration.InUse)
         {
             HotkeyError = _strings.Get("HotkeyInUse");
         }

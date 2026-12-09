@@ -8,6 +8,8 @@ public interface IHotkeyService
     /// <summary>Raised on the UI thread.</summary>
     event EventHandler? Pressed;
 
+    event EventHandler? RegisteredChanged;
+
     /// <summary>The shortcut that is registered now, or null.</summary>
     Hotkey? Registered { get; }
 
