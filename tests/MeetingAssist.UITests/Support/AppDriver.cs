@@ -45,7 +45,7 @@ public sealed class AppDriver : IDisposable
 
     public bool HasExited => _process.HasExited;
 
-    public bool IsWindowVisible => IsWindowVisibleNative(_handle);
+    public bool IsWindowVisible => IsVisible(_handle);
 
     public AutomationElement Desktop => _automation.GetDesktop();
 
@@ -85,7 +85,7 @@ public sealed class AppDriver : IDisposable
     /// <summary>An element in any window of the app, such as the menu of the notification area icon.</summary>
     public AutomationElement ElementInAnyWindow(string automationId) =>
         Retry.WhileNull(
-            () => _application.GetAllTopLevelWindows(_automation)
+            () => Desktop.FindAllChildren(cf => cf.ByProcessId(_process.Id))
                 .Select(window => window.FindFirstDescendant(cf => cf.ByAutomationId(automationId)))
                 .FirstOrDefault(element => element is not null),
             TimeSpan.FromSeconds(10)).Result
@@ -166,7 +166,7 @@ public sealed class AppDriver : IDisposable
     }
 
     [DllImport("user32.dll", EntryPoint = "IsWindowVisible")]
-    private static extern bool IsWindowVisibleNative(IntPtr hwnd);
+    public static extern bool IsVisible(IntPtr hwnd);
 
     [DllImport("user32.dll")]
     private static extern bool PostMessage(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam);

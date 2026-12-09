@@ -24,7 +24,7 @@ public sealed class TrayAndHotkeyTests
         var env = Env(audio);
         using var app = AppDriver.Launch(profile, env);
 
-        app.Window.Close();
+        app.Element("Close").Click();
         Assert.IsTrue(Wait(() => !app.IsWindowVisible));
         Assert.IsFalse(app.HasExited);
 
@@ -55,7 +55,7 @@ public sealed class TrayAndHotkeyTests
         app.Element("StartRecordingButton").Click();
         app.Element("StopRecordingButton");
 
-        app.Window.Close();
+        app.Element("Close").Click();
         app.Element("ConfirmExitDialog");
         UiActions.ClickWhenSettled(app.Window.FindFirstDescendant(cf => cf.ByName("Abbrechen"))!);
         Assert.IsTrue(Wait(() => app.Window.FindFirstDescendant(cf => cf.ByAutomationId("ConfirmExitDialog")) is null));
@@ -64,7 +64,7 @@ public sealed class TrayAndHotkeyTests
         Assert.AreEqual(MeetingStatus.Recording, UiActions.Meetings(profile).Single().Status);
         app.Element("StopRecordingButton");
 
-        app.Window.Close();
+        app.Element("Close").Click();
         app.Element("ConfirmExitDialog");
         UiActions.ClickWhenSettled(app.Window.FindFirstDescendant(cf => cf.ByName("Stoppen und beenden"))!);
 
@@ -78,14 +78,14 @@ public sealed class TrayAndHotkeyTests
         using var profile = TestProfile.Create();
         using var audio = Audio();
         using var app = AppDriver.Launch(profile, Env(audio));
-        app.Window.Close();
+        app.Element("Close").Click();
         Assert.IsTrue(Wait(() => !app.IsWindowVisible));
 
         TrayIcon(app).RightClick();
         UiActions.ClickWhenSettled(app.ElementInAnyWindow("TrayStartRecording"));
         Assert.IsTrue(Wait(() => UiActions.Meetings(profile).SingleOrDefault()?.Status == MeetingStatus.Recording));
 
-        TrayIcon(app).Click();
+        TrayIcon(app, "Aufnahme läuft · 00:00:").Click();
         Assert.IsTrue(Wait(() => app.IsWindowVisible));
         app.Element("StopRecordingButton");
     }
@@ -101,32 +101,36 @@ public sealed class TrayAndHotkeyTests
         Assert.IsFalse(app.Element("StartWithWindowsSwitch").IsEnabled);
     }
 
-    /// <summary>The icon in the taskbar, or, when Windows hides it, in the overflow.</summary>
-    private static AutomationElement TrayIcon(AppDriver app)
+    /// <summary>The icon in the taskbar, or, when Windows hides it, in the overflow (opened if needed).</summary>
+    /// <param name="name">Part of the icon's name: Windows puts the app name before the tooltip.</param>
+    private static AutomationElement TrayIcon(AppDriver app, string name = "MeetingAssist")
     {
         var taskbar = app.Desktop.FindFirstChild(cf => cf.ByClassName("Shell_TrayWnd"))!;
-        var icon = FindIcon(taskbar);
-        if (icon is not null)
+        AutomationElement? Visible() =>
+            FindIcon(taskbar, name) ?? app.Desktop.FindAllChildren(cf => cf.ByClassName("TopLevelWindowForOverflowXamlIsland"))
+                .Where(overflow => AppDriver.IsVisible(overflow.Properties.NativeWindowHandle.Value))
+                .Select(overflow => FindIcon(overflow, name))
+                .FirstOrDefault(icon => icon is not null);
+        if (Visible() is { } icon)
         {
             return icon;
         }
 
         taskbar.FindFirstDescendant(cf => cf.ByClassName("SystemTray.NormalButton").And(cf.ByAutomationId("SystemTrayIcon")))!.Click();
-        var found = FlaUI.Core.Tools.Retry.WhileNull(
-            () => FindIcon(app.Desktop.FindFirstChild(cf => cf.ByClassName("TopLevelWindowForOverflowXamlIsland"))),
-            TimeSpan.FromSeconds(5)).Result;
-        return found ?? throw new InvalidOperationException("Icon not found in the notification area.");
+        return FlaUI.Core.Tools.Retry.WhileNull(Visible, TimeSpan.FromSeconds(5)).Result
+            ?? throw new InvalidOperationException("Icon not found in the notification area.");
     }
 
-    private static AutomationElement? FindIcon(AutomationElement? container) =>
-        container?.FindAllDescendants(cf => cf.ByAutomationId("NotifyItemIcon").And(cf.ByControlType(ControlType.Button)))
-            .FirstOrDefault(button => button.Name.Trim() == "MeetingAssist");
+    private static AutomationElement? FindIcon(AutomationElement container, string name) =>
+        container.FindAllDescendants(cf => cf.ByAutomationId("NotifyItemIcon").And(cf.ByControlType(ControlType.Button)))
+            .FirstOrDefault(button => button.Properties.Name.ValueOrDefault?.Contains(name, StringComparison.Ordinal) ?? false);
 
     private static void AssertSaved(TestProfile profile)
     {
-        // Processing picks the meeting up at once; without a key it fails right away.
+        // Stopping stores "Queued"; processing picks the meeting up at once and, without a key, fails at the first request.
         var meeting = UiActions.Meetings(profile).Single();
-        Assert.IsTrue(meeting.Status == MeetingStatus.Queued || meeting is { Status: MeetingStatus.Failed, Error: ProcessingError.MissingKey }, meeting.Status.ToString());
+        Assert.AreNotEqual(MeetingStatus.Recording, meeting.Status);
+        Assert.IsTrue(meeting.Status != MeetingStatus.Failed || meeting.Error == ProcessingError.MissingKey, meeting.Error.ToString());
         Assert.IsGreaterThanOrEqualTo(2000, meeting.DurationMs);
         Assert.IsTrue(UiActions.HasAudio(Path.Combine(profile.Folder, "audio", meeting.Id.ToString())));
     }

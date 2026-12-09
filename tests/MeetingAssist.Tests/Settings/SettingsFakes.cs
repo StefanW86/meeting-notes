@@ -8,6 +8,8 @@ internal sealed class FakeHotkeys : IHotkeyService
 {
     public event EventHandler? Pressed;
 
+    public event EventHandler? RegisteredChanged;
+
     public HotkeyRegistration Answer { get; set; } = HotkeyRegistration.Registered;
 
     public List<Hotkey> Tried { get; } = [];
@@ -20,12 +22,17 @@ internal sealed class FakeHotkeys : IHotkeyService
         if (Answer == HotkeyRegistration.Registered)
         {
             Registered = hotkey;
+            RegisteredChanged?.Invoke(this, EventArgs.Empty);
         }
 
         return Answer;
     }
 
-    public void Unregister() => Registered = null;
+    public void Unregister()
+    {
+        Registered = null;
+        RegisteredChanged?.Invoke(this, EventArgs.Empty);
+    }
 
     public void RaisePressed() => Pressed?.Invoke(this, EventArgs.Empty);
 }

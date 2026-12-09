@@ -2,6 +2,7 @@ using MeetingAssist.Core.Meetings;
 using MeetingAssist.Core.Model;
 using MeetingAssist.Core.Navigation;
 using MeetingAssist.Core.Recording;
+using MeetingAssist.Core.Settings;
 using MeetingAssist.Core.Shell;
 using MeetingAssist.Tests.Meetings;
 using MeetingAssist.Tests.Recording;
@@ -35,6 +36,18 @@ public sealed class TrayViewModelTests : RecordingServiceTestBase
         Assert.IsFalse(viewModel.IsRecording);
         Assert.AreEqual("MeetingAssist", viewModel.ToolTip);
         Assert.AreEqual("Strg + Alt + R", viewModel.HotkeyText);
+    }
+
+    [TestMethod]
+    public void ShortcutChangedInTheSettingsShowsInTheMenu()
+    {
+        var changed = new List<string?>();
+        viewModel.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        hotkeys.TryRegister(Hotkey.Parse("Ctrl+Shift+F9")!);
+
+        Assert.Contains(nameof(TrayViewModel.HotkeyText), changed);
+        Assert.AreEqual("Strg + Umschalt + F9", viewModel.HotkeyText);
     }
 
     [TestMethod]

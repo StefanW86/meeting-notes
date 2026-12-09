@@ -4,8 +4,9 @@ using MeetingAssist.Platform;
 
 namespace MeetingAssist.Tests.Shell;
 
-/// <summary>Registers real global shortcuts; the combinations are exotic so they do not clash with the installed app.</summary>
+/// <summary>Registers real global shortcuts; the combinations are exotic so they do not clash with the installed app. The tests share them, so they run one after another.</summary>
 [TestClass]
+[DoNotParallelize]
 public sealed class HotkeyServiceTests
 {
     private static readonly Hotkey F11 = Hotkey.Parse("Ctrl+Alt+Shift+F11")!;
