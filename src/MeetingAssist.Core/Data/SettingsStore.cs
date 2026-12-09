@@ -10,6 +10,12 @@ public sealed class SettingsStore(Database database) : ISettingsStore
         set => Write(nameof(MicrophoneDeviceId), value);
     }
 
+    public string MicrophoneDeviceName
+    {
+        get => Read(nameof(MicrophoneDeviceName)) ?? string.Empty;
+        set => Write(nameof(MicrophoneDeviceName), value);
+    }
+
     public string Hotkey
     {
         get => Read(nameof(Hotkey)) ?? SettingsDefaults.Hotkey;

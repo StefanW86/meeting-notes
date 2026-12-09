@@ -4,6 +4,9 @@ public interface ISettingsStore
 {
     string MicrophoneDeviceId { get; set; }
 
+    /// <summary>The name of the chosen microphone as it was shown, for when the device is not connected; empty for the default.</summary>
+    string MicrophoneDeviceName { get; set; }
+
     string Hotkey { get; set; }
 
     /// <exception cref="ArgumentOutOfRangeException">The value is not one of <see cref="SettingsDefaults.AllowedRetentionDays"/>.</exception>

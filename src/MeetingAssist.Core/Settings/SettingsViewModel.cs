@@ -48,7 +48,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         var storedId = settings.MicrophoneDeviceId;
         if (storedId.Length > 0 && options.All(option => option.Id != storedId))
         {
-            _missingMicrophone = new MicrophoneOption(storedId, strings.Format("MicrophoneNotConnected", storedId));
+            _missingMicrophone = new MicrophoneOption(storedId, strings.Format("MicrophoneNotConnected", settings.MicrophoneDeviceName is { Length: > 0 } name ? name : storedId));
             options.Add(_missingMicrophone);
         }
 
@@ -110,6 +110,11 @@ public sealed partial class SettingsViewModel : ObservableObject
             }
 
             _settings.MicrophoneDeviceId = value.Id;
+            if (value != _missingMicrophone)
+            {
+                _settings.MicrophoneDeviceName = value.Id.Length > 0 ? value.Name : string.Empty;
+            }
+
             OnPropertyChanged(nameof(IsMicrophoneMissing));
         }
     }
