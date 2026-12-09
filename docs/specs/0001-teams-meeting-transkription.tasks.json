@@ -257,6 +257,6 @@
  ],
  "closing": {
   "status": "todo",
-  "notes": ""
+  "notes": "Stand 2026-12-09 (HEAD 72b756e): Diät (d30b399), Security-Review ohne Befund, Code-Review medium: 3 wichtige Befunde (zweiter ContentDialog, doppelter Stopp, Wiederherstellung fasst startende Aufnahme an) und gebündelte Lows behoben und nachgeprüft. Grün: check.ps1 -SkipE2E im Arbeitsverzeichnis und im frischen Clone, build-msix.ps1 im Clone, CI auf GitHub. OFFEN (Desktop gesperrt): UI-Walk aller User Stories Hell/Dunkel; gesamte E2E-Suite beide Themes inkl. TrayAndHotkeyTests (T13) und Prozessende nach 'Stoppen und beenden'. Entscheidungen für den Bericht: SettingsDefaults.cs Standardtexte im Code statt Resources.resw (CLAUDE.md); OEM-Tasten als Kürzel nicht registrierbar (neues Speicherformat nötig); T12 Kartentexte weichen vom Artboard ab; RecordingSession: Datei bleibt liegen, wenn zweiter Writer-Konstruktor wirft; ActiveMeetingId ohne volatile (Restfenster). Für Abnahme: Teams-Meeting mit Ton, Installation -SelfSigned-Paket inkl. Autostart, release.yml-Probelauf, Store-Variablen/Secrets und <Kontakt> in docs/datenschutz.md."
  }
 }
