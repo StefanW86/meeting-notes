@@ -5,11 +5,12 @@
     xmlns:app="using:MeetingNotes.App"
     xmlns:controls="using:MeetingNotes.App.Controls"
     xmlns:meetings="using:MeetingNotes.Core.Meetings">
+  <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto">
   <Grid Padding="28,24,28,28" RowSpacing="20" ColumnSpacing="20">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
-      <RowDefinition Height="*" />
-      <RowDefinition x:Name="TranscriptRow" Height="*" />
+      <RowDefinition x:Name="CardsRow" Height="Auto" />
+      <RowDefinition x:Name="TranscriptRow" Height="Auto" />
     </Grid.RowDefinitions>
     <Grid.ColumnDefinitions>
       <ColumnDefinition x:Name="CardsColumn" Width="*" />
@@ -23,6 +24,10 @@
             <AdaptiveTrigger MinWindowWidth="1000" />
           </VisualState.StateTriggers>
           <VisualState.Setters>
+            <Setter Target="PageScroller.VerticalScrollBarVisibility" Value="Disabled" />
+            <Setter Target="CardsScroller.VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Target="CardsRow.Height" Value="*" />
+            <Setter Target="TranscriptPane.Height" Value="NaN" />
             <Setter Target="CardsColumn.Width" Value="360" />
             <Setter Target="TranscriptColumn.Width" Value="*" />
             <Setter Target="TranscriptRow.Height" Value="0" />
@@ -57,7 +62,7 @@
       </StackPanel>
     </StackPanel>
 
-    <ScrollViewer Grid.Row="1">
+    <ScrollViewer x:Name="CardsScroller" Grid.Row="1" VerticalScrollBarVisibility="Disabled">
       <StackPanel Spacing="20">
         <InfoBar
             Severity="Informational"
@@ -210,6 +215,7 @@
     <Border
         x:Name="TranscriptPane"
         Grid.Row="2"
+        Height="420"
         Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
         BorderThickness="1"
@@ -303,4 +309,5 @@
       </Grid>
     </Border>
   </Grid>
+  </ScrollViewer>
 </Page>

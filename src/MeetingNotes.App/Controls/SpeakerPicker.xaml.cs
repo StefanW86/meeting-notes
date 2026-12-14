@@ -16,6 +16,8 @@ public sealed partial class SpeakerPicker : UserControl
     {
         InitializeComponent();
         Loaded += (_, _) => NameBox.Focus(FocusState.Programmatic);
+        // The box lists nothing for an empty field until the user types; the names should be there when the field gets the focus.
+        NameBox.GotFocus += (_, _) => NameBox.IsSuggestionListOpen = true;
     }
 
     public SpeakerPickerViewModel ViewModel

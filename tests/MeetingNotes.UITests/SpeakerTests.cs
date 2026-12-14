@@ -52,7 +52,7 @@ public sealed class SpeakerTests
 
         var suggestion = Retry.WhileNull(() => app.Window.FindFirstDescendant(cf => cf.ByName("Anna Beispiel")), TimeSpan.FromSeconds(5)).Result;
         Assert.IsNotNull(suggestion, "The list of names is not shown.");
-        suggestion.Click();
+        UiActions.ClickWhenSettled(suggestion);
         Assert.IsTrue(Retry.WhileFalse(() => app.Element($"SegmentSpeaker_{id}").Name == "Anna Beispiel", TimeSpan.FromSeconds(5)).Success);
     }
 

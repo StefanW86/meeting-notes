@@ -44,7 +44,7 @@ public sealed class ParticipantTests
         var id = line.AutomationId["Segment_".Length..];
         Assert.AreEqual("Anna Beispiel?", app.Element($"SegmentSpeaker_{id}").Name);
 
-        app.Element($"ConfirmSpeaker_{id}").Click();
+        UiActions.ScrollAndClick(app.Element($"ConfirmSpeaker_{id}"));
 
         Assert.IsTrue(Retry.WhileFalse(() => app.Element($"SegmentSpeaker_{id}").Name == "Anna Beispiel", TimeSpan.FromSeconds(5)).Success);
         app.Element("StopRecordingButton").Click();
@@ -90,12 +90,12 @@ public sealed class ParticipantTests
             ["MEETINGNOTES_TARGET_PROCESS"] = Process.GetCurrentProcess().ProcessName,
         });
         app.Element("StartRecordingButton").Click();
-        app.Element("ParticipantNameBox").Click();
+        UiActions.ScrollAndClick(app.Element("ParticipantNameBox"));
         Keyboard.Type("Clara");
         Keyboard.Type(VirtualKeyShort.ENTER);
-        Assert.IsNotNull(Retry.WhileNull(() => app.Element("ParticipantsList").FindFirstDescendant(cf => cf.ByName("Clara")), TimeSpan.FromSeconds(5)).Result);
+        app.Element("RemoveParticipant_Clara");
 
-        app.Element("ParticipantNameBox").Click();
+        UiActions.ScrollAndClick(app.Element("ParticipantNameBox"));
         Keyboard.Type("Clara");
         Keyboard.Type(VirtualKeyShort.ENTER);
 

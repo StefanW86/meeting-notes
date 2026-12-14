@@ -33,5 +33,11 @@ public sealed partial class ParticipantsView : UserControl
     {
         ViewModel!.NewName = args.QueryText;
         ViewModel.AddCommand.Execute(null);
+        if (ViewModel.Error is not null)
+        {
+            // The card can sit below the visible part of the page, where the user would not see why nothing was added.
+            ErrorText.UpdateLayout();
+            ErrorText.StartBringIntoView();
+        }
     }
 }

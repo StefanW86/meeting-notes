@@ -140,7 +140,7 @@ public sealed class RecordingTests
         var line = FlaUI.Core.Tools.Retry.WhileNull(() => app.Element("LiveTranscript").FindFirstDescendant(cf => cf.ByName(Sentence)), TimeSpan.FromSeconds(20)).Result;
         Assert.IsNotNull(line, "The sentence did not appear in the live transcript.");
         var speaker = $"SegmentSpeaker_{line.AutomationId["Segment_".Length..]}";
-        app.Element(speaker).Click();
+        UiActions.ScrollAndClick(app.Element(speaker));
         app.Element("SpeakerNameBox");
         Keyboard.Type("Anna Beispiel");
         Keyboard.Type(FlaUI.Core.WindowsAPI.VirtualKeyShort.ENTER);

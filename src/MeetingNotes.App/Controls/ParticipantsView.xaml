@@ -48,6 +48,7 @@
         QuerySubmitted="OnQuerySubmitted"
         AutomationProperties.AutomationId="ParticipantNameBox" />
     <TextBlock
+        x:Name="ErrorText"
         Foreground="{ThemeResource SystemFillColorCriticalBrush}"
         TextWrapping="Wrap"
         Text="{x:Bind ViewModel.Error, Mode=OneWay}"

@@ -188,6 +188,7 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
         LevelOthers = 0;
         MeTrackFailed = false;
         OthersTrackFailed = false;
+        ShowStopCountdown();
         Participants = new ParticipantsViewModel(info.MeetingId, _participants, _persons, _strings);
         Lines.Clear();
         RefreshTranscript();

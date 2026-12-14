@@ -91,7 +91,7 @@
     <value>Das eingestellte Mikrofon wurde nicht gefunden. Es wird das Standardgerät verwendet.</value>
   </data>
   <data name="AfterStopInfoBar.Message" xml:space="preserve">
-    <value>Transkript und Zusammenfassung entstehen nach dem Stoppen. Die Aufnahme verändert den Ton im Meeting nicht.</value>
+    <value>Das Transkript entsteht schon während der Aufnahme, die Zusammenfassung nach dem Stoppen. Die Aufnahme verändert den Ton im Meeting nicht.</value>
   </data>
   <data name="LiveTranscriptHeading.Text" xml:space="preserve">
     <value>Live-Transkript</value>
