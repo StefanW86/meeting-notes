@@ -34,6 +34,7 @@ public partial class App : Application
             .AddDataServices()
             .AddRecordingServices()
             .AddSegmentationServices()
+            .AddSpeakerServices()
             .AddOpenAiServices()
             .AddProcessingServices()
             .AddAudioServices()
