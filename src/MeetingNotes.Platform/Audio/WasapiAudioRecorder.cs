@@ -17,13 +17,10 @@ public sealed class WasapiAudioRecorder(AudioDevices devices) : IAudioRecorder
             {
                 var microphone = devices.OpenMicrophone(target.MicrophoneDeviceId, out var usedFallback);
                 var me = new WasapiSource(new WasapiRecorderBuilder().WithDevice(microphone).WithSharedMode().WithFormat(WasapiSource.Format).Build(), microphone);
-                WasapiRecorder others;
+                IAudioSource others;
                 try
                 {
-                    others = await new WasapiRecorderBuilder()
-                        .WithProcessLoopback((uint)target.ProcessId, ProcessLoopbackMode.IncludeTargetProcessTree)
-                        .WithFormat(WasapiSource.Format)
-                        .BuildAsync();
+                    others = await OpenOthersAsync(target.ProcessId);
                 }
                 catch
                 {
@@ -32,7 +29,7 @@ public sealed class WasapiAudioRecorder(AudioDevices devices) : IAudioRecorder
                 }
 
                 // Start owns both sources from here on and disposes them when it fails.
-                return (IRecordingSession)RecordingSession.Start(process, folder, me, new WasapiSource(others, null), usedFallback);
+                return (IRecordingSession)RecordingSession.Start(process, folder, me, others, usedFallback);
             });
         }
         catch
@@ -41,4 +38,12 @@ public sealed class WasapiAudioRecorder(AudioDevices devices) : IAudioRecorder
             throw;
         }
     }
+
+    internal static async Task<IAudioSource> OpenOthersAsync(int processId) =>
+        new WasapiSource(
+            await new WasapiRecorderBuilder()
+                .WithProcessLoopback((uint)processId, ProcessLoopbackMode.IncludeTargetProcessTree)
+                .WithFormat(WasapiSource.Format)
+                .BuildAsync(),
+            null);
 }
