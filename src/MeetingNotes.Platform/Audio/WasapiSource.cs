@@ -4,8 +4,8 @@ using NAudio.Wave;
 
 namespace MeetingNotes.Platform.Audio;
 
-/// <param name="device">The capture endpoint, disposed with the source; null for process loopback.</param>
-internal sealed class WasapiSource(WasapiRecorder recorder, MMDevice? device) : IAudioSource
+/// <param name="device">The endpoint, disposed with the source.</param>
+internal sealed class WasapiSource(WasapiRecorder recorder, MMDevice device) : IAudioSource
 {
     public static readonly WaveFormat Format = new(16000, 16, 1);
 
@@ -32,6 +32,6 @@ internal sealed class WasapiSource(WasapiRecorder recorder, MMDevice? device) : 
     public void Dispose()
     {
         recorder.Dispose();
-        device?.Dispose();
+        device.Dispose();
     }
 }

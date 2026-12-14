@@ -4,7 +4,7 @@ using NAudio.Wave;
 
 namespace MeetingNotes.Platform.Audio;
 
-/// <summary>Records the microphone and the target process tree (process loopback), both in shared mode.</summary>
+/// <summary>Records the microphone and the output device of the target process (loopback), both in shared mode.</summary>
 public sealed class WasapiAudioRecorder(AudioDevices devices) : IAudioRecorder
 {
     public async Task<IRecordingSession> StartAsync(RecordingTarget target, string folder)
@@ -13,14 +13,14 @@ public sealed class WasapiAudioRecorder(AudioDevices devices) : IAudioRecorder
         try
         {
             // Activation and capture fail on STA threads such as the UI thread.
-            return await Task.Run(async () =>
+            return await Task.Run(() =>
             {
                 var microphone = devices.OpenMicrophone(target.MicrophoneDeviceId, out var usedFallback);
                 var me = new WasapiSource(new WasapiRecorderBuilder().WithDevice(microphone).WithSharedMode().WithFormat(WasapiSource.Format).Build(), microphone);
                 IAudioSource others;
                 try
                 {
-                    others = await OpenOthersAsync(target.ProcessId);
+                    others = OpenOthers(target.ProcessId);
                 }
                 catch
                 {
@@ -39,11 +39,23 @@ public sealed class WasapiAudioRecorder(AudioDevices devices) : IAudioRecorder
         }
     }
 
-    internal static async Task<IAudioSource> OpenOthersAsync(int processId) =>
-        new WasapiSource(
-            await new WasapiRecorderBuilder()
-                .WithProcessLoopback((uint)processId, ProcessLoopbackMode.IncludeTargetProcessTree)
-                .WithFormat(WasapiSource.Format)
-                .BuildAsync(),
-            null);
+    /// <summary>
+    /// Everything played on the target's output device: process loopback delivers silence for
+    /// communications streams, which is how Teams plays calls.
+    /// </summary>
+    internal static IAudioSource OpenOthers(int processId)
+    {
+        var device = AudioDevices.OpenOutput(processId);
+        try
+        {
+            return new WasapiSource(
+                new WasapiRecorderBuilder().WithDevice(device).WithLoopbackCapture().WithSharedMode().WithFormat(WasapiSource.Format).Build(),
+                device);
+        }
+        catch
+        {
+            device.Dispose();
+            throw;
+        }
+    }
 }

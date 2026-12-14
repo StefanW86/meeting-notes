@@ -26,7 +26,7 @@ public sealed class OthersSourceTests
         await Task.Delay(TimeSpan.FromSeconds(1));
 
         var samples = new List<float>();
-        using (var source = await WasapiAudioRecorder.OpenOthersAsync(Environment.ProcessId))
+        using (var source = WasapiAudioRecorder.OpenOthers(Environment.ProcessId))
         {
             source.Start(
                 (pcm, _) =>
