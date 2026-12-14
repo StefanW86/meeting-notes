@@ -24,8 +24,12 @@ internal static partial class TeamsWindowReader
     private static readonly Regex Roster = new("Teilnehmer|Participants|People|Personen", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex Tiles = new("Galerie|Gallery|Kacheln|Tiles", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
-    // Addition after the name that marks the person who is speaking right now.
-    private static readonly Regex Speaking = new("^(spricht|speaking|is speaking)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    // Comma-separated additions after the name; only these are cut off, so a comma in the name itself stays.
+    private const string SpeakingPattern = "spricht|speaking|is speaking";
+    private static readonly Regex Speaking = new($"^({SpeakingPattern})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex Addition = new(
+        $"^({SpeakingPattern}|organisator|organizer|präsentator|presenter|referent|gast|guest|extern|external|stumm|stummgeschaltet|muted|unmuted)",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     public static TeamsMeetingSnapshot Read(IEnumerable<UiNode> windows)
     {
@@ -48,7 +52,12 @@ internal static partial class TeamsWindowReader
 
     private static IEnumerable<UiNode> Descendants(UiNode node) => node.Children.SelectMany(Descendants).Prepend(node);
 
-    private static string NameOf(string label) => TrailingGroups().Replace(label.Split(',')[0], string.Empty).Trim();
+    private static string NameOf(string label)
+    {
+        var parts = label.Split(',').Select(part => part.Trim()).ToList();
+        var name = parts.Take(1).Concat(parts.Skip(1).Where(part => !Addition.IsMatch(part)));
+        return TrailingGroups().Replace(string.Join(", ", name), string.Empty).Trim();
+    }
 
     private static bool IsSpeaking(string label) => label.Split(',').Skip(1).Any(part => Speaking.IsMatch(part.Trim()));
 

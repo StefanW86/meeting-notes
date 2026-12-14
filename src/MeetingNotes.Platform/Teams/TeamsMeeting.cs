@@ -46,21 +46,23 @@ public sealed class TeamsMeeting : ITeamsMeeting
         }
     }
 
-    /// <returns>The window trees, or none if reading fails or takes longer than the timeout; a read still hanging is not started again.</returns>
+    /// <returns>The window trees, or none if reading fails or takes longer than the timeout; a read still running is waited for, not started again, and a late result is delivered by the next call.</returns>
     private IReadOnlyList<UiNode> ReadWindows(HashSet<int> processes)
     {
         try
         {
-            if (pendingRead is { IsCompleted: false })
+            var read = pendingRead ??= Task.Run(() => windows.ReadWindows(processes));
+            if (!read.Wait(WindowTimeout))
             {
                 return [];
             }
 
-            pendingRead = Task.Run(() => windows.ReadWindows(processes));
-            return pendingRead.Wait(WindowTimeout) ? pendingRead.Result : [];
+            pendingRead = null;
+            return read.Result;
         }
         catch (Exception)
         {
+            pendingRead = null;
             return [];
         }
     }
