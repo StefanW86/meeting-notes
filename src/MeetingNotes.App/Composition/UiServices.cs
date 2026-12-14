@@ -5,6 +5,7 @@ using MeetingNotes.Core.People;
 using MeetingNotes.Core.Search;
 using MeetingNotes.Core.Settings;
 using MeetingNotes.Core.Shell;
+using MeetingNotes.Core.Teams;
 using MeetingNotes.Platform;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Dispatching;
