@@ -1,8 +1,10 @@
 using MeetingNotes.Core.Abstractions;
+using MeetingNotes.Core.Model;
 using MeetingNotes.Core.Recording;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.Windows.ApplicationModel.Resources;
 
 namespace MeetingNotes.App;
@@ -122,6 +124,69 @@ public sealed class DialogService(Func<XamlRoot> xamlRoot) : IDialogService
             DefaultButton = ContentDialogButton.Close,
         };
         AutomationProperties.SetAutomationId(dialog, "DiscardChangesDialog");
+        return await ShowOneAtATimeAsync(dialog) == ContentDialogResult.Primary;
+    }
+
+    public async Task<string?> AskPersonNameAsync(string currentName, Func<string, string?> validate)
+    {
+        var resources = new ResourceLoader();
+        var box = new TextBox { Text = currentName };
+        AutomationProperties.SetAutomationId(box, "PersonNameBox");
+        box.SelectAll();
+        var error = new TextBlock { Foreground = (Brush)Application.Current.Resources["SystemFillColorCriticalBrush"], Visibility = Visibility.Collapsed };
+        AutomationProperties.SetAutomationId(error, "PersonNameError");
+        var dialog = new ContentDialog
+        {
+            XamlRoot = xamlRoot(),
+            Title = resources.GetString("RenamePersonDialog_Title"),
+            Content = new StackPanel { Spacing = 8, Children = { box, error } },
+            PrimaryButtonText = resources.GetString("DialogSave"),
+            CloseButtonText = resources.GetString("DialogCancel"),
+            DefaultButton = ContentDialogButton.Primary,
+        };
+        dialog.PrimaryButtonClick += (_, e) =>
+        {
+            error.Text = validate(box.Text) ?? string.Empty;
+            error.Visibility = error.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+            e.Cancel = error.Text.Length > 0;
+        };
+        AutomationProperties.SetAutomationId(dialog, "RenamePersonDialog");
+        return await ShowOneAtATimeAsync(dialog) == ContentDialogResult.Primary ? box.Text.Trim() : null;
+    }
+
+    public async Task<long?> ChooseMergeTargetAsync(string name, IReadOnlyList<Person> candidates)
+    {
+        var resources = new ResourceLoader();
+        var box = new ComboBox { ItemsSource = candidates, DisplayMemberPath = nameof(Person.Name), HorizontalAlignment = HorizontalAlignment.Stretch };
+        AutomationProperties.SetAutomationId(box, "MergeTargetBox");
+        var dialog = new ContentDialog
+        {
+            XamlRoot = xamlRoot(),
+            Title = resources.GetString("MergePersonDialog_Title"),
+            Content = new StackPanel { Spacing = 8, Children = { new TextBlock { Text = string.Format(resources.GetString("MergePersonDialog_Content"), name) }, box } },
+            PrimaryButtonText = resources.GetString("DialogMerge"),
+            CloseButtonText = resources.GetString("DialogCancel"),
+            IsPrimaryButtonEnabled = false,
+            DefaultButton = ContentDialogButton.Close,
+        };
+        box.SelectionChanged += (_, _) => dialog.IsPrimaryButtonEnabled = box.SelectedItem is not null;
+        AutomationProperties.SetAutomationId(dialog, "MergePersonDialog");
+        return await ShowOneAtATimeAsync(dialog) == ContentDialogResult.Primary ? ((Person)box.SelectedItem).Id : null;
+    }
+
+    public async Task<bool> ConfirmDeletePersonAsync(string name)
+    {
+        var resources = new ResourceLoader();
+        var dialog = new ContentDialog
+        {
+            XamlRoot = xamlRoot(),
+            Title = resources.GetString("DeletePersonDialog_Title"),
+            Content = string.Format(resources.GetString("DeletePersonDialog_Content"), name),
+            PrimaryButtonText = resources.GetString("DialogDelete"),
+            CloseButtonText = resources.GetString("DialogCancel"),
+            DefaultButton = ContentDialogButton.Close,
+        };
+        AutomationProperties.SetAutomationId(dialog, "ConfirmDeletePersonDialog");
         return await ShowOneAtATimeAsync(dialog) == ContentDialogResult.Primary;
     }
 }

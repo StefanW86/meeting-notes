@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using MeetingNotes.App.Views;
 using MeetingNotes.Core.Meetings;
 using MeetingNotes.Core.Model;
+using MeetingNotes.Core.Navigation;
 using MeetingNotes.Core.Search;
 using MeetingNotes.Core.Settings;
 using MeetingNotes.Core.Shell;
@@ -54,6 +55,9 @@ public sealed partial class MainWindow : Window
     public SearchViewModel Search { get; }
 
     public SettingsNavigation Settings { get; }
+
+    private void OnPeopleClick(object sender, RoutedEventArgs e) =>
+        App.Services.GetRequiredService<INavigationService>().NavigateTo(NavigationTarget.People);
 
     // The box handles Esc itself (closing its suggestions) and marks it as handled.
     private void OnSearchBoxLoaded(object sender, RoutedEventArgs e) =>

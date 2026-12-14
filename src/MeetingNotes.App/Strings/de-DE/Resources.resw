@@ -618,4 +618,64 @@
   <data name="DialogStopAndExit" xml:space="preserve">
     <value>Stoppen und beenden</value>
   </data>
+  <data name="PeopleButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Personen</value>
+  </data>
+  <data name="PeopleButtonText.Text" xml:space="preserve">
+    <value>Personen</value>
+  </data>
+  <data name="PeopleHeading.Text" xml:space="preserve">
+    <value>Personen</value>
+  </data>
+  <data name="PeopleEmpty.Text" xml:space="preserve">
+    <value>Noch keine Personen. Klicke im Transkript auf einen Sprecher, um ihn einer Person zuzuordnen; sie wird dann in späteren Meetings erkannt.</value>
+  </data>
+  <data name="PersonMenuButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Aktionen</value>
+  </data>
+  <data name="RenamePersonItem.Text" xml:space="preserve">
+    <value>Umbenennen</value>
+  </data>
+  <data name="MergePersonItem.Text" xml:space="preserve">
+    <value>Zusammenführen mit …</value>
+  </data>
+  <data name="DeletePersonItem.Text" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="Person_NoMeeting" xml:space="preserve">
+    <value>Kein Meeting</value>
+  </data>
+  <data name="Person_OneMeeting" xml:space="preserve">
+    <value>1 Meeting</value>
+  </data>
+  <data name="Person_Meetings" xml:space="preserve">
+    <value>{0} Meetings</value>
+  </data>
+  <data name="PersonName_Required" xml:space="preserve">
+    <value>Bitte einen Namen eingeben.</value>
+  </data>
+  <data name="PersonName_Taken" xml:space="preserve">
+    <value>Diesen Namen gibt es schon.</value>
+  </data>
+  <data name="RenamePersonDialog_Title" xml:space="preserve">
+    <value>Person umbenennen</value>
+  </data>
+  <data name="DialogSave" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="MergePersonDialog_Title" xml:space="preserve">
+    <value>Personen zusammenführen</value>
+  </data>
+  <data name="MergePersonDialog_Content" xml:space="preserve">
+    <value>‚{0}‘ zusammenführen mit:</value>
+  </data>
+  <data name="DialogMerge" xml:space="preserve">
+    <value>Zusammenführen</value>
+  </data>
+  <data name="DeletePersonDialog_Title" xml:space="preserve">
+    <value>Person löschen</value>
+  </data>
+  <data name="DeletePersonDialog_Content" xml:space="preserve">
+    <value>‚{0}‘ löschen? Das Stimmprofil wird entfernt. In vorhandenen Meetings erscheint die Person wieder als ‚Sprecher n‘.</value>
+  </data>
 </root>

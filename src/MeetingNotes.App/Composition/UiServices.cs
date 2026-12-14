@@ -1,6 +1,7 @@
 using MeetingNotes.App.Tray;
 using MeetingNotes.Core.Abstractions;
 using MeetingNotes.Core.Meetings;
+using MeetingNotes.Core.People;
 using MeetingNotes.Core.Search;
 using MeetingNotes.Core.Settings;
 using MeetingNotes.Core.Shell;
@@ -26,6 +27,7 @@ public static class UiServices
         .AddSingleton<TrayViewModel>()
         .AddSingleton<TrayIcon>()
         .AddTransient<SettingsViewModel>()
+        .AddTransient<PeopleViewModel>()
         .AddSingleton<SettingsNavigation>()
         .AddSingleton<IFileSaveDialog>(sp => new FileSaveDialog(() => sp.GetRequiredService<MainWindow>()))
         .AddSingleton<IDialogService>(sp => new DialogService(() => sp.GetRequiredService<MainWindow>().Content.XamlRoot));

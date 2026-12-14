@@ -13,4 +13,6 @@ public enum NavigationTarget
     Empty,
 
     Settings,
+
+    People,
 }
