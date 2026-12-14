@@ -1,0 +1,19 @@
+{
+ "spec": "docs/specs/0002-live-transkript-stimmen-meeting-erkennung.md",
+ "mode": "large",
+ "tasks": [
+  {"id": "T01", "title": "Paketversion in den Einstellungen", "dependsOn": [], "requirements": ["REQ-30"], "model": "sonnet", "status": "todo", "commit": null, "notes": ""},
+  {"id": "T02", "title": "Datenmodell: Personen, Sprecher, Stimmabdrücke, Teilnehmer", "dependsOn": [], "requirements": ["REQ-10", "REQ-16", "REQ-17", "REQ-18"], "model": "sonnet", "status": "todo", "commit": null, "notes": ""},
+  {"id": "T03", "title": "Fortlaufende Zerlegung und gemeinsamer Transkriptionsschritt", "dependsOn": ["T02"], "requirements": ["REQ-01", "REQ-04", "REQ-05"], "model": "opus", "status": "todo", "commit": null, "notes": ""},
+  {"id": "T04", "title": "Live-Transkript während der Aufnahme", "dependsOn": ["T03"], "requirements": ["REQ-02", "REQ-03", "REQ-04", "REQ-32"], "model": "opus", "status": "todo", "commit": null, "notes": ""},
+  {"id": "T05", "title": "Lokale Stimmabdrücke", "dependsOn": [], "requirements": ["REQ-06"], "model": "opus", "status": "todo", "commit": null, "notes": ""},
+  {"id": "T06", "title": "Sprecher zuordnen und anzeigen", "dependsOn": ["T04", "T05"], "requirements": ["REQ-06", "REQ-07", "REQ-08", "REQ-12", "REQ-13", "REQ-31"], "model": "sonnet", "status": "todo", "commit": null, "notes": ""},
+  {"id": "T07", "title": "Sprecher per Klick einer Person zuordnen", "dependsOn": ["T06"], "requirements": ["REQ-09", "REQ-10", "REQ-11", "REQ-12"], "model": "sonnet", "status": "todo", "commit": null, "notes": ""},
+  {"id": "T08", "title": "Personenliste", "dependsOn": ["T07"], "requirements": ["REQ-14", "REQ-15", "REQ-16", "REQ-17"], "model": "sonnet", "status": "todo", "commit": null, "notes": ""},
+  {"id": "T09", "title": "Meeting-Erkennung: Start-Hinweis und automatischer Stopp", "dependsOn": ["T08"], "requirements": ["REQ-19", "REQ-20", "REQ-21", "REQ-22", "REQ-23", "REQ-24"], "model": "opus", "status": "todo", "commit": null, "notes": ""},
+  {"id": "T10", "title": "Teilnehmer und Sprecher-Vorschläge", "dependsOn": ["T09"], "requirements": ["REQ-25", "REQ-26", "REQ-27", "REQ-28", "REQ-29"], "model": "sonnet", "status": "todo", "commit": null, "notes": ""},
+  {"id": "T11", "title": "Teams-Fenster auslesen", "dependsOn": ["T10"], "requirements": ["REQ-25", "REQ-27", "REQ-28"], "model": "sonnet", "status": "todo", "commit": null, "notes": ""},
+  {"id": "T12", "title": "Texte und Dokumentation", "dependsOn": ["T10"], "requirements": ["REQ-31"], "model": "sonnet", "status": "todo", "commit": null, "notes": ""}
+ ],
+ "closing": {"status": "todo", "notes": ""}
+}
