@@ -13,7 +13,7 @@ Windows-11-App (x64, WinUI 3, .NET 10): nimmt Mikrofon und Teams-Ton auf, transk
 
 - Integration: main, merge
 - E2E: FlaUI gegen die unpackaged gebaute App, nur lokal auf diesem Windows-Rechner, nacheinander (ein Desktop, echte Maus und Tastatur); App-Start und -Stopp nur über `AppDriver` (startet `bin/MeetingNotes.App/Debug/…/MeetingNotes.App.exe`, gebaut von `dotnet build` bzw. `check.ps1`). Test-Geräte: Fenster 1360×860, hell und dunkel (`MEETINGNOTES_THEME`).
-- Test-Schalter (gelesen nur in `Core/AppEnvironment.cs`): `MEETINGNOTES_PROFILE` = Profilordner (ohne: gepackt `ApplicationData.Current.LocalFolder`, unpackaged `%LOCALAPPDATA%\MeetingNotes`); `MEETINGNOTES_THEME` = `Light`/`Dark` erzwingt das Theme (ohne: System).
+- Test-Schalter (gelesen nur in `Core/AppEnvironment.cs`): `MEETINGNOTES_PROFILE` = Profilordner (ohne: gepackt `ApplicationData.Current.LocalFolder`, unpackaged `%LOCALAPPDATA%\MeetingNotes`); `MEETINGNOTES_THEME` = `Light`/`Dark` erzwingt das Theme (ohne: System); `MEETINGNOTES_TEAMS_FILE` = JSON-Datei statt des echten Teams-Meeting-Zustands (`AppDriver` setzt sie immer auf `<profil>\teams.json`, Helfer `TeamsFile`).
 - Jeder Test nutzt ein eigenes Profil (`TestProfile.Create()`, `%TEMP%\MeetingNotes.Test.<guid>`); OpenAI nur über `OpenAiStub` (`MEETINGNOTES_OPENAI_BASEURL`), Ton über Dateien (`MEETINGNOTES_AUDIO_FILES`, `MEETINGNOTES_TARGET_PROCESS`). Testkategorien `Audio` und `Live` laufen nur lokal und auf ausdrücklichen Aufruf.
 - Vorschau: `dotnet run --project src/MeetingNotes.App` (Desktop-App, kein Port).
 - Design: https://claude.ai/artifact/AVV6VkA97sZF6hiRffMWTm#page-p0001 · nur WinUI 3 und Windows Community Toolkit, nur Theme-Ressourcen, Texte deutsch in `Resources.resw`.

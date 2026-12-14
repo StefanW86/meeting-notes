@@ -27,7 +27,6 @@ public sealed class WindowShell(Func<MainWindow> window, Func<TrayIcon> trayIcon
 
     public void ShowTrayNotice()
     {
-        AppNotificationManager.Default.Register();
         AppNotificationManager.Default.Show(new AppNotificationBuilder().AddText(strings.Get("TrayNotice")).BuildNotification());
     }
 

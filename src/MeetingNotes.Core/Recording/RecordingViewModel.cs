@@ -7,6 +7,7 @@ using MeetingNotes.Core.Live;
 using MeetingNotes.Core.Meetings;
 using MeetingNotes.Core.Model;
 using MeetingNotes.Core.Speakers;
+using MeetingNotes.Core.Teams;
 
 namespace MeetingNotes.Core.Recording;
 
@@ -17,6 +18,7 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
 
     private readonly RecordingService _service;
     private readonly LiveTranscription _live;
+    private readonly MeetingWatcher _watcher;
     private readonly ISegmentRepository _segments;
     private readonly ISpeakerRepository _speakers;
     private readonly IPersonRepository _persons;
@@ -64,6 +66,13 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
 
     public bool IsTranscriptEmpty => Lines.Count == 0;
 
+    /// <summary>The meeting has ended and the recording stops by itself soon.</summary>
+    [ObservableProperty]
+    public partial bool IsStopPending { get; private set; }
+
+    [ObservableProperty]
+    public partial string StopCountdownText { get; private set; } = string.Empty;
+
     /// <summary>Why the live transcript rests; null while it runs.</summary>
     [ObservableProperty]
     public partial string? LivePausedText { get; private set; }
@@ -71,6 +80,7 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
     public RecordingViewModel(
         RecordingService service,
         LiveTranscription live,
+        MeetingWatcher watcher,
         ISegmentRepository segments,
         ISpeakerRepository speakers,
         IPersonRepository persons,
@@ -83,6 +93,7 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
     {
         _service = service;
         _live = live;
+        _watcher = watcher;
         _segments = segments;
         _speakers = speakers;
         _persons = persons;
@@ -102,6 +113,8 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
         {
             LevelMe = levels.Me * 100;
             LevelOthers = levels.Others * 100;
+            // The level report ticks about ten times per second, which keeps the remaining time current.
+            ShowStopCountdown();
         });
         service.TrackFailed += (_, track) => dispatcher.Post(() =>
         {
@@ -122,6 +135,19 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
         IsCopied = true;
         await Task.Delay(CopiedDuration, _time);
         IsCopied = false;
+    }
+
+    [RelayCommand]
+    private void ContinueRecording()
+    {
+        _watcher.ContinueRecording();
+        ShowStopCountdown();
+    }
+
+    private void ShowStopCountdown()
+    {
+        IsStopPending = _watcher.IsStopPending;
+        StopCountdownText = _strings.Format("StopCountdown_Text", (int)Math.Ceiling(_watcher.StopRemaining.TotalSeconds));
     }
 
     /// <summary>The picker for the speaker of the section; the transcript is reloaded when it assigns.</summary>

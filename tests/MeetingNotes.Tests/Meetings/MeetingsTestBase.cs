@@ -123,7 +123,7 @@ public abstract class MeetingsTestBase
         ResxStrings.Instance,
         new InlineDispatcher(),
         Time,
-        new AppEnvironment(_profile.Folder, null, "x", null, "x"),
+        new AppEnvironment(_profile.Folder, null, "x", null, "x", null),
         new OpenAiClient(Stub.BaseUrl, Keys, timeout: null),
         Clipboard,
         SaveDialog,

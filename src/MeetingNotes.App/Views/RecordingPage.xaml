@@ -59,6 +59,19 @@
 
     <ScrollViewer Grid.Row="1">
       <StackPanel Spacing="20">
+        <InfoBar
+            Severity="Informational"
+            IsClosable="False"
+            IsOpen="{x:Bind ViewModel.IsStopPending, Mode=OneWay}"
+            Message="{x:Bind ViewModel.StopCountdownText, Mode=OneWay}"
+            AutomationProperties.AutomationId="StopCountdownInfo">
+          <InfoBar.ActionButton>
+            <Button
+                x:Uid="ContinueRecordingButton"
+                Command="{x:Bind ViewModel.ContinueRecordingCommand}"
+                AutomationProperties.AutomationId="ContinueRecordingButton" />
+          </InfoBar.ActionButton>
+        </InfoBar>
         <Border
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"

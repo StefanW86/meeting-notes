@@ -85,6 +85,12 @@
             IsOn="{x:Bind ViewModel.VoiceRecognition, Mode=TwoWay}"
             AutomationProperties.AutomationId="VoiceRecognitionSwitch" />
       </toolkit:SettingsCard>
+      <toolkit:SettingsCard x:Uid="MeetingDetectionCard">
+        <ToggleSwitch
+            x:Uid="MeetingDetectionSwitch"
+            IsOn="{x:Bind ViewModel.MeetingDetection, Mode=TwoWay}"
+            AutomationProperties.AutomationId="MeetingDetectionSwitch" />
+      </toolkit:SettingsCard>
       <toolkit:SettingsCard x:Uid="MicrophoneCard">
         <ComboBox
             x:Uid="MicrophoneComboBox"
