@@ -5,7 +5,7 @@ namespace MeetingNotes.Tests.Store;
 [TestClass]
 public sealed class StorePackageTests
 {
-    private static readonly string Root = FindRoot();
+    internal static readonly string Root = FindRoot();
 
     private static string FindRoot()
     {
@@ -24,6 +24,12 @@ public sealed class StorePackageTests
 
     private static IEnumerable<XElement> Descendants(XElement root, string name) =>
         root.Descendants().Where(element => element.Name.LocalName == name);
+
+    [TestMethod]
+    public void Build_script_passes_the_version_to_the_build()
+    {
+        StringAssert.Contains(Read("scripts/build-msix.ps1"), "\"-p:Version=$Version\"");
+    }
 
     [TestMethod]
     public void Manifest_declares_name_language_and_capabilities()
