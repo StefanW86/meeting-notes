@@ -10,7 +10,7 @@ public static class WavSlicer
     /// <returns>A WAV of the range, clipped to the recording, positioned at its start.</returns>
     public static MemoryStream Slice(string path, long startMs, long endMs)
     {
-        using var input = File.OpenRead(path);
+        using var input = PcmWav.Open(path);
         var dataLength = PcmWav.SeekData(input);
         var from = Math.Min(startMs * BytesPerMs, dataLength);
         var length = (int)(Math.Clamp(endMs * BytesPerMs, from, dataLength) - from);

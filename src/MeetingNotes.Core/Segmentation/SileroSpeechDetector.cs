@@ -12,17 +12,21 @@ public sealed class SileroSpeechDetector : ISpeechDetector
     private static readonly string[] InputNames = ["input", "state", "sr"];
     private static readonly string[] OutputNames = ["output", "stateN"];
 
+    /// <remarks>The model starts fresh at <paramref name="fromMs"/>, which lies in a pause or at a forced cut.</remarks>
     public IReadOnlyList<SpeechRange> Detect(string wavPath, long fromMs) =>
-        SpeechRangeBuilder.Build(Probabilities(wavPath), PcmWav.LengthMs(wavPath));
+    [
+        .. SpeechRangeBuilder.Build(Probabilities(wavPath, fromMs), PcmWav.LengthMs(wavPath) - fromMs)
+            .Select(range => new SpeechRange(range.StartMs + fromMs, range.EndMs + fromMs)),
+    ];
 
-    private static IEnumerable<float> Probabilities(string wavPath)
+    private static IEnumerable<float> Probabilities(string wavPath, long fromMs)
     {
         using var session = new InferenceSession(LoadModel());
         using var runOptions = new RunOptions();
         var input = new float[ContextSamples + WindowSamples];
         var state = new float[2 * 1 * 128];
         using var sampleRate = OrtValue.CreateTensorValueFromMemory(new long[] { PcmWav.SampleRate }, []);
-        foreach (var window in PcmWav.ReadWindows(wavPath, WindowSamples))
+        foreach (var window in PcmWav.ReadWindows(wavPath, fromMs, WindowSamples))
         {
             Array.Copy(input, WindowSamples, input, 0, ContextSamples);
             window.CopyTo(input, ContextSamples);

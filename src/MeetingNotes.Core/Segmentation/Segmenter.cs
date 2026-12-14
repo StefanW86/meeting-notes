@@ -8,41 +8,40 @@ public sealed class Segmenter(ISpeechDetector detector) : ISegmenter
     private const long MinSpeechMs = 250;
     private const long JoinPauseMs = 1000;
     private const long PaddingMs = 200;
-    private const long MaxSegmentMs = 120_000;
+    private const long MaxSegmentMs = 30_000;
 
-    public IReadOnlyList<SegmentRange> Segment(string mePath, long meFromMs, string othersPath, long othersFromMs, bool final)
-    {
-        var (me, meLengthMs) = Read(mePath);
-        var (others, othersLengthMs) = Read(othersPath);
-        return FromSpeech(new(me, 0, meLengthMs), new(others, 0, othersLengthMs), final);
-    }
+    public IReadOnlyList<SegmentRange> Segment(string mePath, long meFromMs, string othersPath, long othersFromMs, bool final) =>
+        FromSpeech(Read(mePath, meFromMs), Read(othersPath, othersFromMs), final);
 
-    /// <summary>Applies the segment rules to the speech of each track and orders the segments by start, <see cref="Track.Me"/> first.</summary>
+    /// <summary>Applies the segment rules to the speech of each track from its start point on and orders the segments by start, <see cref="Track.Me"/> first.</summary>
+    /// <param name="final">The tracks are complete. Otherwise only closed segments count: speech followed by a pause plus padding, or the front parts of speech longer than the maximum.</param>
     public static IReadOnlyList<SegmentRange> FromSpeech(TrackSpeech me, TrackSpeech others, bool final) =>
     [
-        .. TrackSegments(Track.Me, me.Speech, me.LengthMs)
-            .Concat(TrackSegments(Track.Others, others.Speech, others.LengthMs))
+        .. TrackSegments(Track.Me, me, final)
+            .Concat(TrackSegments(Track.Others, others, final))
             .OrderBy(segment => segment.StartMs)
             .ThenBy(segment => segment.Track),
     ];
 
     /// <summary>A track that is missing or unreadable (a crashed recording) counts as silence.</summary>
-    private (IReadOnlyList<SpeechRange> Speech, long LengthMs) Read(string path)
+    private TrackSpeech Read(string path, long fromMs)
     {
         try
         {
-            return (detector.Detect(path, 0), PcmWav.LengthMs(path));
+            // The length before the speech: in a growing file, speech still going on must not look finished.
+            var lengthMs = PcmWav.LengthMs(path);
+            return new(detector.Detect(path, fromMs), fromMs, lengthMs);
         }
         catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException or InvalidDataException or EndOfStreamException)
         {
-            return ([], 0);
+            return new([], fromMs, 0);
         }
     }
 
-    private static IEnumerable<SegmentRange> TrackSegments(Track track, IReadOnlyList<SpeechRange> speech, long lengthMs)
+    private static IEnumerable<SegmentRange> TrackSegments(Track track, TrackSpeech speech, bool final)
     {
         var groups = new List<List<SpeechRange>>();
-        foreach (var range in speech.Where(range => range.EndMs - range.StartMs >= MinSpeechMs))
+        foreach (var range in speech.Speech.Where(range => range.EndMs - range.StartMs >= MinSpeechMs))
         {
             if (groups.Count > 0 && range.StartMs - groups[^1][^1].EndMs < JoinPauseMs)
             {
@@ -54,12 +53,18 @@ public sealed class Segmenter(ISpeechDetector detector) : ISegmenter
             }
         }
 
-        // Joined groups are at least a second apart, so the padding never reaches the neighbour.
-        return groups.SelectMany(group => Split(
-            track,
-            Math.Max(0, group[0].StartMs - PaddingMs),
-            Math.Min(lengthMs, group[^1].EndMs + PaddingMs),
-            group));
+        // Joined groups are at least a second apart, so the padding never reaches the neighbour;
+        // the start point ends the previous segment, so the padding never reaches back into it.
+        return groups.SelectMany(group =>
+        {
+            var parts = Split(
+                track,
+                Math.Max(speech.FromMs, group[0].StartMs - PaddingMs),
+                Math.Min(speech.LengthMs, group[^1].EndMs + PaddingMs),
+                group).ToList();
+            var closed = final || speech.LengthMs - group[^1].EndMs >= JoinPauseMs + PaddingMs;
+            return closed ? parts : parts[..^1];
+        });
     }
 
     private static IEnumerable<SegmentRange> Split(Track track, long startMs, long endMs, List<SpeechRange> speech)
