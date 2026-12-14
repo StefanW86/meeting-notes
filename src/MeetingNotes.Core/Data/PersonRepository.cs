@@ -39,6 +39,11 @@ public sealed class PersonRepository(Database database, TimeProvider time) : IPe
 
     public void Merge(long sourceId, long targetId)
     {
+        if (sourceId == targetId)
+        {
+            return;
+        }
+
         using var connection = database.Open();
         using var transaction = connection.BeginTransaction();
         Execute(connection, "UPDATE meeting_speakers SET person_id = $target WHERE person_id = $source", ("$source", sourceId), ("$target", targetId));

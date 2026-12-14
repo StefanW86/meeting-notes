@@ -40,7 +40,7 @@ internal static class Migrations
             """,
         ],
         [
-            "CREATE TABLE persons (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE, created_at TEXT NOT NULL)",
+            $"CREATE TABLE persons (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE {Database.NameCollation}, created_at TEXT NOT NULL)",
             """
             CREATE TABLE meeting_speakers (
                 id INTEGER PRIMARY KEY,
@@ -60,11 +60,11 @@ internal static class Migrations
                 embedding BLOB NOT NULL,
                 created_at TEXT NOT NULL)
             """,
-            """
+            $"""
             CREATE TABLE meeting_participants (
                 id INTEGER PRIMARY KEY,
                 meeting_id INTEGER NOT NULL REFERENCES meetings ON DELETE CASCADE,
-                name TEXT NOT NULL COLLATE NOCASE,
+                name TEXT NOT NULL COLLATE {Database.NameCollation},
                 UNIQUE (meeting_id, name))
             """,
             "ALTER TABLE segments ADD COLUMN speaker_id INTEGER NULL REFERENCES meeting_speakers ON DELETE SET NULL",

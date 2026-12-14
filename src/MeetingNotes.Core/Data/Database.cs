@@ -19,11 +19,15 @@ public sealed class Database
         Migrate();
     }
 
+    /// <summary>Collation for names: SQLite's NOCASE folds only ASCII, this also Ö/ö and other letters.</summary>
+    internal const string NameCollation = "NAME_NOCASE";
+
     /// <summary>Opens a short-lived connection; dispose it after use.</summary>
     public SqliteConnection Open()
     {
         var connection = new SqliteConnection(_connectionString);
         connection.Open();
+        connection.CreateCollation(NameCollation, (a, b) => string.Compare(a, b, StringComparison.OrdinalIgnoreCase));
         return connection;
     }
 
