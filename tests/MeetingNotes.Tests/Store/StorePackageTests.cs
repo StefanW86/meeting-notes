@@ -174,4 +174,42 @@ public sealed class StorePackageTests
             StringAssert.Contains(text, term);
         }
     }
+
+    [TestMethod]
+    public void Privacy_statement_describes_live_transcript_voiceprints_and_meeting_detection()
+    {
+        var text = Read("docs/datenschutz.md");
+
+        foreach (var term in new[] { "Stimmabdruck", "lokal", "während der Aufnahme", "Teams-Fenster" })
+        {
+            StringAssert.Contains(text, term);
+        }
+    }
+
+    [TestMethod]
+    public void Store_listing_names_live_transcript_and_has_no_speaker_separation_denial()
+    {
+        var text = Read("docs/store/eintrag-de.md");
+
+        StringAssert.Contains(text, "Live-Transkript");
+        Assert.IsFalse(text.Contains("keine Sprechertrennung"));
+    }
+
+    [TestMethod]
+    public void Project_instructions_list_current_scope_and_teams_switch()
+    {
+        var text = Read("CLAUDE.md");
+        var scope = text.Split('\n').Single(line => line.StartsWith("- Nicht im Umfang"));
+
+        Assert.IsFalse(scope.Contains("Live-Transkript"));
+        Assert.IsFalse(scope.Contains("Trennung einzelner Sprecher"));
+        StringAssert.Contains(text, "MEETINGNOTES_TEAMS_FILE");
+        StringAssert.Contains(text, "0002-live-transkript-stimmen-meeting-erkennung.md");
+    }
+
+    [TestMethod]
+    public void Readme_documents_teams_test_switch()
+    {
+        StringAssert.Contains(Read("README.md"), "MEETINGNOTES_TEAMS_FILE");
+    }
 }
