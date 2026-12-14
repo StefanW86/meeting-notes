@@ -6,14 +6,14 @@ using MeetingNotes.Core.Recording;
 
 namespace MeetingNotes.Core.Processing;
 
-/// <summary>Picks the next due meeting from the database (oldest first) and processes one at a time. <paramref name="recordingMeetingId"/> is the meeting still being recorded or live-transcribed; it is left alone.</summary>
+/// <summary>Picks the next due meeting from the database (oldest first) and processes one at a time. <paramref name="isBusy"/> tells whether a meeting is still being recorded or live-transcribed; such a meeting is left alone.</summary>
 public sealed class ProcessingQueue(
     MeetingProcessor processor,
     IMeetingRepository meetings,
     IApiKeyStore apiKeys,
     TimeProvider time,
     string profileFolder,
-    Func<long?> recordingMeetingId)
+    Func<long, bool> isBusy)
     : IProcessingQueue, IAsyncDisposable
 {
     private const long MinRecordingMs = 1000;
@@ -94,8 +94,7 @@ public sealed class ProcessingQueue(
         var all = meetings.List();
         RemoveOrphanedAudio(folders, all);
         // The shortcut works before the recovery has run: a recording started meanwhile is not an interrupted one.
-        var recording = recordingMeetingId();
-        foreach (var meeting in all.Where(meeting => meeting.Id != recording))
+        foreach (var meeting in all.Where(meeting => !isBusy(meeting.Id)))
         {
             try
             {
@@ -201,10 +200,9 @@ public sealed class ProcessingQueue(
 
                 var all = meetings.List();
 
-                var busy = recordingMeetingId();
                 var active = all.Where(meeting => !cancelled.Contains(meeting.Id)).ToList();
                 var next = active
-                    .Where(meeting => meeting.Id != busy)
+                    .Where(meeting => !isBusy(meeting.Id))
                     .Where(meeting => meeting.Status == MeetingStatus.Queued || (meeting.Status == MeetingStatus.Failed && meeting.NextAttemptAt <= now))
                     .OrderBy(meeting => meeting.StartedAt)
                     .ThenBy(meeting => meeting.Id)

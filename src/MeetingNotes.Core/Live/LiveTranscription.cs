@@ -32,8 +32,10 @@ public sealed class LiveTranscription
     /// <summary>Why the transcription rests; null while it runs.</summary>
     public ProcessingError? Paused { get; private set; }
 
-    /// <summary>The meeting whose live run has not ended yet, also after its stop; the processing must leave it alone.</summary>
-    public long? RunningMeetingId { get; private set; }
+    /// <summary>Whether the live run of the meeting has not ended yet, also after its stop; the processing must leave the meeting alone.</summary>
+    public bool IsRunning(long meetingId) => RunningMeetingId == meetingId;
+
+    private long? RunningMeetingId { get; set; }
 
     private void Start(long meetingId)
     {
