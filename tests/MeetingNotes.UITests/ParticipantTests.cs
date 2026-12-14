@@ -76,4 +76,30 @@ public sealed class ParticipantTests
 
         Assert.IsTrue(Retry.WhileFalse(() => app.Element("ParticipantsSummary").Name == "Teilnehmer: keine", TimeSpan.FromSeconds(5)).Success);
     }
+
+    [TestMethod]
+    public void DuplicateNameShowsItsErrorInsideTheWindowWithoutScrolling()
+    {
+        using var profile = TestProfile.Create();
+        using var audio = TestProfile.Create();
+        TestAudio.WriteWav(Path.Combine(audio.Folder, "me.wav"), (440, 20));
+        TestAudio.WriteWav(Path.Combine(audio.Folder, "others.wav"), (1000, 20));
+        using var app = AppDriver.Launch(profile, new Dictionary<string, string>
+        {
+            ["MEETINGNOTES_AUDIO_FILES"] = audio.Folder,
+            ["MEETINGNOTES_TARGET_PROCESS"] = Process.GetCurrentProcess().ProcessName,
+        });
+        app.Element("StartRecordingButton").Click();
+        app.Element("ParticipantNameBox").Click();
+        Keyboard.Type("Clara");
+        Keyboard.Type(VirtualKeyShort.ENTER);
+        Assert.IsNotNull(Retry.WhileNull(() => app.Element("ParticipantsList").FindFirstDescendant(cf => cf.ByName("Clara")), TimeSpan.FromSeconds(5)).Result);
+
+        app.Element("ParticipantNameBox").Click();
+        Keyboard.Type("Clara");
+        Keyboard.Type(VirtualKeyShort.ENTER);
+
+        var error = app.Element("ParticipantNameError");
+        Assert.IsTrue(Retry.WhileFalse(() => !error.IsOffscreen && app.Window.BoundingRectangle.Contains(error.BoundingRectangle), TimeSpan.FromSeconds(5)).Success, "The error is outside the visible area.");
+    }
 }

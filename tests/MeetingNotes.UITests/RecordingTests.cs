@@ -158,4 +158,42 @@ public sealed class RecordingTests
 
     private static void Retry(Func<bool> condition) =>
         Assert.IsTrue(FlaUI.Core.Tools.Retry.WhileFalse(condition, TimeSpan.FromSeconds(5)).Success);
+
+    [TestMethod]
+    public void NarrowWindowStacksTheCardsAndTheTranscriptInOneScrollingPage()
+    {
+        using var profile = TestProfile.Create();
+        using var audio = TestProfile.Create();
+        TestAudio.WriteWav(Path.Combine(audio.Folder, "me.wav"), (440, 20));
+        TestAudio.WriteWav(Path.Combine(audio.Folder, "others.wav"), (1000, 20));
+        using var app = AppDriver.Launch(profile, new Dictionary<string, string>
+        {
+            ["MEETINGNOTES_AUDIO_FILES"] = audio.Folder,
+            ["MEETINGNOTES_TARGET_PROCESS"] = Process.GetCurrentProcess().ProcessName,
+        });
+        app.Element("StartRecordingButton").Click();
+        app.Window.Patterns.Transform.Pattern.Resize(900, 860);
+
+        // Nothing is cut off by a small scroll area of its own: the one that scrolls the cards is as high as the window.
+        var scroller = Retry.WhileNull(() => ScrollableAncestor(app.Element("LevelOthers")), TimeSpan.FromSeconds(5)).Result;
+        Assert.IsNotNull(scroller, "No scrolling area holds the cards.");
+        Assert.IsGreaterThanOrEqualTo(600, scroller.BoundingRectangle.Height, "The cards scroll in a small area of their own.");
+        app.Element("ParticipantNameBox").Patterns.ScrollItem.Pattern.ScrollIntoView();
+        Assert.IsTrue(app.Window.BoundingRectangle.Contains(app.Element("ParticipantNameBox").BoundingRectangle));
+        app.Element("LiveTranscriptEmpty").Patterns.ScrollItem.Pattern.ScrollIntoView();
+        Assert.IsTrue(app.Window.BoundingRectangle.Contains(app.Element("LiveTranscriptEmpty").BoundingRectangle));
+    }
+
+    private static AutomationElement? ScrollableAncestor(AutomationElement element)
+    {
+        for (var parent = element.Parent; parent is not null; parent = parent.Parent)
+        {
+            if (parent.Patterns.Scroll.PatternOrDefault is { VerticallyScrollable.ValueOrDefault: true })
+            {
+                return parent;
+            }
+        }
+
+        return null;
+    }
 }

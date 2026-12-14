@@ -125,6 +125,24 @@ public sealed class RecordingViewModelTests : MeetingWatcherTestBase
     }
 
     [TestMethod]
+    public async Task NextRecordingStartsWithoutTheNoticeOfTheEndedMeeting()
+    {
+        Watcher.Start();
+        await Service.StartAsync();
+        Teams.InMeeting = true;
+        Time.Advance(TimeSpan.FromSeconds(2));
+        Teams.InMeeting = false;
+        Time.Advance(TimeSpan.FromSeconds(2));
+        Session.RaiseLevels(0, 0);
+        Assert.IsTrue(viewModel.IsStopPending);
+        await Service.StopAsync();
+
+        await Service.StartAsync();
+
+        Assert.IsFalse(viewModel.IsStopPending);
+    }
+
+    [TestMethod]
     public async Task ContinueRecordingHidesTheNoticeAndKeepsRecording()
     {
         Watcher.Start();

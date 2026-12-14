@@ -37,5 +37,24 @@ public sealed class SpeakerTests
         Assert.IsTrue(Retry.WhileFalse(() => Names(app, ids) is ["Sprecher 1", "Sprecher 1"], TimeSpan.FromSeconds(5)).Success);
     }
 
+    [TestMethod]
+    public void OpeningThePickerListsThePersonsBeforeAnythingIsTyped()
+    {
+        using var profile = TestProfile.Create();
+        profile.StoreStubKey();
+        var meeting = Seed.Done(profile, "Wochenplanung", DateTimeOffset.Now.AddMinutes(-1), "## Kurz", Seed.Section(Track.Others, 1000, "Hallo zusammen"));
+        Seed.Speaker(profile, meeting);
+        Seed.Person(profile, "Anna Beispiel");
+        var id = UiActions.SectionIds(profile, meeting)[0];
+        using var app = AppDriver.Launch(profile);
+
+        app.Element($"SegmentSpeaker_{id}").Click();
+
+        var suggestion = Retry.WhileNull(() => app.Window.FindFirstDescendant(cf => cf.ByName("Anna Beispiel")), TimeSpan.FromSeconds(5)).Result;
+        Assert.IsNotNull(suggestion, "The list of names is not shown.");
+        suggestion.Click();
+        Assert.IsTrue(Retry.WhileFalse(() => app.Element($"SegmentSpeaker_{id}").Name == "Anna Beispiel", TimeSpan.FromSeconds(5)).Success);
+    }
+
     private static string[] Names(AppDriver app, IReadOnlyList<long> ids) => [.. ids.Select(id => app.Element($"SegmentSpeaker_{id}").Name)];
 }
