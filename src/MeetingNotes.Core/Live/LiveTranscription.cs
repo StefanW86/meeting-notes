@@ -99,7 +99,15 @@ public sealed class LiveTranscription
             {
                 OnChanged();
             }
+        }
+        catch (Exception)
+        {
+            // Only this round rests; the next one cuts again from the stored segments.
+            return;
+        }
 
+        try
+        {
             if (Paused is not null && _time.GetUtcNow() < _resumeAt)
             {
                 return;
