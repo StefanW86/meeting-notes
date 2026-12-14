@@ -1,7 +1,9 @@
+using System.Runtime.InteropServices;
 using MeetingNotes.Core.Model;
 using MeetingNotes.Core.Recording;
 using MeetingNotes.Platform.Audio;
 using MeetingNotes.TestSupport;
+using NAudio.Wave;
 
 namespace MeetingNotes.Tests.Recording;
 
@@ -24,6 +26,47 @@ public sealed class WasapiAudioRecorderTests : RecordingTestBase
         var others = Path.Combine(profile.Folder, "others.wav");
         Assert.IsGreaterThan(0.05, TestAudio.Peak(others));
         Assert.IsGreaterThan(0.01, TestAudio.ToneAmplitude(others, 440));
+    }
+
+    /// <summary>Needs speakers the microphone can hear and a microphone with Windows echo cancellation; inconclusive with a headset.</summary>
+    [TestMethod]
+    public async Task SpeakerSoundIsRemovedFromMeTrack()
+    {
+        using var profile = TestProfile.Create();
+        var noise = Path.Combine(profile.Folder, "noise.wav");
+        TestAudio.WriteNoiseWav(noise, seconds: 8, peak: 0.5);
+        var target = StartChild("powershell.exe", PlayCommand(noise));
+        var devices = new AudioDevices();
+
+        // The same microphone without processing, at the same time, shows what the speakers put into it.
+        using var microphone = devices.OpenMicrophone("", out _);
+        double plainPeak = 0;
+        using var plain = new WasapiRecorderBuilder().WithDevice(microphone).WithSharedMode().WithFormat(new WaveFormat(16000, 16, 1)).Build();
+        var from = DateTime.UtcNow.AddSeconds(3);
+        plain.DataAvailable += (buffer, _, _, _) =>
+        {
+            if (DateTime.UtcNow < from)
+            {
+                return;
+            }
+
+            ReadOnlySpan<byte> pcm = buffer;
+            foreach (var sample in MemoryMarshal.Cast<byte, short>(pcm))
+            {
+                plainPeak = Math.Max(plainPeak, Math.Abs(sample / 32768.0));
+            }
+        };
+        plain.StartRecording();
+
+        await RecordAsync(new WasapiAudioRecorder(devices), new RecordingTarget(target.Id, ""), profile.Folder, TimeSpan.FromSeconds(6));
+
+        if (plainPeak < 0.02)
+        {
+            Assert.Inconclusive("Das Mikrofon hört die Lautsprecher nicht.");
+        }
+
+        // The first seconds are left to the echo canceller to adapt.
+        Assert.IsLessThan(plainPeak / 4, TestAudio.Peak(Path.Combine(profile.Folder, "me.wav"), 3));
     }
 
     [TestMethod]
