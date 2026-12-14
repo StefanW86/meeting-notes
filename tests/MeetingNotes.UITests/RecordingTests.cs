@@ -103,7 +103,7 @@ public sealed class RecordingTests
 
         Assert.IsNotNull(line, "The sentence did not appear in the live transcript.");
         var segmentId = line.AutomationId["Segment_".Length..];
-        Assert.AreEqual("Andere", app.Element($"SegmentSpeaker_{segmentId}").Name);
+        Assert.AreEqual("Sprecher 1", app.Element($"SegmentSpeaker_{segmentId}").Name);
         app.Element("RecordingElapsed");
 
         app.Element("StopRecordingButton").Click();
