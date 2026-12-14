@@ -53,6 +53,36 @@ public sealed class SegmenterLiveRoundsTests
         CollectionAssert.AreEqual(expected.ToArray(), live.ToArray());
     }
 
+    [TestMethod]
+    public void LiveRoundsWithRealDetectorAfterLongSilenceCutLikeOneRun()
+    {
+        using var profile = TestProfile.Create();
+        var path = Path.Combine(profile.Folder, "me.wav");
+        var none = Path.Combine(profile.Folder, "none.wav");
+        const double total = 80;
+        TestAudio.WriteFrom(SileroSpeechDetectorTests.SpeechSample, path, total, leadingSilenceSeconds: 60);
+        var expected = new Segmenter(new SileroSpeechDetector()).Segment(path, 0, none, 0, final: true);
+
+        var segmenter = new Segmenter(new SileroSpeechDetector());
+        List<SegmentRange> live = [];
+        for (var seconds = 2.0; seconds <= total; seconds += 2)
+        {
+            TestAudio.WriteFrom(SileroSpeechDetectorTests.SpeechSample, path, seconds, leadingSilenceSeconds: 60);
+            live.AddRange(segmenter.Segment(path, live.Select(s => s.EndMs).DefaultIfEmpty(0).Max(), none, 0, final: seconds == total));
+        }
+
+        // The detector's 32 ms window grid starts at the start point of each call, so a resumed run may differ by up to one window.
+        const long gridMs = 32;
+        Assert.IsNotEmpty(expected);
+        Assert.HasCount(expected.Count, live);
+        for (var i = 0; i < expected.Count; i++)
+        {
+            Assert.AreEqual(expected[i].Track, live[i].Track);
+            Assert.IsLessThanOrEqualTo(gridMs, Math.Abs(expected[i].StartMs - live[i].StartMs));
+            Assert.IsLessThanOrEqualTo(gridMs, Math.Abs(expected[i].EndMs - live[i].EndMs));
+        }
+    }
+
     /// <summary>Finds the given speech from the start point on and records how much audio it was asked to scan.</summary>
     private sealed class MapDetector(params SpeechRange[] speech) : ISpeechDetector
     {
