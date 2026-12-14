@@ -175,7 +175,7 @@ public sealed class RecordingTests
         app.Window.Patterns.Transform.Pattern.Resize(900, 860);
 
         // Nothing is cut off by a small scroll area of its own: the one that scrolls the cards is as high as the window.
-        var scroller = Retry.WhileNull(() => ScrollableAncestor(app.Element("LevelOthers")), TimeSpan.FromSeconds(5)).Result;
+        var scroller = FlaUI.Core.Tools.Retry.WhileNull(() => ScrollableAncestor(app.Element("LevelOthers")), TimeSpan.FromSeconds(5)).Result;
         Assert.IsNotNull(scroller, "No scrolling area holds the cards.");
         Assert.IsGreaterThanOrEqualTo(600, scroller.BoundingRectangle.Height, "The cards scroll in a small area of their own.");
         app.Element("ParticipantNameBox").Patterns.ScrollItem.Pattern.ScrollIntoView();
