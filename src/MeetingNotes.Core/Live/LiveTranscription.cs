@@ -13,6 +13,7 @@ public sealed class LiveTranscription
     private readonly MeetingTranscriber _transcriber;
     private readonly TimeProvider _time;
     private (CancellationTokenSource Stop, Task Loop)? _run;
+    private readonly HashSet<long> _running = [];
     private DateTimeOffset _resumeAt;
 
     public LiveTranscription(RecordingService recording, MeetingTranscriber transcriber, TimeProvider time)
@@ -33,13 +34,21 @@ public sealed class LiveTranscription
     public ProcessingError? Paused { get; private set; }
 
     /// <summary>Whether the live run of the meeting has not ended yet, also after its stop; the processing must leave the meeting alone.</summary>
-    public bool IsRunning(long meetingId) => RunningMeetingId == meetingId;
-
-    private long? RunningMeetingId { get; set; }
+    public bool IsRunning(long meetingId)
+    {
+        lock (_running)
+        {
+            return _running.Contains(meetingId);
+        }
+    }
 
     private void Start(long meetingId)
     {
-        RunningMeetingId = meetingId;
+        lock (_running)
+        {
+            _running.Add(meetingId);
+        }
+
         Paused = null;
         var stop = new CancellationTokenSource();
         _run = (stop, RunAsync(meetingId, stop.Token));
@@ -55,7 +64,11 @@ public sealed class LiveTranscription
             run.Stop.Dispose();
         }
 
-        RunningMeetingId = null;
+        lock (_running)
+        {
+            _running.Remove(meetingId);
+        }
+
         Stopped?.Invoke(this, meetingId);
     }
 
