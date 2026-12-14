@@ -2,7 +2,7 @@
  "spec": "docs/specs/0002-live-transkript-stimmen-meeting-erkennung.md",
  "mode": "large",
  "tasks": [
-  {"id": "T01", "title": "Paketversion in den Einstellungen", "dependsOn": [], "requirements": ["REQ-30"], "model": "sonnet", "status": "todo", "commit": null, "notes": ""},
+  {"id": "T01", "title": "Paketversion in den Einstellungen", "dependsOn": [], "requirements": ["REQ-30"], "model": "sonnet", "status": "done", "commit": "29e5aef", "notes": "Live-Test liegt in eigener Datei StorePackageLiveTests.cs und liest MeetingNotes.Core.dll aus dem Paket (unter artifacts/build liegt sie nicht)."},
   {"id": "T02", "title": "Datenmodell: Personen, Sprecher, Stimmabdrücke, Teilnehmer", "dependsOn": [], "requirements": ["REQ-10", "REQ-16", "REQ-17", "REQ-18"], "model": "sonnet", "status": "todo", "commit": null, "notes": ""},
   {"id": "T03", "title": "Fortlaufende Zerlegung und gemeinsamer Transkriptionsschritt", "dependsOn": ["T02"], "requirements": ["REQ-01", "REQ-04", "REQ-05"], "model": "opus", "status": "todo", "commit": null, "notes": ""},
   {"id": "T04", "title": "Live-Transkript während der Aufnahme", "dependsOn": ["T03"], "requirements": ["REQ-02", "REQ-03", "REQ-04", "REQ-32"], "model": "opus", "status": "todo", "commit": null, "notes": ""},
