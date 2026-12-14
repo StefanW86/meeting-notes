@@ -79,8 +79,8 @@ public sealed class SpeakerRepository(Database database, TimeProvider time) : IS
     {
         using var connection = database.Open();
         using var transaction = connection.BeginTransaction();
-        Run(connection, "UPDATE meeting_speakers SET person_id = $person, suggested_name = NULL WHERE id = $id", speakerId, personId);
-        Run(connection, "DELETE FROM voiceprints WHERE meeting_speaker_id = $id", speakerId, personId);
+        Run(connection, "UPDATE meeting_speakers SET person_id = $person, suggested_name = NULL WHERE id = $id", ("$id", speakerId), ("$person", personId));
+        Run(connection, "DELETE FROM voiceprints WHERE meeting_speaker_id = $id", ("$id", speakerId));
         using var insert = connection.CreateCommand();
         insert.CommandText = """
             INSERT INTO voiceprints (person_id, meeting_speaker_id, embedding, created_at)
@@ -97,8 +97,8 @@ public sealed class SpeakerRepository(Database database, TimeProvider time) : IS
     {
         using var connection = database.Open();
         using var transaction = connection.BeginTransaction();
-        Run(connection, "UPDATE meeting_speakers SET person_id = NULL WHERE id = $id", speakerId, 0);
-        Run(connection, "DELETE FROM voiceprints WHERE meeting_speaker_id = $id", speakerId, 0);
+        Run(connection, "UPDATE meeting_speakers SET person_id = NULL WHERE id = $id", ("$id", speakerId));
+        Run(connection, "DELETE FROM voiceprints WHERE meeting_speaker_id = $id", ("$id", speakerId));
         transaction.Commit();
     }
 
@@ -112,14 +112,13 @@ public sealed class SpeakerRepository(Database database, TimeProvider time) : IS
         command.ExecuteNonQuery();
     }
 
-    private static void Run(SqliteConnection connection, string sql, long id, long person)
+    private static void Run(SqliteConnection connection, string sql, params (string Name, object Value)[] parameters)
     {
         using var command = connection.CreateCommand();
         command.CommandText = sql;
-        command.Parameters.AddWithValue("$id", id);
-        if (sql.Contains("$person", StringComparison.Ordinal))
+        foreach (var (name, value) in parameters)
         {
-            command.Parameters.AddWithValue("$person", person);
+            command.Parameters.AddWithValue(name, value);
         }
 
         command.ExecuteNonQuery();

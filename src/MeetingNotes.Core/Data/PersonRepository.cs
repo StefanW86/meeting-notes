@@ -41,16 +41,16 @@ public sealed class PersonRepository(Database database, TimeProvider time) : IPe
     {
         using var connection = database.Open();
         using var transaction = connection.BeginTransaction();
-        Execute(connection, "UPDATE meeting_speakers SET person_id = $target WHERE person_id = $source", sourceId, targetId);
-        Execute(connection, "UPDATE voiceprints SET person_id = $target WHERE person_id = $source", sourceId, targetId);
-        Execute(connection, "DELETE FROM persons WHERE id = $source", sourceId, targetId);
+        Execute(connection, "UPDATE meeting_speakers SET person_id = $target WHERE person_id = $source", ("$source", sourceId), ("$target", targetId));
+        Execute(connection, "UPDATE voiceprints SET person_id = $target WHERE person_id = $source", ("$source", sourceId), ("$target", targetId));
+        Execute(connection, "DELETE FROM persons WHERE id = $source", ("$source", sourceId));
         transaction.Commit();
     }
 
     public void Delete(long id)
     {
         using var connection = database.Open();
-        Execute(connection, "DELETE FROM persons WHERE id = $source", id, 0);
+        Execute(connection, "DELETE FROM persons WHERE id = $source", ("$source", id));
     }
 
     public int MeetingCount(long id)
@@ -77,14 +77,13 @@ public sealed class PersonRepository(Database database, TimeProvider time) : IPe
         return voiceprints;
     }
 
-    private static void Execute(SqliteConnection connection, string sql, long source, long target)
+    private static void Execute(SqliteConnection connection, string sql, params (string Name, object Value)[] parameters)
     {
         using var command = connection.CreateCommand();
         command.CommandText = sql;
-        command.Parameters.AddWithValue("$source", source);
-        if (sql.Contains("$target", StringComparison.Ordinal))
+        foreach (var (name, value) in parameters)
         {
-            command.Parameters.AddWithValue("$target", target);
+            command.Parameters.AddWithValue(name, value);
         }
 
         command.ExecuteNonQuery();
