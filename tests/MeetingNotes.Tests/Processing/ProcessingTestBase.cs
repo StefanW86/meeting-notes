@@ -9,6 +9,7 @@ using MeetingNotes.Core.Processing;
 using MeetingNotes.Core.Recording;
 using MeetingNotes.Core.Segmentation;
 using MeetingNotes.Core.Speakers;
+using MeetingNotes.Core.Teams;
 using MeetingNotes.Tests.Meetings;
 using MeetingNotes.Tests.Speakers;
 using MeetingNotes.TestSupport;
@@ -48,6 +49,10 @@ public abstract class ProcessingTestBase
     internal FakeEmbedder Embedder { get; } = new();
 
     internal SpeakerAssigner Assigner => new(Speakers, Persons, Segments, Embedder, Settings);
+
+    internal ActiveSpeakerLog SpeakerLog { get; } = new();
+
+    internal SpeakerSuggester Suggester => new(Speakers, SpeakerLog);
 
     internal FakeSegmenter Segmenter { get; } = new();
 
@@ -106,7 +111,7 @@ public abstract class ProcessingTestBase
     protected MeetingProcessor CreateProcessor(ISegmenter segmenter, IApiKeyStore? apiKeys = null)
     {
         var openAi = new OpenAiClient(Stub.BaseUrl, apiKeys ?? ApiKeys, timeout: null);
-        return new MeetingProcessor(Meetings, Segments, new MeetingTranscriber(Segments, segmenter, openAi, Assigner, Profile.Folder), openAi, Settings, Compressor, Speakers, Persons, ResxStrings.Instance, Time, Profile.Folder);
+        return new MeetingProcessor(Meetings, Segments, new MeetingTranscriber(Segments, segmenter, openAi, Assigner, Suggester, Profile.Folder), openAi, Settings, Compressor, Speakers, Persons, ResxStrings.Instance, Time, Profile.Folder);
     }
 
     /// <summary>A queued meeting with 10 s WAVs on both tracks; the segmenter returns <paramref name="ranges"/> for it.</summary>

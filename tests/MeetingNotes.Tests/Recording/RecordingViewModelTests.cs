@@ -4,6 +4,7 @@ using MeetingNotes.Core.Model;
 using MeetingNotes.Core.OpenAi;
 using MeetingNotes.Core.Recording;
 using MeetingNotes.Core.Speakers;
+using MeetingNotes.Core.Teams;
 using MeetingNotes.Tests.Meetings;
 using MeetingNotes.Tests.Processing;
 using MeetingNotes.Tests.Speakers;
@@ -16,7 +17,9 @@ namespace MeetingNotes.Tests.Recording;
 public sealed class RecordingViewModelTests : MeetingWatcherTestBase
 {
     private readonly FakeClipboard clipboard = new();
+    private readonly ActiveSpeakerLog speakerLog = new();
     private LiveTranscription live = null!;
+    private ParticipantCollector collector = null!;
     private RecordingViewModel viewModel = null!;
 
     [TestInitialize]
@@ -24,7 +27,8 @@ public sealed class RecordingViewModelTests : MeetingWatcherTestBase
     {
         // Without a key every live transcription fails before it reaches the network.
         var openAi = new OpenAiClient("http://127.0.0.1:9", new MemoryApiKeyStore(), timeout: null);
-        live = new LiveTranscription(Service, new MeetingTranscriber(Segments, new FakeSegmenter(), openAi, new SpeakerAssigner(Speakers, Persons, Segments, new FakeEmbedder(), Settings), ProfileFolder), Time);
+        live = new LiveTranscription(Service, new MeetingTranscriber(Segments, new FakeSegmenter(), openAi, new SpeakerAssigner(Speakers, Persons, Segments, new FakeEmbedder(), Settings), new SpeakerSuggester(Speakers, speakerLog), ProfileFolder), Time);
+        collector = new ParticipantCollector(Service, Watcher, Participants, speakerLog);
         viewModel = NewViewModel();
     }
 
@@ -212,8 +216,19 @@ public sealed class RecordingViewModelTests : MeetingWatcherTestBase
         Assert.AreEqual("Anna", viewModel.Lines.First().Speaker);
     }
 
+    [TestMethod]
+    public async Task ParticipantsOfTheRunningRecordingGrowWithWhatTeamsReports()
+    {
+        Watcher.Start();
+        await Service.StartAsync();
+
+        Probe(2, null, "Anna", "Ben");
+
+        CollectionAssert.AreEqual(new[] { "Anna", "Ben" }, viewModel.Participants!.Items.ToArray());
+    }
+
     private RecordingViewModel NewViewModel() =>
-        new(Service, live, Watcher, Segments, Speakers, Persons, Participants, Settings, ResxStrings.Instance, clipboard, new InlineDispatcher(), Time);
+        new(Service, live, Watcher, collector, Segments, Speakers, Persons, Participants, Settings, ResxStrings.Instance, clipboard, new InlineDispatcher(), Time);
 
     private static async Task WaitForAsync(Func<bool> condition)
     {

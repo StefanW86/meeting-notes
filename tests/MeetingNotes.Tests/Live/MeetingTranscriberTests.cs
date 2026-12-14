@@ -19,7 +19,7 @@ public sealed class MeetingTranscriberTests : ProcessingTestBase
 
     private int _changes;
 
-    private MeetingTranscriber Transcriber => new(Segments, SileroSegmenter, new OpenAiClient(Stub.BaseUrl, ApiKeys, timeout: null), Assigner, Profile.Folder);
+    private MeetingTranscriber Transcriber => new(Segments, SileroSegmenter, new OpenAiClient(Stub.BaseUrl, ApiKeys, timeout: null), Assigner, Suggester, Profile.Folder);
 
     [TestMethod]
     public async Task OpenRoundTranscribesTheFinishedSentenceAndTheFinalRoundTheRest()
@@ -62,6 +62,23 @@ public sealed class MeetingTranscriberTests : ProcessingTestBase
         Assert.HasCount(3, requests);
         Assert.AreEqual(requests[1].FileSize, requests[2].FileSize);
         CollectionAssert.AreEqual(new[] { "Eins", "Zwei" }, Texts(id));
+    }
+
+    [TestMethod]
+    public async Task SpeakerWithoutPersonGetsTheNameTeamsShowedAsSuggestion()
+    {
+        var id = AddSpeechMeeting(seconds: 5);
+        Embedder.Answers.Enqueue([1f, 0f]);
+        AnswerTranscription("Eins");
+        SpeakerLog.Start(id);
+        for (var second = 0; second < 30; second++)
+        {
+            SpeakerLog.Add(TimeSpan.FromSeconds(second), "Anna");
+        }
+
+        await AdvanceAsync(id, final: false);
+
+        Assert.AreEqual("Anna", Speakers.GetByMeeting(id).Single().SuggestedName);
     }
 
     [TestMethod]
@@ -129,7 +146,7 @@ public sealed class MeetingTranscriberTests : ProcessingTestBase
     {
         using var embedder = new OnnxSpeakerEmbedder();
         var transcriber = new MeetingTranscriber(
-            Segments, SileroSegmenter, new OpenAiClient(Stub.BaseUrl, ApiKeys, timeout: null), new SpeakerAssigner(Speakers, Persons, Segments, embedder, Settings), Profile.Folder);
+            Segments, SileroSegmenter, new OpenAiClient(Stub.BaseUrl, ApiKeys, timeout: null), new SpeakerAssigner(Speakers, Persons, Segments, embedder, Settings), Suggester, Profile.Folder);
         await transcriber.AdvanceAsync(id, final: true, () => { }, CancellationToken.None);
     }
 

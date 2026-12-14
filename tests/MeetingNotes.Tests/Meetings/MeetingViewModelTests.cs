@@ -239,4 +239,23 @@ public sealed class MeetingViewModelTests : MeetingsTestBase
         Assert.AreEqual("Alt", viewModel.Title);
         Assert.IsTrue(viewModel.IsEditingTitle);
     }
+
+    [TestMethod]
+    public void ParticipantsSummaryFollowsTheListFromNoneToTheNames()
+    {
+        var viewModel = Open(Add("Planung", Now.AddHours(-1)));
+        Assert.AreEqual("Teilnehmer: keine", viewModel.ParticipantsSummary);
+
+        viewModel.Participants.NewName = "Clara";
+        viewModel.Participants.AddCommand.Execute(null);
+        viewModel.Participants.NewName = "Anna";
+        viewModel.Participants.AddCommand.Execute(null);
+
+        Assert.AreEqual("Teilnehmer: Anna, Clara", viewModel.ParticipantsSummary);
+
+        viewModel.Participants.RemoveCommand.Execute("Anna");
+        viewModel.Participants.RemoveCommand.Execute("Clara");
+
+        Assert.AreEqual("Teilnehmer: keine", viewModel.ParticipantsSummary);
+    }
 }

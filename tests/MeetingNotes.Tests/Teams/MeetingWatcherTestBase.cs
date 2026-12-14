@@ -41,4 +41,12 @@ public abstract class MeetingWatcherTestBase : RecordingServiceTestBase
             Time.Advance(TimeSpan.FromSeconds(2));
         }
     }
+
+    /// <summary>Teams shows these participants and this active speaker (null: none) <paramref name="atSecond"/> seconds into the recording.</summary>
+    internal void Probe(int atSecond, string? activeSpeaker, params string[] participants)
+    {
+        Session.Elapsed = TimeSpan.FromSeconds(atSecond);
+        Teams.Snapshot = new TeamsMeetingSnapshot(participants, activeSpeaker);
+        Wait(2);
+    }
 }
