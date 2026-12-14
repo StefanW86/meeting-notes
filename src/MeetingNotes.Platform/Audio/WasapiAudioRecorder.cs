@@ -16,16 +16,19 @@ public sealed class WasapiAudioRecorder(AudioDevices devices) : IAudioRecorder
             return await Task.Run(() =>
             {
                 var others = OpenOthers(target.ProcessId);
-                WasapiSource me;
-                bool usedFallback;
+                IAudioSource me = new SilentAudioSource();
+                var usedFallback = false;
                 try
                 {
-                    var microphone = devices.OpenMicrophone(target.MicrophoneDeviceId, out usedFallback);
-                    // Communications mode asks Windows for echo cancellation, so that speakers do not put the others into the "me" track.
-                    me = new WasapiSource(Microphone(microphone, communications: true), microphone, () => Microphone(microphone, communications: false))
+                    if (target.RecordMicrophone)
                     {
-                        EchoReferenceId = others.DeviceId,
-                    };
+                        var microphone = devices.OpenMicrophone(target.MicrophoneDeviceId, out usedFallback);
+                        // Communications mode asks Windows for echo cancellation, so that speakers do not put the others into the "me" track.
+                        me = new WasapiSource(Microphone(microphone, communications: true), microphone, () => Microphone(microphone, communications: false))
+                        {
+                            EchoReferenceId = others.DeviceId,
+                        };
+                    }
                 }
                 catch
                 {

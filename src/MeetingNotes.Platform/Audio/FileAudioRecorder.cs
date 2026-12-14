@@ -9,7 +9,7 @@ public sealed class FileAudioRecorder(string audioFolder) : IAudioRecorder
     public Task<IRecordingSession> StartAsync(RecordingTarget target, string folder)
     {
         var process = RecordingSession.OpenTarget(target.ProcessId);
-        IRecordingSession session = RecordingSession.Start(process, folder, Source(Track.Me), Source(Track.Others), usedFallbackMicrophone: false);
+        IRecordingSession session = RecordingSession.Start(process, folder, target.RecordMicrophone ? Source(Track.Me) : new SilentAudioSource(), Source(Track.Others), usedFallbackMicrophone: false);
         return Task.FromResult(session);
     }
 

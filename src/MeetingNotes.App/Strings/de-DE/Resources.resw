@@ -444,6 +444,15 @@
   <data name="RemoveApiKeyButton.Content" xml:space="preserve">
     <value>Entfernen</value>
   </data>
+  <data name="RecordMicrophoneCard.Header" xml:space="preserve">
+    <value>Mein Mikrofon aufnehmen</value>
+  </data>
+  <data name="RecordMicrophoneCard.Description" xml:space="preserve">
+    <value>Aus: Es wird nur aufgenommen, was du über das Ausgabegerät hörst. Was du selbst sagst, fehlt dann im Transkript.</value>
+  </data>
+  <data name="RecordMicrophoneSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Mein Mikrofon aufnehmen</value>
+  </data>
   <data name="MicrophoneCard.Header" xml:space="preserve">
     <value>Mikrofon</value>
   </data>
