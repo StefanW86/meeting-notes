@@ -20,10 +20,19 @@ public sealed class StorePackageLiveTests
         process.WaitForExit();
         Assert.AreEqual(0, process.ExitCode);
 
-        var core = Directory.GetFiles(Path.Combine(root, "artifacts", "build"), "MeetingNotes.Core.dll", SearchOption.AllDirectories).First();
-        Assert.AreEqual(new Version(9, 8, 7, 0), AssemblyName.GetAssemblyName(core).Version);
         var msix = Directory.GetFiles(Path.Combine(root, "artifacts"), "MeetingNotes-Test.msix").Single();
         using var archive = System.IO.Compression.ZipFile.OpenRead(msix);
+        var corePath = Path.Combine(Path.GetTempPath(), $"MeetingNotes.Core.{Guid.NewGuid():N}.dll");
+        try
+        {
+            System.IO.Compression.ZipFileExtensions.ExtractToFile(archive.GetEntry("MeetingNotes.Core.dll")!, corePath);
+            Assert.AreEqual(new Version(9, 8, 7, 0), AssemblyName.GetAssemblyName(corePath).Version);
+        }
+        finally
+        {
+            File.Delete(corePath);
+        }
+
         using var reader = new StreamReader(archive.GetEntry("AppxManifest.xml")!.Open());
         StringAssert.Contains(reader.ReadToEnd(), "Version=\"9.8.7.0\"");
     }
