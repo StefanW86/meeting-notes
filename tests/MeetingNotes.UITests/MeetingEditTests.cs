@@ -68,6 +68,29 @@ public sealed class MeetingEditTests
     }
 
     [TestMethod]
+    public void ShowsPersonNameNumberedSpeakerAndOthersAndCopiesThem()
+    {
+        using var profile = TestProfile.Create();
+        profile.StoreStubKey();
+        var meeting = Seed.Done(
+            profile, "Wochenplanung", Today, Summary,
+            Seed.Section(Track.Others, 1000, "Hallo zusammen"), Seed.Section(Track.Others, 5000, "Guten Tag"), Seed.Section(Track.Others, 9000, "Wer ist da?"));
+        Seed.Says(profile, meeting, Seed.Speaker(profile, meeting, Seed.Person(profile, "Anna")), 1000);
+        Seed.Says(profile, meeting, Seed.Speaker(profile, meeting), 5000);
+        var ids = UiActions.SectionIds(profile, meeting);
+        using var app = AppDriver.Launch(profile);
+
+        Assert.AreEqual("Anna", app.Element($"SegmentSpeaker_{ids[0]}").Name);
+        Assert.AreEqual("Sprecher 2", app.Element($"SegmentSpeaker_{ids[1]}").Name);
+        Assert.AreEqual("Andere", app.Element($"SegmentSpeaker_{ids[2]}").Name);
+        UiActions.ClickWhenSettled(app.Element("CopyButton"));
+        app.Element("CopyTranscriptItem").Click();
+
+        Assert.IsTrue(
+            Retry.WhileFalse(() => UiActions.ReadClipboard() is var text && text.Contains("Anna:", StringComparison.Ordinal) && text.Contains("Sprecher 2:", StringComparison.Ordinal), TimeSpan.FromSeconds(5)).Success);
+    }
+
+    [TestMethod]
     public void ChangingTheMeetingWhileEditingAsksBeforeDiscarding()
     {
         using var profile = TestProfile.Create();

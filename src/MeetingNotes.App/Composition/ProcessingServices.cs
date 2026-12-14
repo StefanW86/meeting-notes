@@ -6,6 +6,7 @@ using MeetingNotes.Core.OpenAi;
 using MeetingNotes.Core.Processing;
 using MeetingNotes.Core.Recording;
 using MeetingNotes.Core.Segmentation;
+using MeetingNotes.Core.Speakers;
 using MeetingNotes.Platform.Audio;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -19,6 +20,7 @@ public static class ProcessingServices
             sp.GetRequiredService<ISegmentRepository>(),
             sp.GetRequiredService<ISegmenter>(),
             sp.GetRequiredService<IOpenAiClient>(),
+            sp.GetRequiredService<SpeakerAssigner>(),
             sp.GetRequiredService<AppEnvironment>().ProfileFolder))
         .AddSingleton(sp => new LiveTranscription(
             sp.GetRequiredService<RecordingService>(),
@@ -31,6 +33,9 @@ public static class ProcessingServices
             sp.GetRequiredService<IOpenAiClient>(),
             sp.GetRequiredService<ISettingsStore>(),
             sp.GetRequiredService<IAudioCompressor>(),
+            sp.GetRequiredService<ISpeakerRepository>(),
+            sp.GetRequiredService<IPersonRepository>(),
+            sp.GetRequiredService<IStrings>(),
             sp.GetRequiredService<TimeProvider>(),
             sp.GetRequiredService<AppEnvironment>().ProfileFolder))
         .AddSingleton<IProcessingQueue>(sp =>

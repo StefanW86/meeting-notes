@@ -183,6 +183,9 @@
   <data name="Speaker_Others" xml:space="preserve">
     <value>Andere</value>
   </data>
+  <data name="Speaker_Numbered" xml:space="preserve">
+    <value>Sprecher {0}</value>
+  </data>
   <data name="Error_Network" xml:space="preserve">
     <value>OpenAI war nicht erreichbar.</value>
   </data>
@@ -464,6 +467,15 @@
   </data>
   <data name="RecordMicrophoneSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Mein Mikrofon aufnehmen</value>
+  </data>
+  <data name="VoiceRecognitionCard.Header" xml:space="preserve">
+    <value>Stimmen erkennen</value>
+  </data>
+  <data name="VoiceRecognitionCard.Description" xml:space="preserve">
+    <value>Ordnet Redebeiträge der anderen lokal über Stimmabdrücke Personen zu. Stimmabdrücke bleiben auf diesem Rechner.</value>
+  </data>
+  <data name="VoiceRecognitionSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Stimmen erkennen</value>
   </data>
   <data name="MicrophoneCard.Header" xml:space="preserve">
     <value>Mikrofon</value>

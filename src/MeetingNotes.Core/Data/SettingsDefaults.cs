@@ -12,7 +12,7 @@ public static class SettingsDefaults
     public const bool KeepRunningInTray = true;
 
     public const string ConsentText =
-        "Hinweis: Ich lasse dieses Meeting für ein Protokoll aufnehmen und automatisch transkribieren. "
+        "Hinweis: Ich lasse dieses Meeting für ein Protokoll aufnehmen und automatisch transkribieren; dabei werden Stimmen den Sprechern zugeordnet. "
         + "Die Aufnahme wird nach der Auswertung gelöscht. Wer nicht einverstanden ist, sagt bitte kurz Bescheid.";
 
     public const string SummaryPrompt =

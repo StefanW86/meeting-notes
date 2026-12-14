@@ -3,10 +3,10 @@ using MeetingNotes.Core.Model;
 using MeetingNotes.Core.OpenAi;
 using MeetingNotes.Core.Segmentation;
 using MeetingNotes.Core.Speakers;
-using NAudio.Wave;
 using MeetingNotes.Tests.Processing;
 using MeetingNotes.Tests.Segmentation;
 using MeetingNotes.TestSupport;
+using NAudio.Wave;
 
 namespace MeetingNotes.Tests.Live;
 

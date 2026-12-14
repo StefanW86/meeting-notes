@@ -25,7 +25,6 @@ public sealed class MeetingTranscriber(ISegmentRepository segments, ISegmenter s
     /// <returns>Whether there were new segments.</returns>
     public bool Cut(long meetingId, bool final)
     {
-        _ = assigner;
         var audio = new MeetingAudio(profileFolder, meetingId);
         var stored = segments.GetByMeeting(meetingId);
         long End(Track track) => stored.Where(segment => segment.Track == track).Select(segment => (long)segment.EndMs).DefaultIfEmpty(0).Max();
@@ -53,6 +52,12 @@ public sealed class MeetingTranscriber(ISegmentRepository segments, ISegmenter s
             string text;
             using (var wav = WavSlicer.Slice(audio.Wav(segment.Track), segment.StartMs, segment.EndMs))
             {
+                // Before the text, so the name stands there as soon as the text does; once, even if the transcription is repeated.
+                if (segment.SpeakerId is null)
+                {
+                    assigner.Assign(meetingId, segment, WavSlicer.Pcm(wav));
+                }
+
                 text = await openAi.TranscribeAsync(wav, previous, cancellationToken);
             }
 

@@ -100,6 +100,23 @@ public sealed class SettingsTests
     }
 
     [TestMethod]
+    public void VoiceRecognitionSwitchStaysOffAfterRestart()
+    {
+        using var profile = TestProfile.Create();
+        using (var app = AppDriver.Launch(profile))
+        {
+            OpenSettings(app);
+            Assert.IsTrue(app.Element("VoiceRecognitionSwitch").AsToggleButton().IsToggled);
+            UiActions.ClickWhenSettled(app.Element("VoiceRecognitionSwitch"));
+            Assert.IsTrue(Retry.WhileTrue(() => app.Element("VoiceRecognitionSwitch").AsToggleButton().IsToggled == true, TimeSpan.FromSeconds(5)).Success);
+        }
+
+        using var restarted = AppDriver.Launch(profile);
+        OpenSettings(restarted);
+        Assert.IsFalse(restarted.Element("VoiceRecognitionSwitch").AsToggleButton().IsToggled);
+    }
+
+    [TestMethod]
     public void ClearedPromptShowsTheDefaultAgain()
     {
         using var profile = TestProfile.Create();

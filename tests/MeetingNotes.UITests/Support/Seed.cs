@@ -16,6 +16,25 @@ public static class Seed
     public static long Done(TestProfile profile, string title, DateTimeOffset startedAt, string summary, params Segment[] sections) =>
         Create(profile, title, startedAt, 52 * 60_000, sections, id => (summary, MeetingStatus.Done));
 
+    /// <summary>The person with this name, created when there is none.</summary>
+    public static long Person(TestProfile profile, string name) => WithDatabase(profile, database =>
+    {
+        var persons = new PersonRepository(database, TimeProvider.System);
+        return persons.FindByName(name)?.Id ?? persons.Create(name);
+    });
+
+    /// <summary>A speaker with the next number in the meeting, optionally of a person.</summary>
+    public static long Speaker(TestProfile profile, long meetingId, long? personId = null) =>
+        WithDatabase(profile, database => new SpeakerRepository(database, TimeProvider.System).Create(meetingId, personId, null).Id);
+
+    /// <summary>Lets the speaker say the section that starts at <paramref name="startMs"/>.</summary>
+    public static void Says(TestProfile profile, long meetingId, long speakerId, int startMs) => WithDatabase(profile, database =>
+    {
+        var segments = new SegmentRepository(database);
+        segments.SetSpeaker(segments.GetByMeeting(meetingId).Single(segment => segment.StartMs == startMs).Id, speakerId);
+        return 0;
+    });
+
     /// <summary>A meeting that failed with a network error; has 10 s of audio for the sections to resume on.</summary>
     public static long Failed(TestProfile profile, string title, DateTimeOffset startedAt, params Segment[] sections) =>
         Create(profile, title, startedAt, 10_000, sections, id => (null, MeetingStatus.Failed));
@@ -37,6 +56,18 @@ public static class Seed
         try
         {
             new MeetingRepository(new Database(profile.Folder)).MarkAudioDeleted(meetingId, deletedAt);
+        }
+        finally
+        {
+            SqliteConnection.ClearAllPools();
+        }
+    }
+
+    private static T WithDatabase<T>(TestProfile profile, Func<Database, T> action)
+    {
+        try
+        {
+            return action(new Database(profile.Folder));
         }
         finally
         {

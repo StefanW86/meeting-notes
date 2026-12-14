@@ -4,9 +4,9 @@ using MeetingNotes.Core.Model;
 using MeetingNotes.Core.OpenAi;
 using MeetingNotes.Core.Recording;
 using MeetingNotes.Core.Speakers;
-using MeetingNotes.Tests.Speakers;
 using MeetingNotes.Tests.Meetings;
 using MeetingNotes.Tests.Processing;
+using MeetingNotes.Tests.Speakers;
 using MeetingNotes.TestSupport;
 
 namespace MeetingNotes.Tests.Recording;
@@ -161,12 +161,13 @@ public sealed class RecordingViewModelTests : RecordingServiceTestBase
         var audio = new MeetingAudio(ProfileFolder, id);
         TestAudio.WriteWav(audio.Wav(Track.Me), (0, 10));
         TestAudio.WriteWav(audio.Wav(Track.Others), (0, 10));
-        Segments.Add(id, [new Segment(0, id, Track.Others, 5000, 6000, "Hallo", speaker.Id)]);
+        // The open segment makes the live run start, and fail without a key, so the lines are loaded.
+        Segments.Add(id, [new Segment(0, id, Track.Others, 5000, 6000, "Hallo", speaker.Id), new Segment(0, id, Track.Others, 7000, 8000, null)]);
 
         Time.Advance(TimeSpan.FromSeconds(2));
         await WaitForAsync(() => viewModel.LivePausedText is not null);
 
-        Assert.AreEqual("Anna", viewModel.Lines.Single().Speaker);
+        Assert.AreEqual("Anna", viewModel.Lines.First().Speaker);
     }
 
     private RecordingViewModel NewViewModel() =>
