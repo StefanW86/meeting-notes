@@ -216,6 +216,33 @@
   <data name="SpeakerLink.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>Person zuordnen</value>
   </data>
+  <data name="Participant_Duplicate" xml:space="preserve">
+    <value>Steht schon in der Liste.</value>
+  </data>
+  <data name="Meeting_Participants" xml:space="preserve">
+    <value>Teilnehmer: {0}</value>
+  </data>
+  <data name="Meeting_ParticipantsNone" xml:space="preserve">
+    <value>Teilnehmer: keine</value>
+  </data>
+  <data name="ParticipantsTitle.Text" xml:space="preserve">
+    <value>Teilnehmer</value>
+  </data>
+  <data name="ParticipantsEmpty.Text" xml:space="preserve">
+    <value>Noch keine Teilnehmer.</value>
+  </data>
+  <data name="ParticipantNameBox.PlaceholderText" xml:space="preserve">
+    <value>Teilnehmer hinzufügen</value>
+  </data>
+  <data name="RemoveParticipantButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="EditParticipantsButton.Content" xml:space="preserve">
+    <value>Bearbeiten</value>
+  </data>
+  <data name="ConfirmSpeakerButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Vorschlag bestätigen</value>
+  </data>
   <data name="Speaker_Me" xml:space="preserve">
     <value>Ich</value>
   </data>

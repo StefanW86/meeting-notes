@@ -31,9 +31,8 @@ public sealed class ParticipantCollectorTests : MeetingWatcherTestBase
     public async Task NothingIsStoredWithoutARunningRecording()
     {
         Probe(2, null, "Anna");
-        var started = await Service.StartAsync();
+        await Service.StartAsync();
 
-        Assert.IsNotNull(started);
         Assert.IsEmpty(Participants.GetByMeeting(Service.Current!.MeetingId));
     }
 

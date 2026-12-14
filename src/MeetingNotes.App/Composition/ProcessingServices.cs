@@ -21,6 +21,7 @@ public static class ProcessingServices
             sp.GetRequiredService<ISegmenter>(),
             sp.GetRequiredService<IOpenAiClient>(),
             sp.GetRequiredService<SpeakerAssigner>(),
+            sp.GetRequiredService<SpeakerSuggester>(),
             sp.GetRequiredService<AppEnvironment>().ProfileFolder))
         .AddSingleton(sp => new LiveTranscription(
             sp.GetRequiredService<RecordingService>(),

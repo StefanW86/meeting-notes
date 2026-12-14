@@ -119,6 +119,8 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         _openAi = openAi;
         _clipboard = clipboard;
         _fileSave = fileSave;
+        Participants = new ParticipantsViewModel(meetingId, participants, persons, strings);
+        Participants.Changed += (_, _) => OnPropertyChanged(nameof(ParticipantsSummary));
         Audio = new AudioBarViewModel(player, dispatcher, strings, time, _profileFolder, recording);
         SummaryEdit = new SummaryEditViewModel(() => Summary, text =>
         {
@@ -157,6 +159,12 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
     public MissingKeyViewModel MissingKey { get; }
 
     public AudioBarViewModel Audio { get; }
+
+    public ParticipantsViewModel Participants { get; }
+
+    public string ParticipantsSummary => Participants.Items.Count == 0
+        ? _strings.Get("Meeting_ParticipantsNone")
+        : _strings.Format("Meeting_Participants", string.Join(", ", Participants.Items));
 
     public SummaryEditViewModel SummaryEdit { get; }
 
@@ -393,6 +401,9 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         picker.Assigned += (_, _) => Load();
         return picker;
     }
+
+    /// <summary>Takes the suggested name of the speaker of the section as the person, as choosing it in the picker would.</summary>
+    public void ConfirmSpeaker(long segmentId) => OpenSpeakerPicker(segmentId).AssignCommand.Execute(null);
 
     private TranscriptLine Line(Segment segment, IReadOnlyList<MeetingSpeaker> speakers, IReadOnlyList<Person> persons)
     {

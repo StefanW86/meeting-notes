@@ -7,5 +7,6 @@ public static class SpeakerServices
 {
     public static IServiceCollection AddSpeakerServices(this IServiceCollection services) => services
         .AddSingleton<ISpeakerEmbedder, OnnxSpeakerEmbedder>()
-        .AddSingleton<SpeakerAssigner>();
+        .AddSingleton<SpeakerAssigner>()
+        .AddSingleton<SpeakerSuggester>();
 }

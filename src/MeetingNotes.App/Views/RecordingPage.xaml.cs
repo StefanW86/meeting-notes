@@ -35,6 +35,8 @@ public sealed partial class RecordingPage : Page
     public RecordingViewModel ViewModel { get; }
 
 
+    private void OnConfirmSpeakerClick(object sender, RoutedEventArgs e) => ViewModel.ConfirmSpeaker((long)((FrameworkElement)sender).Tag);
+
     private void OnSpeakerClick(object sender, RoutedEventArgs e) => FlyoutBase.ShowAttachedFlyout((FrameworkElement)sender);
 
     private void OnSpeakerFlyoutOpening(object sender, object e)

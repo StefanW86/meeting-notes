@@ -64,6 +64,8 @@ public partial class App : Application
         await _services.GetRequiredService<IProcessingQueue>().StartAsync();
         _services.GetRequiredService<TrayIcon>();
         _services.GetRequiredService<AudioRetentionService>().Start();
+        // Listens to the watcher before its first read.
+        _services.GetRequiredService<ParticipantCollector>();
         _services.GetRequiredService<MeetingWatcher>().Start();
         _services.GetRequiredService<MeetingListViewModel>().ShowFirst();
     }

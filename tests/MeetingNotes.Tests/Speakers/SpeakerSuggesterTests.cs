@@ -29,7 +29,7 @@ public sealed class SpeakerSuggesterTests : DataTestBase
         _suggester.Suggest(Section(10_000, 20_000), speaker);
         Show(30, 40, "Ben");
 
-        _suggester.Suggest(Section(30_000, 40_000), speaker);
+        _suggester.Suggest(Section(30_000, 40_000), Speakers.GetByMeeting(_meeting).Single());
 
         Assert.AreEqual("Anna", SuggestionOf(speaker));
     }

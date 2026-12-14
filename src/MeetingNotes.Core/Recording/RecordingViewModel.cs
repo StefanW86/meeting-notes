@@ -61,6 +61,10 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
     [ObservableProperty]
     public partial bool OthersTrackFailed { get; private set; }
 
+    /// <summary>The participants of the running recording; null before the first recording.</summary>
+    [ObservableProperty]
+    public partial ParticipantsViewModel? Participants { get; private set; }
+
     /// <summary>The segments of the running recording by start time, without those that turned out empty.</summary>
     public ObservableCollection<TranscriptLine> Lines { get; } = [];
 
@@ -81,6 +85,7 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
         RecordingService service,
         LiveTranscription live,
         MeetingWatcher watcher,
+        ParticipantCollector collector,
         ISegmentRepository segments,
         ISpeakerRepository speakers,
         IPersonRepository persons,
@@ -122,6 +127,7 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
             OthersTrackFailed |= track == Track.Others;
         });
         live.Changed += (_, _) => dispatcher.Post(RefreshTranscript);
+        collector.Changed += (_, _) => dispatcher.Post(() => Participants?.Refresh());
     }
 
     protected override bool SaveTitle(string title) => _service.SetTitle(title);
@@ -158,6 +164,9 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
         return picker;
     }
 
+    /// <summary>Takes the suggested name of the speaker of the section as the person, as choosing it in the picker would.</summary>
+    public void ConfirmSpeaker(long segmentId) => OpenSpeakerPicker(segmentId).AssignCommand.Execute(null);
+
     private void Load()
     {
         var info = _service.Current!;
@@ -172,6 +181,7 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
         LevelOthers = 0;
         MeTrackFailed = false;
         OthersTrackFailed = false;
+        Participants = new ParticipantsViewModel(info.MeetingId, _participants, _persons, _strings);
         Lines.Clear();
         RefreshTranscript();
     }
@@ -193,7 +203,7 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
             {
                 Lines.Add(fresh[i]);
             }
-            else if (Lines[i].Id != fresh[i].Id || Lines[i].Text != fresh[i].Text || Lines[i].Speaker != fresh[i].Speaker || Lines[i].IsOpen != fresh[i].IsOpen)
+            else if (Lines[i].Id != fresh[i].Id || Lines[i].Text != fresh[i].Text || Lines[i].SpeakerLabel != fresh[i].SpeakerLabel || Lines[i].IsOpen != fresh[i].IsOpen)
             {
                 Lines[i] = fresh[i];
             }

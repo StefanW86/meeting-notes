@@ -9,7 +9,7 @@ using MeetingNotes.Core.Speakers;
 namespace MeetingNotes.Core.Live;
 
 /// <summary>Cuts the tracks of a meeting into segments from the end of the stored ones on and transcribes the segments without text.</summary>
-public sealed class MeetingTranscriber(ISegmentRepository segments, ISegmenter segmenter, IOpenAiClient openAi, SpeakerAssigner assigner, string profileFolder)
+public sealed class MeetingTranscriber(ISegmentRepository segments, ISegmenter segmenter, IOpenAiClient openAi, SpeakerAssigner assigner, SpeakerSuggester suggester, string profileFolder)
 {
     /// <param name="final">The recording has stopped, so the end of each track closes its last segment.</param>
     /// <param name="changed">Called after every transcribed segment.</param>
@@ -55,7 +55,7 @@ public sealed class MeetingTranscriber(ISegmentRepository segments, ISegmenter s
                 // Before the text, so the name stands there as soon as the text does; once, even if the transcription is repeated.
                 if (segment.SpeakerId is null)
                 {
-                    assigner.Assign(meetingId, segment, WavSlicer.Pcm(wav));
+                    suggester.Suggest(segment, assigner.Assign(meetingId, segment, WavSlicer.Pcm(wav)));
                 }
 
                 text = await openAi.TranscribeAsync(wav, previous, cancellationToken);

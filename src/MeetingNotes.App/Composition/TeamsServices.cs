@@ -13,5 +13,7 @@ public static class TeamsServices
             ? new FileTeamsMeeting(teamsFile)
             : new TeamsMeeting(sp.GetRequiredService<ITargetProcessLocator>()))
         .AddSingleton<IMeetingNotifications, MeetingNotifications>()
-        .AddSingleton<MeetingWatcher>();
+        .AddSingleton<MeetingWatcher>()
+        .AddSingleton<ActiveSpeakerLog>()
+        .AddSingleton<ParticipantCollector>();
 }

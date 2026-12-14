@@ -2,11 +2,12 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MeetingNotes.Core.Abstractions;
 using MeetingNotes.Core.Data;
+using MeetingNotes.Core.Meetings;
 using MeetingNotes.Core.Model;
 
 namespace MeetingNotes.Core.Speakers;
 
-/// <summary>The choice of a person for the speaker of one section; one instance per opened picker.</summary>
+/// <summary>The choice of a person for the speaker of one section; one instance per opened picker. A suggested name is entered already, so assigning confirms it.</summary>
 public sealed partial class SpeakerPickerViewModel(
     long meetingId,
     long segmentId,
@@ -22,7 +23,7 @@ public sealed partial class SpeakerPickerViewModel(
     public event EventHandler? Assigned;
 
     [ObservableProperty]
-    public partial string Name { get; set; } = string.Empty;
+    public partial string Name { get; set; } = FindSpeaker(speakers, segments, meetingId, segmentId)?.SuggestedName ?? string.Empty;
 
     /// <summary>Participants of the meeting, then the other persons, whose name has a word that starts with <see cref="Name"/>.</summary>
     [ObservableProperty]
@@ -83,7 +84,6 @@ public sealed partial class SpeakerPickerViewModel(
     {
         var participantNames = participants.GetByMeeting(meetingId);
         var others = persons.GetAll().Select(person => person.Name).Where(name => !participantNames.Contains(name, StringComparer.OrdinalIgnoreCase));
-        var prefix = input.Trim();
-        return [.. participantNames.Concat(others).Where(name => name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Any(word => word.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)))];
+        return [.. participantNames.Concat(others).Where(name => NameFilter.Matches(name, input))];
     }
 }

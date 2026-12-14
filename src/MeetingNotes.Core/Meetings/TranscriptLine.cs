@@ -18,6 +18,14 @@ public sealed partial class TranscriptLine(long id, string time, string speaker,
 
     public string Text { get; } = text;
 
+    /// <summary>The name Teams suggested for the speaker, not yet confirmed; null when there is none.</summary>
+    public string? SuggestedName { get; init; }
+
+    public bool HasSuggestion => SuggestedName is not null;
+
+    /// <summary>The speaker as the views show it: a suggestion with a question mark, else <see cref="Speaker"/>; export and summary use <see cref="Speaker"/>.</summary>
+    public string SpeakerLabel => SuggestedName is { } name ? $"{name}?" : Speaker;
+
     /// <summary>The segment still waits for its text.</summary>
     public bool IsOpen { get; init; }
 
@@ -36,11 +44,14 @@ public sealed partial class TranscriptLine(long id, string time, string speaker,
         segment.EndMs)
     {
         IsOpen = segment.Text is null,
+        SuggestedName = speakers.FirstOrDefault(speaker => speaker.Id == segment.SpeakerId) is { PersonId: null, SuggestedName: { } suggested } ? suggested : null,
     };
 
     public string SegmentAutomationId => $"Segment_{Id}";
 
     public string SpeakerAutomationId => $"SegmentSpeaker_{Id}";
+
+    public string ConfirmSpeakerAutomationId => $"ConfirmSpeaker_{Id}";
 
     public string PlaySegmentAutomationId => $"PlaySegment_{Id}";
 
