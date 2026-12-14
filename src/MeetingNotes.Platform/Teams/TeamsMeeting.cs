@@ -28,6 +28,7 @@ public sealed class TeamsMeeting : ITeamsMeeting
         this.hasActiveCaptureSession = hasActiveCaptureSession;
     }
 
+    /// <param name="withWindow">False: only whether a meeting runs, without reading the window.</param>
     public TeamsMeetingSnapshot? Read(bool withWindow)
     {
         try
@@ -38,7 +39,12 @@ public sealed class TeamsMeeting : ITeamsMeeting
             }
 
             var processes = ProcessTree.Of(root);
-            return hasActiveCaptureSession(processes) ? TeamsWindowReader.Read(ReadWindows(processes)) : null;
+            if (!hasActiveCaptureSession(processes))
+            {
+                return null;
+            }
+
+            return TeamsWindowReader.Read(withWindow ? ReadWindows(processes) : []);
         }
         catch (Exception)
         {

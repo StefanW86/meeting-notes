@@ -17,6 +17,8 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
     private static readonly TimeSpan CopiedDuration = TimeSpan.FromSeconds(2);
 
     private readonly RecordingService _service;
+    // Kept after the stop: the view can still be showing the meeting for a moment.
+    private long _meetingId;
     private readonly LiveTranscription _live;
     private readonly MeetingWatcher _watcher;
     private readonly ISegmentRepository _segments;
@@ -159,7 +161,7 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
     /// <summary>The picker for the speaker of the section; the transcript is reloaded when it assigns.</summary>
     public SpeakerPickerViewModel OpenSpeakerPicker(long segmentId)
     {
-        var picker = new SpeakerPickerViewModel(_service.Current!.MeetingId, segmentId, _segments, _speakers, _persons, _participants, _strings);
+        var picker = new SpeakerPickerViewModel(_meetingId, segmentId, _segments, _speakers, _persons, _participants, _strings);
         picker.Assigned += (_, _) => RefreshTranscript();
         return picker;
     }
@@ -169,7 +171,12 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
 
     private void Load()
     {
-        var info = _service.Current!;
+        if (_service.Current is not { } info)
+        {
+            return;
+        }
+
+        _meetingId = info.MeetingId;
         Title = info.Title;
         TitleFromTeams = info.TitleFromTeams;
         StartedTime = TimeZoneInfo.ConvertTime(info.StartedAt, _time.LocalTimeZone).ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);

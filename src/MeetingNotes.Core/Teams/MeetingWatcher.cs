@@ -82,12 +82,40 @@ public sealed class MeetingWatcher
     }
 
     // Re-armed after each read, so a slow read never overlaps the next one.
+    // A failure here must neither end the app (this runs on a thread-pool thread) nor the recording, and the loop goes on.
     private void Poll()
     {
-        var snapshot = _teams.Read(true);
-        SnapshotRead?.Invoke(this, snapshot);
-        _dispatcher.Post(() => Apply(snapshot is not null));
-        _timer!.Change(PollInterval, Timeout.InfiniteTimeSpan);
+        try
+        {
+            // The window (participants, speaker) is only needed during a recording.
+            var snapshot = _settings.MeetingDetection ? _teams.Read(_recording.IsRecording) : null;
+            if (_settings.MeetingDetection)
+            {
+                RaiseSnapshotRead(snapshot);
+            }
+
+            _dispatcher.Post(() => Apply(snapshot is not null));
+        }
+        catch (Exception)
+        {
+            // Nothing to report: the next read follows.
+        }
+        finally
+        {
+            _timer!.Change(PollInterval, Timeout.InfiniteTimeSpan);
+        }
+    }
+
+    private void RaiseSnapshotRead(TeamsMeetingSnapshot? snapshot)
+    {
+        try
+        {
+            SnapshotRead?.Invoke(this, snapshot);
+        }
+        catch (Exception)
+        {
+            // A failing subscriber must not keep the detection from applying the read.
+        }
     }
 
     private void Apply(bool inMeeting)
