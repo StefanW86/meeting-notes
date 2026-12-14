@@ -4,7 +4,7 @@ using MeetingNotes.Platform.Teams;
 
 namespace MeetingNotes.Tests.Teams;
 
-/// <summary>Against the real Teams on this computer: shows whether a running call counts as a meeting.</summary>
+/// <summary>Against the real Teams on this computer, in a running meeting with the participant list open and someone speaking.</summary>
 [TestClass]
 [TestCategory("Live")]
 [ExplicitCategory("Live")]
@@ -13,10 +13,20 @@ public sealed class TeamsMeetingLiveTests
     public TestContext TestContext { get; set; } = null!;
 
     [TestMethod]
-    public void ReadsTheCurrentTeamsState()
+    public void ReadsParticipantsAndSpeakerOfTheRunningMeeting()
     {
-        var snapshot = new TeamsMeeting(new TargetProcessLocator(AppEnvironment.DefaultTargetProcess)).Read();
+        using var windows = new TeamsWindowSource();
+        var meeting = new TeamsMeeting(new TargetProcessLocator(AppEnvironment.DefaultTargetProcess), windows);
 
-        TestContext.WriteLine(snapshot is null ? "Kein Meeting erkannt." : "Meeting erkannt.");
+        var snapshot = meeting.Read();
+
+        Assert.IsNotNull(snapshot, "Kein Meeting erkannt (keine aktive Audio-Sitzung von Teams).");
+        TestContext.WriteLine($"Teilnehmer ({snapshot.Participants.Count}): {string.Join(" | ", snapshot.Participants)}");
+        TestContext.WriteLine($"Sprecher: {snapshot.ActiveSpeaker ?? "(keiner erkannt)"}");
+        Assert.IsGreaterThanOrEqualTo(2, snapshot.Participants.Count);
+        if (snapshot.ActiveSpeaker is { } speaker)
+        {
+            CollectionAssert.Contains(snapshot.Participants.ToList(), speaker);
+        }
     }
 }
