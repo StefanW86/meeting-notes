@@ -3,6 +3,8 @@ using MeetingNotes.Core.Live;
 using MeetingNotes.Core.Model;
 using MeetingNotes.Core.OpenAi;
 using MeetingNotes.Core.Recording;
+using MeetingNotes.Core.Speakers;
+using MeetingNotes.Tests.Speakers;
 using MeetingNotes.Tests.Meetings;
 using MeetingNotes.Tests.Processing;
 using MeetingNotes.TestSupport;
@@ -21,7 +23,7 @@ public sealed class RecordingViewModelTests : RecordingServiceTestBase
     {
         // Without a key every live transcription fails before it reaches the network.
         var openAi = new OpenAiClient("http://127.0.0.1:9", new MemoryApiKeyStore(), timeout: null);
-        live = new LiveTranscription(Service, new MeetingTranscriber(Segments, new FakeSegmenter(), openAi, ProfileFolder), Time);
+        live = new LiveTranscription(Service, new MeetingTranscriber(Segments, new FakeSegmenter(), openAi, new SpeakerAssigner(Speakers, Persons, Segments, new FakeEmbedder(), Settings), ProfileFolder), Time);
         viewModel = NewViewModel();
     }
 
@@ -150,8 +152,25 @@ public sealed class RecordingViewModelTests : RecordingServiceTestBase
         Assert.IsNull(viewModel.LivePausedText);
     }
 
+    [TestMethod]
+    public async Task LiveLinesShowTheNameOfTheirSpeaker()
+    {
+        await Service.StartAsync();
+        var id = Service.Current!.MeetingId;
+        var speaker = Speakers.Create(id, Persons.Create("Anna"), null);
+        var audio = new MeetingAudio(ProfileFolder, id);
+        TestAudio.WriteWav(audio.Wav(Track.Me), (0, 10));
+        TestAudio.WriteWav(audio.Wav(Track.Others), (0, 10));
+        Segments.Add(id, [new Segment(0, id, Track.Others, 5000, 6000, "Hallo", speaker.Id)]);
+
+        Time.Advance(TimeSpan.FromSeconds(2));
+        await WaitForAsync(() => viewModel.LivePausedText is not null);
+
+        Assert.AreEqual("Anna", viewModel.Lines.Single().Speaker);
+    }
+
     private RecordingViewModel NewViewModel() =>
-        new(Service, live, Segments, Settings, ResxStrings.Instance, clipboard, new InlineDispatcher(), Time);
+        new(Service, live, Segments, Speakers, Persons, Settings, ResxStrings.Instance, clipboard, new InlineDispatcher(), Time);
 
     private static async Task WaitForAsync(Func<bool> condition)
     {

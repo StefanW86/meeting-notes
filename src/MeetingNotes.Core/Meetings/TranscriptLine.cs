@@ -26,10 +26,10 @@ public sealed partial class TranscriptLine(long id, string time, string speaker,
     public int EndMs { get; } = endMs;
 
     /// <summary>Time from the start of the recording and speaker as the transcript shows them.</summary>
-    public static TranscriptLine Of(Segment segment, IStrings strings) => new(
+    public static TranscriptLine Of(Segment segment, IStrings strings, IReadOnlyList<MeetingSpeaker> speakers, IReadOnlyList<Person> persons) => new(
         segment.Id,
         DurationFormat.Clock(TimeSpan.FromMilliseconds(segment.StartMs)),
-        SpeakerNames.Get(strings, segment.Track),
+        SpeakerNames.Get(strings, segment, speakers, persons),
         segment.Track == Track.Me,
         segment.Text ?? string.Empty,
         segment.StartMs,

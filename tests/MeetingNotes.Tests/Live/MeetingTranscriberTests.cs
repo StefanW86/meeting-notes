@@ -2,6 +2,8 @@ using MeetingNotes.Core.Live;
 using MeetingNotes.Core.Model;
 using MeetingNotes.Core.OpenAi;
 using MeetingNotes.Core.Segmentation;
+using MeetingNotes.Core.Speakers;
+using NAudio.Wave;
 using MeetingNotes.Tests.Processing;
 using MeetingNotes.Tests.Segmentation;
 using MeetingNotes.TestSupport;
@@ -15,7 +17,7 @@ public sealed class MeetingTranscriberTests : ProcessingTestBase
 
     private int _changes;
 
-    private MeetingTranscriber Transcriber => new(Segments, SileroSegmenter, new OpenAiClient(Stub.BaseUrl, ApiKeys, timeout: null), Profile.Folder);
+    private MeetingTranscriber Transcriber => new(Segments, SileroSegmenter, new OpenAiClient(Stub.BaseUrl, ApiKeys, timeout: null), Assigner, Profile.Folder);
 
     [TestMethod]
     public async Task OpenRoundTranscribesTheFinishedSentenceAndTheFinalRoundTheRest()
@@ -58,6 +60,58 @@ public sealed class MeetingTranscriberTests : ProcessingTestBase
         Assert.HasCount(3, requests);
         Assert.AreEqual(requests[1].FileSize, requests[2].FileSize);
         CollectionAssert.AreEqual(new[] { "Eins", "Zwei" }, Texts(id));
+    }
+
+    [TestMethod]
+    public async Task SegmentGetsItsSpeakerBeforeTranscriptionAndOnlyOnce()
+    {
+        var id = AddSpeechMeeting(seconds: 5);
+        Embedder.Answers.Enqueue([1f, 0f]);
+        Stub.Enqueue(Transcriptions, 500, "{}");
+
+        await Assert.ThrowsExactlyAsync<OpenAiException>(() => AdvanceAsync(id, final: false));
+
+        Assert.IsNotNull(Segments.GetByMeeting(id).Single().SpeakerId);
+
+        AnswerTranscription("Eins");
+        await AdvanceAsync(id, final: false);
+
+        Assert.AreEqual(1, Embedder.Calls);
+        Assert.AreEqual(1, Speakers.GetByMeeting(id).Single().SampleCount);
+    }
+
+    [TestMethod]
+    public async Task RealVoicesOfTwoPeopleGiveTheSpeakersOneTwoOne()
+    {
+        var id = Meetings.Create("Meeting", Start);
+        Directory.CreateDirectory(AudioFolder(id));
+        TestAudio.WriteWav(WavPath(id, Track.Me), (0, 20));
+        WriteVoices(WavPath(id, Track.Others), "sprecher-a1.wav", "sprecher-b1.wav", "sprecher-a2.wav");
+        using var embedder = new OnnxSpeakerEmbedder();
+        var transcriber = new MeetingTranscriber(
+            Segments, SileroSegmenter, new OpenAiClient(Stub.BaseUrl, ApiKeys, timeout: null), new SpeakerAssigner(Speakers, Persons, Segments, embedder, Settings), Profile.Folder);
+        AnswerTranscription("Eins");
+        AnswerTranscription("Zwei");
+        AnswerTranscription("Drei");
+
+        await transcriber.AdvanceAsync(id, final: true, () => { }, CancellationToken.None);
+
+        var numbers = Segments.GetByMeeting(id).Select(segment => Speakers.GetByMeeting(id).Single(speaker => speaker.Id == segment.SpeakerId).Number).ToArray();
+        CollectionAssert.AreEqual(new[] { 1, 2, 1 }, numbers);
+    }
+
+    /// <summary>The voice samples one after another, two seconds of silence after each.</summary>
+    private static void WriteVoices(string path, params string[] samples)
+    {
+        using var writer = new WaveFileWriter(path, new WaveFormat(TestAudio.SampleRate, 16, 1));
+        foreach (var sample in samples)
+        {
+            using var reader = new WaveFileReader(Path.Combine(AppContext.BaseDirectory, "Assets", sample));
+            var pcm = new byte[reader.Length];
+            reader.ReadExactly(pcm);
+            writer.Write(pcm, 0, pcm.Length);
+            writer.Write(TestAudio.Pcm(0, 2));
+        }
     }
 
     [TestMethod]

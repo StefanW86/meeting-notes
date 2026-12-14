@@ -8,6 +8,9 @@ using MeetingNotes.Core.OpenAi;
 using MeetingNotes.Core.Processing;
 using MeetingNotes.Core.Recording;
 using MeetingNotes.Core.Segmentation;
+using MeetingNotes.Core.Speakers;
+using MeetingNotes.Tests.Meetings;
+using MeetingNotes.Tests.Speakers;
 using MeetingNotes.TestSupport;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Time.Testing;
@@ -36,6 +39,14 @@ public abstract class ProcessingTestBase
 
     protected SettingsStore Settings { get; private set; } = null!;
 
+    protected SpeakerRepository Speakers { get; private set; } = null!;
+
+    protected PersonRepository Persons { get; private set; } = null!;
+
+    internal FakeEmbedder Embedder { get; } = new();
+
+    internal SpeakerAssigner Assigner => new(Speakers, Persons, Segments, Embedder, Settings);
+
     internal FakeSegmenter Segmenter { get; } = new();
 
     internal FakeCompressor Compressor { get; } = new();
@@ -55,6 +66,8 @@ public abstract class ProcessingTestBase
         Meetings = new MeetingRepository(database);
         Segments = new SegmentRepository(database);
         Settings = new SettingsStore(database);
+        Speakers = new SpeakerRepository(database, TimeProvider.System);
+        Persons = new PersonRepository(database, TimeProvider.System);
     }
 
     [TestCleanup]
@@ -90,7 +103,7 @@ public abstract class ProcessingTestBase
     protected MeetingProcessor CreateProcessor(ISegmenter segmenter, IApiKeyStore? apiKeys = null)
     {
         var openAi = new OpenAiClient(Stub.BaseUrl, apiKeys ?? ApiKeys, timeout: null);
-        return new MeetingProcessor(Meetings, Segments, new MeetingTranscriber(Segments, segmenter, openAi, Profile.Folder), openAi, Settings, Compressor, Time, Profile.Folder);
+        return new MeetingProcessor(Meetings, Segments, new MeetingTranscriber(Segments, segmenter, openAi, Assigner, Profile.Folder), openAi, Settings, Compressor, Speakers, Persons, ResxStrings.Instance, Time, Profile.Folder);
     }
 
     /// <summary>A queued meeting with 10 s WAVs on both tracks; the segmenter returns <paramref name="ranges"/> for it.</summary>

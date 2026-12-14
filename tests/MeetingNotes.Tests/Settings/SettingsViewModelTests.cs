@@ -293,6 +293,23 @@ public sealed class SettingsViewModelTests : MeetingsTestBase
     }
 
     [TestMethod]
+    public void VoiceRecognitionSwitchIsStored()
+    {
+        var viewModel = Create();
+        Assert.IsTrue(viewModel.VoiceRecognition);
+
+        viewModel.VoiceRecognition = false;
+
+        Assert.IsFalse(Settings.VoiceRecognition);
+    }
+
+    [TestMethod]
+    public void DefaultConsentTextMentionsTheVoiceRecognition()
+    {
+        StringAssert.Contains(SettingsDefaults.ConsentText, "Stimmen den Sprechern zugeordnet");
+    }
+
+    [TestMethod]
     public void TrayChoiceIsStored()
     {
         var viewModel = Create();

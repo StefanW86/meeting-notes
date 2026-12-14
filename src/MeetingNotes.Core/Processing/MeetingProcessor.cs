@@ -1,3 +1,4 @@
+using MeetingNotes.Core.Abstractions;
 using MeetingNotes.Core.Data;
 using MeetingNotes.Core.Live;
 using MeetingNotes.Core.Model;
@@ -14,6 +15,9 @@ public sealed class MeetingProcessor(
     IOpenAiClient openAi,
     ISettingsStore settings,
     IAudioCompressor compressor,
+    ISpeakerRepository speakers,
+    IPersonRepository persons,
+    IStrings strings,
     TimeProvider time,
     string profileFolder)
 {
@@ -42,7 +46,7 @@ public sealed class MeetingProcessor(
             await transcriber.AdvanceAsync(meetingId, final: true, changed, cancellationToken);
         }
 
-        var transcript = TranscriptFormatter.Format(segments.GetByMeeting(meetingId));
+        var transcript = TranscriptFormatter.Format(segments.GetByMeeting(meetingId), strings, speakers.GetByMeeting(meetingId), persons.GetAll());
         if (meeting.Summary is null && transcript.Length > 0)
         {
             meetings.SetStatus(meetingId, MeetingStatus.Summarizing);

@@ -24,6 +24,8 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
     private readonly long _id;
     private readonly IMeetingRepository _meetings;
     private readonly ISegmentRepository _segments;
+    private readonly ISpeakerRepository _speakers;
+    private readonly IPersonRepository _persons;
     private readonly IProcessingQueue _queue;
     private readonly IDialogService _dialogs;
     private readonly MeetingListViewModel _list;
@@ -78,6 +80,8 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         long meetingId,
         IMeetingRepository meetings,
         ISegmentRepository segments,
+        ISpeakerRepository speakers,
+        IPersonRepository persons,
         IProcessingQueue queue,
         IDialogService dialogs,
         MeetingListViewModel list,
@@ -98,6 +102,8 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         _id = meetingId;
         _meetings = meetings;
         _segments = segments;
+        _speakers = speakers;
+        _persons = persons;
         _queue = queue;
         _dialogs = dialogs;
         _list = list;
@@ -228,7 +234,7 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         IsRegenerating = true;
         try
         {
-            var summary = await _openAi.SummarizeAsync(TranscriptFormatter.Format(_segments.GetByMeeting(_id)), _settings.SummaryPrompt);
+            var summary = await _openAi.SummarizeAsync(TranscriptFormatter.Format(_segments.GetByMeeting(_id), _strings, _speakers.GetByMeeting(_id), _persons.GetAll()), _settings.SummaryPrompt);
             _meetings.SetSummary(_id, summary);
             Load();
             _search.Refresh();
@@ -364,7 +370,9 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         {
             Processing = null;
             Summary = meeting.Summary ?? string.Empty;
-            Lines = [.. segments.Where(segment => !string.IsNullOrEmpty(segment.Text)).Select(Line)];
+            var speakers = _speakers.GetByMeeting(_id);
+            var persons = _persons.GetAll();
+            Lines = [.. segments.Where(segment => !string.IsNullOrEmpty(segment.Text)).Select(segment => Line(segment, speakers, persons))];
             Audio.Refresh(meeting, _settings.AudioRetentionDays, Lines);
         }
         else
@@ -374,9 +382,9 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         }
     }
 
-    private TranscriptLine Line(Segment segment)
+    private TranscriptLine Line(Segment segment, IReadOnlyList<MeetingSpeaker> speakers, IReadOnlyList<Person> persons)
     {
-        var line = TranscriptLine.Of(segment, _strings);
+        var line = TranscriptLine.Of(segment, _strings, speakers, persons);
         line.Highlights = Ranges(line.Text);
         return line;
     }

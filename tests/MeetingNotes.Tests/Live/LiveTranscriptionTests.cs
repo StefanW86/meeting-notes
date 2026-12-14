@@ -148,7 +148,7 @@ public sealed class LiveTranscriptionTests : ProcessingTestBase
     private LiveTranscription CreateLive(ISegmenter segmenter, IApiKeyStore? apiKeys = null)
     {
         var openAi = new OpenAiClient(Stub.BaseUrl, apiKeys ?? ApiKeys, timeout: null);
-        var live = new LiveTranscription(_service, new MeetingTranscriber(Segments, segmenter, openAi, Profile.Folder), Time);
+        var live = new LiveTranscription(_service, new MeetingTranscriber(Segments, segmenter, openAi, Assigner, Profile.Folder), Time);
         live.Changed += (_, _) => Interlocked.Increment(ref _changes);
         return live;
     }

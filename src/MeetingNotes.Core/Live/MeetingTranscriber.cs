@@ -4,11 +4,12 @@ using MeetingNotes.Core.OpenAi;
 using MeetingNotes.Core.Processing;
 using MeetingNotes.Core.Recording;
 using MeetingNotes.Core.Segmentation;
+using MeetingNotes.Core.Speakers;
 
 namespace MeetingNotes.Core.Live;
 
 /// <summary>Cuts the tracks of a meeting into segments from the end of the stored ones on and transcribes the segments without text.</summary>
-public sealed class MeetingTranscriber(ISegmentRepository segments, ISegmenter segmenter, IOpenAiClient openAi, string profileFolder)
+public sealed class MeetingTranscriber(ISegmentRepository segments, ISegmenter segmenter, IOpenAiClient openAi, SpeakerAssigner assigner, string profileFolder)
 {
     /// <param name="final">The recording has stopped, so the end of each track closes its last segment.</param>
     /// <param name="changed">Called after every transcribed segment.</param>
@@ -24,6 +25,7 @@ public sealed class MeetingTranscriber(ISegmentRepository segments, ISegmenter s
     /// <returns>Whether there were new segments.</returns>
     public bool Cut(long meetingId, bool final)
     {
+        _ = assigner;
         var audio = new MeetingAudio(profileFolder, meetingId);
         var stored = segments.GetByMeeting(meetingId);
         long End(Track track) => stored.Where(segment => segment.Track == track).Select(segment => (long)segment.EndMs).DefaultIfEmpty(0).Max();

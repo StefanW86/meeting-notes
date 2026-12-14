@@ -47,6 +47,10 @@ public abstract class MeetingsTestBase
 
     protected string ProfileFolder => _profile.Folder;
 
+    protected SpeakerRepository Speakers { get; private set; } = null!;
+
+    protected PersonRepository Persons { get; private set; } = null!;
+
     internal SettingsStore Settings { get; private set; } = null!;
 
     internal FakeAudioPlayer Player { get; private set; } = null!;
@@ -65,6 +69,8 @@ public abstract class MeetingsTestBase
         Meetings = new MeetingRepository(database);
         Segments = new SegmentRepository(database);
         Settings = new SettingsStore(database);
+        Speakers = new SpeakerRepository(database, TimeProvider.System);
+        Persons = new PersonRepository(database, TimeProvider.System);
         Time = new FakeTimeProvider(Now);
         Player = new FakeAudioPlayer();
         Recording = new RecordingService(Meetings, Settings, new FakeRecorder(), new FakeLocator(), new FakeWindowTitle(), new FakeDevices(), Time, _profile.Folder);
@@ -103,6 +109,8 @@ public abstract class MeetingsTestBase
         id,
         Meetings,
         Segments,
+        Speakers,
+        Persons,
         Queue,
         Dialogs,
         List,

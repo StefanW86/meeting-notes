@@ -17,6 +17,8 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
     private readonly RecordingService _service;
     private readonly LiveTranscription _live;
     private readonly ISegmentRepository _segments;
+    private readonly ISpeakerRepository _speakers;
+    private readonly IPersonRepository _persons;
     private readonly ISettingsStore _settings;
     private readonly IStrings _strings;
     private readonly IClipboard _clipboard;
@@ -68,6 +70,8 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
         RecordingService service,
         LiveTranscription live,
         ISegmentRepository segments,
+        ISpeakerRepository speakers,
+        IPersonRepository persons,
         ISettingsStore settings,
         IStrings strings,
         IClipboard clipboard,
@@ -77,6 +81,8 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
         _service = service;
         _live = live;
         _segments = segments;
+        _speakers = speakers;
+        _persons = persons;
         _settings = settings;
         _strings = strings;
         _clipboard = clipboard;
@@ -140,7 +146,9 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
         }
 
         // Changed in place, so the list keeps its scroll position.
-        List<TranscriptLine> fresh = [.. _segments.GetByMeeting(current.MeetingId).Where(segment => segment.Text is not "").Select(segment => TranscriptLine.Of(segment, _strings))];
+        var speakers = _speakers.GetByMeeting(current.MeetingId);
+        var persons = _persons.GetAll();
+        List<TranscriptLine> fresh = [.. _segments.GetByMeeting(current.MeetingId).Where(segment => segment.Text is not "").Select(segment => TranscriptLine.Of(segment, _strings, speakers, persons))];
         for (var i = 0; i < fresh.Count; i++)
         {
             if (i == Lines.Count)
