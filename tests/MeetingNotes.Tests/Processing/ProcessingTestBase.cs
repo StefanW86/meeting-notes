@@ -77,11 +77,11 @@ public abstract class ProcessingTestBase
     /// <summary>The file size the stub sees for a segment of this length (16 kHz mono 16 bit plus the 44-byte header).</summary>
     protected static int WavSize(int durationMs) => 44 + (durationMs * 32);
 
-    protected async Task<ProcessingQueue> StartQueueAsync(IApiKeyStore? apiKeys = null, IMeetingRepository? queueMeetings = null, long? recordingMeetingId = null)
+    protected async Task<ProcessingQueue> StartQueueAsync(IApiKeyStore? apiKeys = null, IMeetingRepository? queueMeetings = null, long? recordingMeetingId = null, Func<long?>? busyMeetingId = null)
     {
         apiKeys ??= ApiKeys;
         var processor = CreateProcessor(Segmenter, apiKeys);
-        var queue = new ProcessingQueue(processor, queueMeetings ?? Meetings, apiKeys, Time, Profile.Folder, () => recordingMeetingId);
+        var queue = new ProcessingQueue(processor, queueMeetings ?? Meetings, apiKeys, Time, Profile.Folder, busyMeetingId ?? (() => recordingMeetingId));
         _queues.Add(queue);
         await queue.StartAsync();
         return queue;

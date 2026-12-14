@@ -119,6 +119,32 @@ public sealed class LiveTranscriptionTests : ProcessingTestBase
         CollectionAssert.AreEqual(new[] { "Eins", "Zwei" }, Segments.GetByMeeting(id).Select(segment => segment.Text).ToArray());
     }
 
+    [TestMethod]
+    public async Task QueuePassDuringTheLiveCallOfAStoppedMeetingDoesNotSendItsSegmentAgain()
+    {
+        LiveTranscription? live = null;
+        var queue = await StartQueueAsync(busyMeetingId: () => _service.ActiveMeetingId ?? live?.RunningMeetingId);
+        live = CreateLive(Segmenter);
+        live.Stopped += (_, meetingId) => queue.Enqueue(meetingId);
+        Stub.Enqueue(Transcriptions, 200, JsonSerializer.Serialize(new { text = "Eins" }), delay: TimeSpan.FromSeconds(1));
+        AnswerSummary("ok");
+        var id = await StartRecordingAsync();
+        WriteTracks(id, seconds: 10);
+        Segmenter.Ranges[AudioFolder(id)] = [Others(800, 4200)];
+
+        Time.Advance(Tick);
+        await WaitUntil(() => TranscriptionRequests.Any(), "live call at the stub");
+        _recorder.Session.Elapsed = TimeSpan.FromSeconds(10);
+        await _service.StopAsync();
+        var other = AddMeeting(Start.AddHours(1));
+        queue.Enqueue(other);
+        await WaitUntil(() => Meeting(other).Status != MeetingStatus.Queued, "pass of the queue for the other meeting");
+        await WaitForStatus(id, MeetingStatus.Done);
+
+        Assert.AreEqual(1, TranscriptionRequests.Count());
+        Assert.AreEqual("Eins", Assert.ContainsSingle(Segments.GetByMeeting(id)).Text);
+    }
+
     private LiveTranscription CreateLive(ISegmenter segmenter, IApiKeyStore? apiKeys = null)
     {
         var openAi = new OpenAiClient(Stub.BaseUrl, apiKeys ?? ApiKeys, timeout: null);

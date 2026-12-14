@@ -32,8 +32,12 @@ public sealed class LiveTranscription
     /// <summary>Why the transcription rests; null while it runs.</summary>
     public ProcessingError? Paused { get; private set; }
 
+    /// <summary>The meeting whose live run has not ended yet, also after its stop; the processing must leave it alone.</summary>
+    public long? RunningMeetingId { get; private set; }
+
     private void Start(long meetingId)
     {
+        RunningMeetingId = meetingId;
         Paused = null;
         var stop = new CancellationTokenSource();
         _run = (stop, RunAsync(meetingId, stop.Token));
@@ -49,6 +53,7 @@ public sealed class LiveTranscription
             run.Stop.Dispose();
         }
 
+        RunningMeetingId = null;
         Stopped?.Invoke(this, meetingId);
     }
 
