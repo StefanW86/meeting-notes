@@ -15,16 +15,21 @@ public sealed class WasapiAudioRecorder(AudioDevices devices) : IAudioRecorder
             // Activation and capture fail on STA threads such as the UI thread.
             return await Task.Run(() =>
             {
-                var microphone = devices.OpenMicrophone(target.MicrophoneDeviceId, out var usedFallback);
-                var me = new WasapiSource(new WasapiRecorderBuilder().WithDevice(microphone).WithSharedMode().WithFormat(WasapiSource.Format).Build(), microphone);
-                IAudioSource others;
+                var others = OpenOthers(target.ProcessId);
+                WasapiSource me;
+                bool usedFallback;
                 try
                 {
-                    others = OpenOthers(target.ProcessId);
+                    var microphone = devices.OpenMicrophone(target.MicrophoneDeviceId, out usedFallback);
+                    // Communications mode asks Windows for echo cancellation, so that speakers do not put the others into the "me" track.
+                    me = new WasapiSource(Microphone(microphone, communications: true), microphone, () => Microphone(microphone, communications: false))
+                    {
+                        EchoReferenceId = others.DeviceId,
+                    };
                 }
                 catch
                 {
-                    me.Dispose();
+                    others.Dispose();
                     throw;
                 }
 
@@ -43,7 +48,13 @@ public sealed class WasapiAudioRecorder(AudioDevices devices) : IAudioRecorder
     /// Everything played on the target's output device: process loopback delivers silence for
     /// communications streams, which is how Teams plays calls.
     /// </summary>
-    internal static IAudioSource OpenOthers(int processId)
+    private static WasapiRecorder Microphone(MMDevice device, bool communications)
+    {
+        var builder = new WasapiRecorderBuilder().WithDevice(device).WithSharedMode().WithFormat(WasapiSource.Format);
+        return (communications ? builder.WithCommunicationsMode() : builder).Build();
+    }
+
+    internal static WasapiSource OpenOthers(int processId)
     {
         var device = AudioDevices.OpenOutput(processId);
         try
