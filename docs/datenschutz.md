@@ -10,16 +10,20 @@ Meeting Notes nimmt Ihr Mikrofon und den Ton von Microsoft Teams auf, lässt ihn
 | Transkript | Text der Aufnahme, in Abschnitten je Sprecherseite („Ich“, „Andere“) |
 | Zusammenfassung | von OpenAI aus dem Transkript erstellte Zusammenfassung |
 | Einstellungen | Löschfrist, Tastenkürzel, Autostart und weitere Optionen der App |
+| Stimmabdrücke | Biometrische Merkmale der Stimmen Ihrer Gesprächspartner, lokal berechnet |
+| Teilnehmernamen | Namen der Teilnehmer und der Sprecheranzeige aus dem Teams-Fenster |
 | OpenAI-Schlüssel | Ihr eigener API-Schlüssel für OpenAI |
 
 ## Wo die Daten liegen
 
 - Audio, Transkript, Zusammenfassung und Einstellungen liegen nur lokal auf Ihrem Rechner, im Datenordner der App (bei der Store-Version im lokalen App-Ordner des Pakets). Sie sind nicht verschlüsselt und für Programme Ihres Windows-Benutzers lesbar.
+- Stimmabdrücke werden lokal berechnet und nur in der lokalen Datenbank gespeichert, nie übertragen. Dauerhaft bleiben sie nur, wenn Sie sie in der App einer Person zuordnen. Sie sind nicht verschlüsselt. Über die Personenliste löschen Sie einzelne Personen samt Stimmabdruck; die Stimmerkennung lässt sich in den Einstellungen abschalten.
+- Die Namen der Teilnehmer und der Sprecheranzeige liest die App lokal aus dem Teams-Fenster, wenn „Teams-Meetings erkennen“ eingeschaltet ist; auch diese Funktion lässt sich abschalten.
 - Der OpenAI-Schlüssel liegt in der Windows-Anmeldeinformationsverwaltung (Tresor). Auch er ist für Programme desselben Benutzers lesbar.
 
 ## Was übertragen wird
 
-- Zur Transkription sendet die App Audio-Abschnitte an OpenAI, zur Zusammenfassung das Transkript. Die Übertragung erfolgt mit Ihrem OpenAI-Schlüssel und unterliegt den Bedingungen und der Datenschutzerklärung von OpenAI.
+- Zur Transkription sendet die App Audio-Abschnitte an OpenAI, und zwar schon während der Aufnahme, nicht erst an deren Ende; zur Zusammenfassung das Transkript. Die Übertragung erfolgt mit Ihrem OpenAI-Schlüssel und unterliegt den Bedingungen und der Datenschutzerklärung von OpenAI.
 - Laut OpenAI werden Daten, die über die API gesendet werden, nicht zum Training der Modelle genutzt. Texteingaben der Zusammenfassung werden laut OpenAI bis zu 30 Tage zur Missbrauchserkennung gespeichert.
 - An andere Empfänger, insbesondere den Herausgeber der App, wird nichts übertragen. Es gibt keine Telemetrie.
 
@@ -32,7 +36,7 @@ Meeting Notes nimmt Ihr Mikrofon und den Ton von Microsoft Teams auf, lässt ihn
 
 ## Einwilligung der Gesprächsteilnehmer
 
-Wer das nichtöffentlich gesprochene Wort ohne Einwilligung aufnimmt, kann sich nach § 201 StGB strafbar machen. Holen Sie vor jeder Aufnahme die Einwilligung aller Gesprächsteilnehmer ein. Dafür sind Sie als Nutzer verantwortlich.
+Wer das nichtöffentlich gesprochene Wort ohne Einwilligung aufnimmt, kann sich nach § 201 StGB strafbar machen. Holen Sie vor jeder Aufnahme die Einwilligung aller Gesprächsteilnehmer ein. Dafür sind Sie als Nutzer verantwortlich. Das gilt auch für die Erkennung der Stimmen, die Stimmabdrücke erzeugt.
 
 ## Kontakt
 

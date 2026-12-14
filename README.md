@@ -1,6 +1,13 @@
 # Meeting Notes
 
-Windows-11-App (x64): nimmt Mikrofon und Teams-Ton auf, transkribiert über OpenAI und fasst das Gespräch zusammen. Daten bleiben lokal; es wird ein eigener OpenAI-Schlüssel benötigt. Spec: `docs/specs/0001-teams-meeting-transkription.md`.
+Windows-11-App (x64): nimmt Mikrofon und Teams-Ton auf, transkribiert über OpenAI und fasst das Gespräch zusammen. Daten bleiben lokal; es wird ein eigener OpenAI-Schlüssel benötigt. Spec: `docs/specs/0001-teams-meeting-transkription.md`, `docs/specs/0002-live-transkript-stimmen-meeting-erkennung.md`.
+
+## Funktionen
+
+- Aufnahme von Mikrofon und Teams-Ton, Transkript und Zusammenfassung über OpenAI
+- Live-Transkript: Abschnitte erscheinen schon während der Aufnahme
+- Lokale Stimmerkennung mit gespeicherten Personen (abschaltbar, Personenliste mit Löschen)
+- Meeting-Erkennung mit Hinweis und automatischem Stopp (abschaltbar), Teilnehmerliste aus dem Teams-Fenster
 
 ## Installation
 
@@ -17,6 +24,8 @@ Voraussetzung: .NET 10 SDK, Windows 11.
 | Lint / Typecheck | `dotnet format --verify-no-changes` / `dotnet build -warnaserror` |
 | Alles prüfen | `powershell -File scripts/check.ps1` (`-SkipE2E` ohne Oberflächentests) |
 | Store-Paket bauen | `powershell -File scripts/build-msix.ps1 -Version 1.0.0` (Ergebnis in `artifacts/`; `-SelfSigned` für ein testsigniertes `.msix`) |
+
+Test-Schalter für die Oberflächentests: `MEETINGNOTES_TEAMS_FILE` = JSON-Datei statt des echten Teams-Meeting-Zustands (weitere in `CLAUDE.md`).
 
 ## Veröffentlichung
 

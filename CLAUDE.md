@@ -1,6 +1,6 @@
 # Meeting Notes
 
-Windows-11-App (x64, WinUI 3, .NET 10): nimmt Mikrofon und Teams-Ton auf, transkribiert und fasst über OpenAI zusammen. Spec: `docs/specs/0001-teams-meeting-transkription.md`.
+Windows-11-App (x64, WinUI 3, .NET 10): nimmt Mikrofon und Teams-Ton auf, transkribiert und fasst über OpenAI zusammen. Spec: `docs/specs/0001-teams-meeting-transkription.md`, `docs/specs/0002-live-transkript-stimmen-meeting-erkennung.md`.
 
 | Zweck | Befehl |
 |---|---|
@@ -18,5 +18,5 @@ Windows-11-App (x64, WinUI 3, .NET 10): nimmt Mikrofon und Teams-Ton auf, transk
 - Vorschau: `dotnet run --project src/MeetingNotes.App` (Desktop-App, kein Port).
 - Design: https://claude.ai/artifact/AVV6VkA97sZF6hiRffMWTm#page-p0001 · nur WinUI 3 und Windows Community Toolkit, nur Theme-Ressourcen, Texte deutsch in `Resources.resw`.
 - Aufbau: Logik und ViewModels in `MeetingNotes.Core`, Windows-Zugriffe in `MeetingNotes.Platform` hinter Core-Schnittstellen, Views ohne Logik in `MeetingNotes.App`.
-- Nicht im Umfang: Live-Transkript, automatische Aufnahme, Trennung einzelner Sprecher der Gegenseite, andere Meeting-Tools, lokale Transkription, Englisch, ARM64, Windows 10, Telemetrie.
-- Akzeptierte Risiken: Audio und Transkript gehen an OpenAI; Schlüssel im Windows-Tresor ist für Programme desselben Benutzers lesbar; Daten lokal unverschlüsselt; `MEETINGNOTES_*`-Schalter wirken auch im Store-Build.
+- Nicht im Umfang: Wort-für-Wort-Echtzeit, Aufnahme ohne Klick, Kalenderanbindung (Microsoft 365), Stimmerkennung der eigenen Spur, andere Meeting-Tools, lokale Transkription, Englisch, ARM64, Windows 10, Telemetrie.
+- Akzeptierte Risiken: Audio und Transkript gehen an OpenAI; Schlüssel im Windows-Tresor ist für Programme desselben Benutzers lesbar; Daten lokal unverschlüsselt; Stimmabdrücke liegen lokal unverschlüsselt; das Auslesen des Teams-Fensters kann nach Teams-Updates leer bleiben; `MEETINGNOTES_*`-Schalter wirken auch im Store-Build.
