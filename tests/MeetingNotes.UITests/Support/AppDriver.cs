@@ -91,6 +91,16 @@ public sealed class AppDriver : IDisposable
             TimeSpan.FromSeconds(10)).Result
         ?? throw new InvalidOperationException($"Element '{automationId}' not found.");
 
+    /// <summary>A button in a Windows notification of the app (shown outside the app's own windows), or null when none appears in time.</summary>
+    public AutomationElement? NotificationButton(string name, TimeSpan timeout) =>
+        Retry.WhileNull(
+            () => Desktop.FindAllChildren(cf => cf.ByProcessId(_process.Id).Not())
+                .Select(window => window.FindFirstDescendant(cf => cf.ByName(name).And(cf.ByControlType(FlaUI.Core.Definitions.ControlType.Button))))
+                .FirstOrDefault(element => element is not null),
+            timeout,
+            TimeSpan.FromMilliseconds(500),
+            ignoreException: true).Result;
+
     public bool WaitForExit(TimeSpan timeout) => _process.WaitForExit(timeout);
 
     /// <summary>Ends the app as closing its window does, also when the window is hidden; the setting makes closing exit.</summary>
@@ -157,6 +167,8 @@ public sealed class AppDriver : IDisposable
     {
         var startInfo = new ProcessStartInfo(AppExecutable()) { UseShellExecute = false };
         startInfo.Environment["MEETINGNOTES_PROFILE"] = profile.Folder;
+        // A real Teams call on this computer must not influence any test.
+        startInfo.Environment["MEETINGNOTES_TEAMS_FILE"] = TeamsFile.PathOf(profile);
         foreach (var (name, value) in env ?? new Dictionary<string, string>())
         {
             startInfo.Environment[name] = value;

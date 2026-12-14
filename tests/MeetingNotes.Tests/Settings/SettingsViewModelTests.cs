@@ -304,6 +304,18 @@ public sealed class SettingsViewModelTests : MeetingsTestBase
     }
 
     [TestMethod]
+    public void MeetingDetectionSwitchIsStored()
+    {
+        var viewModel = Create();
+        Assert.IsTrue(viewModel.MeetingDetection);
+
+        viewModel.MeetingDetection = false;
+
+        Assert.IsFalse(Settings.MeetingDetection);
+        Assert.IsFalse(Create().MeetingDetection);
+    }
+
+    [TestMethod]
     public void DefaultConsentTextMentionsTheVoiceRecognition()
     {
         StringAssert.Contains(SettingsDefaults.ConsentText, "Stimmen den Sprechern zugeordnet");

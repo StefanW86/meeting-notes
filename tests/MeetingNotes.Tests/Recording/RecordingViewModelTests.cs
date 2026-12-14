@@ -7,12 +7,13 @@ using MeetingNotes.Core.Speakers;
 using MeetingNotes.Tests.Meetings;
 using MeetingNotes.Tests.Processing;
 using MeetingNotes.Tests.Speakers;
+using MeetingNotes.Tests.Teams;
 using MeetingNotes.TestSupport;
 
 namespace MeetingNotes.Tests.Recording;
 
 [TestClass]
-public sealed class RecordingViewModelTests : RecordingServiceTestBase
+public sealed class RecordingViewModelTests : MeetingWatcherTestBase
 {
     private readonly FakeClipboard clipboard = new();
     private LiveTranscription live = null!;
@@ -97,6 +98,47 @@ public sealed class RecordingViewModelTests : RecordingServiceTestBase
     }
 
     [TestMethod]
+    public async Task EndedMeetingShowsTheRemainingTimeEverySecond()
+    {
+        Watcher.Start();
+        await Service.StartAsync();
+        Teams.InMeeting = true;
+        Time.Advance(TimeSpan.FromSeconds(2));
+        Session.RaiseLevels(0, 0);
+        Assert.IsFalse(viewModel.IsStopPending);
+
+        Teams.InMeeting = false;
+        Time.Advance(TimeSpan.FromSeconds(2));
+        Session.RaiseLevels(0, 0);
+
+        Assert.IsTrue(viewModel.IsStopPending);
+        Assert.AreEqual("Meeting beendet. Die Aufnahme stoppt in 30 s.", viewModel.StopCountdownText);
+
+        Time.Advance(TimeSpan.FromSeconds(1));
+        Session.RaiseLevels(0, 0);
+
+        Assert.AreEqual("Meeting beendet. Die Aufnahme stoppt in 29 s.", viewModel.StopCountdownText);
+    }
+
+    [TestMethod]
+    public async Task ContinueRecordingHidesTheNoticeAndKeepsRecording()
+    {
+        Watcher.Start();
+        await Service.StartAsync();
+        Teams.InMeeting = true;
+        Time.Advance(TimeSpan.FromSeconds(2));
+        Teams.InMeeting = false;
+        Time.Advance(TimeSpan.FromSeconds(2));
+        Session.RaiseLevels(0, 0);
+
+        viewModel.ContinueRecordingCommand.Execute(null);
+
+        Assert.IsFalse(viewModel.IsStopPending);
+        Wait(40);
+        Assert.IsTrue(Service.IsRecording);
+    }
+
+    [TestMethod]
     public async Task ShowsConsentTextFallbackNoticeAndStartTime()
     {
         Settings.ConsentText = "Bitte zustimmen";
@@ -171,7 +213,7 @@ public sealed class RecordingViewModelTests : RecordingServiceTestBase
     }
 
     private RecordingViewModel NewViewModel() =>
-        new(Service, live, Segments, Speakers, Persons, Participants, Settings, ResxStrings.Instance, clipboard, new InlineDispatcher(), Time);
+        new(Service, live, Watcher, Segments, Speakers, Persons, Participants, Settings, ResxStrings.Instance, clipboard, new InlineDispatcher(), Time);
 
     private static async Task WaitForAsync(Func<bool> condition)
     {
