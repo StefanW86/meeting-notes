@@ -227,6 +227,22 @@ public sealed class RecordingViewModelTests : MeetingWatcherTestBase
         CollectionAssert.AreEqual(new[] { "Anna", "Ben" }, viewModel.Participants!.Items.ToArray());
     }
 
+    [TestMethod]
+    public async Task SpeakerPickerOpenedAfterTheStopStillWorksOnTheStoppedMeeting()
+    {
+        await Service.StartAsync();
+        var id = Service.Current!.MeetingId;
+        Segments.Replace(id, [new Segment(0, 0, Track.Others, 0, 1000, "Hallo")]);
+        var segment = Segments.GetByMeeting(id)[0].Id;
+        await Service.StopAsync();
+
+        var picker = viewModel.OpenSpeakerPicker(segment);
+        picker.Name = "Anna";
+        picker.AssignCommand.Execute(null);
+
+        Assert.AreEqual("Anna", Persons.GetAll().Single().Name);
+    }
+
     private RecordingViewModel NewViewModel() =>
         new(Service, live, Watcher, collector, Segments, Speakers, Persons, Participants, Settings, ResxStrings.Instance, clipboard, new InlineDispatcher(), Time);
 

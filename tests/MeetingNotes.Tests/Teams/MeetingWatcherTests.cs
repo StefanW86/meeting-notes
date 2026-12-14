@@ -284,4 +284,63 @@ public sealed class MeetingWatcherTests : MeetingWatcherTestBase
 
         Assert.IsTrue(Service.IsRecording);
     }
+
+    [TestMethod]
+    public void FailingReadOfTeamsDoesNotEndThePollingLoop()
+    {
+        Watcher.Start();
+        Teams.Failure = new InvalidOperationException();
+        Wait(2);
+        Teams.Failure = null;
+        Teams.InMeeting = true;
+        Wait(2);
+
+        Assert.AreEqual(1, Notifications.MeetingStartedShown);
+    }
+
+    [TestMethod]
+    public void FailingSubscriberDoesNotEndThePollingLoopNorTheDetection()
+    {
+        Watcher.SnapshotRead += (_, _) => throw new InvalidOperationException();
+        Watcher.Start();
+        Teams.InMeeting = true;
+        Wait(4);
+
+        Assert.AreEqual(1, Notifications.MeetingStartedShown);
+        Assert.IsGreaterThan(2, Teams.Reads.Count);
+    }
+
+    [TestMethod]
+    public void DetectionOffReadsNothingFromTeamsAndSwitchingItOnTakesEffectWithoutRestart()
+    {
+        Settings.MeetingDetection = false;
+        Watcher.Start();
+        Wait(4);
+        Assert.IsEmpty(Teams.Reads);
+
+        Settings.MeetingDetection = true;
+        Teams.InMeeting = true;
+        Wait(2);
+        Assert.IsNotEmpty(Teams.Reads);
+        Assert.AreEqual(1, Notifications.MeetingStartedShown);
+
+        Settings.MeetingDetection = false;
+        Teams.Reads.Clear();
+        Wait(4);
+        Assert.IsEmpty(Teams.Reads);
+    }
+
+    [TestMethod]
+    public async Task TheTeamsWindowIsReadOnlyWhileRecording()
+    {
+        Teams.InMeeting = true;
+        Watcher.Start();
+        Wait(2);
+        CollectionAssert.DoesNotContain(Teams.Reads, true);
+
+        await Service.StartAsync();
+        Wait(2);
+
+        Assert.IsTrue(Teams.Reads[^1]);
+    }
 }

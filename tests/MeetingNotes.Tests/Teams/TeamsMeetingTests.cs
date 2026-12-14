@@ -25,22 +25,37 @@ public sealed class TeamsMeetingTests
     [TestMethod]
     public void ReturnsParticipantsFromTheWindowWhileTheAudioSessionRuns()
     {
-        var snapshot = Meeting(true, OneRoster).Read();
+        var snapshot = Meeting(true, OneRoster).Read(true);
 
         CollectionAssert.AreEqual(new[] { "Anna Beispiel" }, snapshot!.Participants.ToArray());
         Assert.AreEqual("Anna Beispiel", snapshot.ActiveSpeaker);
     }
 
     [TestMethod]
+    public void ReportsTheMeetingWithoutReadingTheWindowWhenNotAsked()
+    {
+        var windowRead = false;
+        var snapshot = Meeting(true, () =>
+        {
+            windowRead = true;
+            return OneRoster();
+        }).Read(false);
+
+        Assert.IsFalse(windowRead);
+        Assert.AreEqual(0, snapshot!.Participants.Count);
+        Assert.IsNull(snapshot.ActiveSpeaker);
+    }
+
+    [TestMethod]
     public void ReturnsNoMeetingWithoutAnAudioSession()
     {
-        Assert.IsNull(Meeting(false, OneRoster).Read());
+        Assert.IsNull(Meeting(false, OneRoster).Read(true));
     }
 
     [TestMethod]
     public void KeepsTheMeetingWithEmptyListWhenTheWindowLayerThrows()
     {
-        var snapshot = Meeting(true, () => throw new InvalidOperationException()).Read();
+        var snapshot = Meeting(true, () => throw new InvalidOperationException()).Read(true);
 
         Assert.AreEqual(0, snapshot!.Participants.Count);
         Assert.IsNull(snapshot.ActiveSpeaker);
@@ -57,8 +72,8 @@ public sealed class TeamsMeetingTests
         });
         var started = System.Diagnostics.Stopwatch.StartNew();
 
-        var snapshot = meeting.Read();
-        var again = meeting.Read();
+        var snapshot = meeting.Read(true);
+        var again = meeting.Read(true);
         release.Set();
 
         Assert.IsLessThan(TimeSpan.FromSeconds(3), started.Elapsed);
@@ -78,9 +93,9 @@ public sealed class TeamsMeetingTests
             return OneRoster();
         });
 
-        var first = meeting.Read();
+        var first = meeting.Read(true);
         release.Set();
-        var second = meeting.Read();
+        var second = meeting.Read(true);
 
         Assert.AreEqual(0, first!.Participants.Count);
         CollectionAssert.AreEqual(new[] { "Anna Beispiel" }, second!.Participants.ToArray());

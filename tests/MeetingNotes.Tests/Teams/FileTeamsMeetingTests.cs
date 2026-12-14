@@ -11,7 +11,7 @@ public sealed class FileTeamsMeetingTests
     {
         using var profile = TestProfile.Create();
 
-        Assert.IsNull(new FileTeamsMeeting(TeamsFile.PathOf(profile)).Read());
+        Assert.IsNull(new FileTeamsMeeting(TeamsFile.PathOf(profile)).Read(true));
     }
 
     [TestMethod]
@@ -23,7 +23,7 @@ public sealed class FileTeamsMeetingTests
         using var profile = TestProfile.Create();
         File.WriteAllText(TeamsFile.PathOf(profile), content);
 
-        Assert.IsNull(new FileTeamsMeeting(TeamsFile.PathOf(profile)).Read());
+        Assert.IsNull(new FileTeamsMeeting(TeamsFile.PathOf(profile)).Read(true));
     }
 
     [TestMethod]
@@ -34,7 +34,7 @@ public sealed class FileTeamsMeetingTests
             TeamsFile.PathOf(profile),
             "{\"inMeeting\":true,\"participants\":[\"Anna Beispiel\",\"Ben Muster\"],\"activeSpeaker\":\"Anna Beispiel\"}");
 
-        var snapshot = new FileTeamsMeeting(TeamsFile.PathOf(profile)).Read();
+        var snapshot = new FileTeamsMeeting(TeamsFile.PathOf(profile)).Read(true);
 
         Assert.IsNotNull(snapshot);
         CollectionAssert.AreEqual(new[] { "Anna Beispiel", "Ben Muster" }, snapshot.Participants.ToArray());
@@ -47,7 +47,7 @@ public sealed class FileTeamsMeetingTests
         using var profile = TestProfile.Create();
         TeamsFile.Write(profile, inMeeting: true, ["Anna Beispiel"], "Anna Beispiel");
 
-        var snapshot = new FileTeamsMeeting(TeamsFile.PathOf(profile)).Read();
+        var snapshot = new FileTeamsMeeting(TeamsFile.PathOf(profile)).Read(true);
 
         Assert.IsNotNull(snapshot);
         Assert.AreEqual("Anna Beispiel", Assert.ContainsSingle(snapshot.Participants));
@@ -60,7 +60,7 @@ public sealed class FileTeamsMeetingTests
         using var profile = TestProfile.Create();
         File.WriteAllText(TeamsFile.PathOf(profile), "{\"inMeeting\":true}");
 
-        var snapshot = new FileTeamsMeeting(TeamsFile.PathOf(profile)).Read();
+        var snapshot = new FileTeamsMeeting(TeamsFile.PathOf(profile)).Read(true);
 
         Assert.IsNotNull(snapshot);
         Assert.IsEmpty(snapshot.Participants);

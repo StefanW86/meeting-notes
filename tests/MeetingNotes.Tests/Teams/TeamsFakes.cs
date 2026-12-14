@@ -11,7 +11,15 @@ internal sealed class FakeTeamsMeeting : ITeamsMeeting
         set => Snapshot = value ? new TeamsMeetingSnapshot([], null) : null;
     }
 
-    public TeamsMeetingSnapshot? Read() => Snapshot;
+    public List<bool> Reads { get; } = [];
+
+    public Exception? Failure { get; set; }
+
+    public TeamsMeetingSnapshot? Read(bool withWindow)
+    {
+        Reads.Add(withWindow);
+        return Failure is null ? withWindow || Snapshot is null ? Snapshot : new TeamsMeetingSnapshot([], null) : throw Failure;
+    }
 }
 
 internal sealed class FakeMeetingNotifications : IMeetingNotifications

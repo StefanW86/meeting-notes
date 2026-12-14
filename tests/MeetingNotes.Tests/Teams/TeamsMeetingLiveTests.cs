@@ -18,7 +18,7 @@ public sealed class TeamsMeetingLiveTests
         using var windows = new TeamsWindowSource();
         var meeting = new TeamsMeeting(new TargetProcessLocator(AppEnvironment.DefaultTargetProcess), windows);
 
-        var snapshot = meeting.Read();
+        var snapshot = meeting.Read(true);
 
         Assert.IsNotNull(snapshot, "Kein Meeting erkannt (keine aktive Audio-Sitzung von Teams).");
         TestContext.WriteLine($"Teilnehmer ({snapshot.Participants.Count}): {string.Join(" | ", snapshot.Participants)}");

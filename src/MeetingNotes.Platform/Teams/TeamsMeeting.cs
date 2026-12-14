@@ -28,7 +28,7 @@ public sealed class TeamsMeeting : ITeamsMeeting
         this.hasActiveCaptureSession = hasActiveCaptureSession;
     }
 
-    public TeamsMeetingSnapshot? Read()
+    public TeamsMeetingSnapshot? Read(bool withWindow)
     {
         try
         {

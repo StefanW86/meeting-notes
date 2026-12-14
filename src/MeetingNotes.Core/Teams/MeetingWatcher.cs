@@ -84,7 +84,7 @@ public sealed class MeetingWatcher
     // Re-armed after each read, so a slow read never overlaps the next one.
     private void Poll()
     {
-        var snapshot = _teams.Read();
+        var snapshot = _teams.Read(true);
         SnapshotRead?.Invoke(this, snapshot);
         _dispatcher.Post(() => Apply(snapshot is not null));
         _timer!.Change(PollInterval, Timeout.InfiniteTimeSpan);

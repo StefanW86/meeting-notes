@@ -8,7 +8,7 @@ public sealed class FileTeamsMeeting(string path) : ITeamsMeeting
 {
     private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web);
 
-    public TeamsMeetingSnapshot? Read()
+    public TeamsMeetingSnapshot? Read(bool withWindow)
     {
         try
         {
