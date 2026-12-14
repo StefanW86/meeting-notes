@@ -44,7 +44,18 @@ public sealed class MeetingNotifications : IMeetingNotifications
     public void ShowStopCountdown(int seconds) =>
         Show(_strings.Get("StopCountdownNotice_Title"), _strings.Format("StopCountdownNotice_Text", seconds), _strings.Get("StopCountdownNotice_Button"), ContinueAction);
 
-    public void Clear() => _ = AppNotificationManager.Default.RemoveByTagAsync(Tag);
+    // Waits briefly: on exit the process may end before an asynchronous removal has run.
+    public void Clear()
+    {
+        try
+        {
+            AppNotificationManager.Default.RemoveByTagAsync(Tag).AsTask().Wait(TimeSpan.FromSeconds(1));
+        }
+        catch (Exception)
+        {
+            // Nothing to remove, or Windows does not answer: neither may keep the caller from going on.
+        }
+    }
 
     private static void Show(string title, string text, string button, string action)
     {

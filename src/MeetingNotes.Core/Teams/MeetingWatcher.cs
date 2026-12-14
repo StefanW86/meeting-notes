@@ -121,6 +121,7 @@ public sealed class MeetingWatcher
     private void Apply(bool inMeeting)
     {
         var began = inMeeting && !_inMeeting;
+        var ended = !inMeeting && _inMeeting;
         _inMeeting = inMeeting;
         if (!_settings.MeetingDetection)
         {
@@ -134,6 +135,10 @@ public sealed class MeetingWatcher
             if (began)
             {
                 _notifications.ShowMeetingStarted();
+            }
+            else if (ended)
+            {
+                _notifications.Clear();
             }
 
             return;

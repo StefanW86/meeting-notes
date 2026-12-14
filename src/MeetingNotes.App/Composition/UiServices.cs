@@ -22,7 +22,7 @@ public static class UiServices
         .AddSingleton<MissingKeyViewModel>()
         .AddSingleton<IHotkeyService, HotkeyService>()
         .AddSingleton<IStartupService, StartupService>()
-        .AddSingleton<IAppShell>(sp => new WindowShell(sp.GetRequiredService<MainWindow>, sp.GetRequiredService<TrayIcon>, sp.GetRequiredService<IStrings>()))
+        .AddSingleton<IAppShell>(sp => new WindowShell(sp.GetRequiredService<MainWindow>, sp.GetRequiredService<TrayIcon>, sp.GetRequiredService<IStrings>(), sp.GetRequiredService<IMeetingNotifications>()))
         .AddSingleton<AppLifetime>()
         .AddSingleton<TrayViewModel>()
         .AddSingleton<TrayIcon>()

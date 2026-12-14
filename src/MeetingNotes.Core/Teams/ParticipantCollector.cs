@@ -48,7 +48,7 @@ public sealed class ParticipantCollector
         var added = false;
         lock (_lock)
         {
-            foreach (var name in snapshot.Participants.Where(name => _seen.Add(name.Trim())))
+            foreach (var name in snapshot.Participants.Select(name => name.Trim()).Where(_seen.Add))
             {
                 added |= _participants.Add(current.MeetingId, name);
             }
