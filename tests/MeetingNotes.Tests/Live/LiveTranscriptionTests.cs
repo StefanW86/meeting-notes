@@ -96,6 +96,24 @@ public sealed class LiveTranscriptionTests : ProcessingTestBase
     }
 
     [TestMethod]
+    public async Task FailureWhileCuttingSkipsOnlyThatRound()
+    {
+        var live = CreateLive(Segmenter);
+        AnswerTranscription("Eins");
+        var id = await StartRecordingAsync();
+        WriteTracks(id, seconds: 10);
+        Segmenter.Ranges[AudioFolder(id)] = [Others(800, 4200)];
+        Segmenter.FailuresLeft = 1;
+
+        Time.Advance(Tick);
+        await WaitUntil(() => Segmenter.FailuresLeft == 0, "failed round");
+        Time.Advance(Tick);
+        await WaitUntil(() => Segments.GetByMeeting(id).Any(segment => segment.Text == "Eins"), "transcribed in the next round");
+
+        Assert.IsNull(live.Paused);
+    }
+
+    [TestMethod]
     public async Task StopDuringALiveCallSendsEverySegmentOnlyOnce()
     {
         var queue = await StartQueueAsync();
