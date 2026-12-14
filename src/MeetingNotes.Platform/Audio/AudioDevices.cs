@@ -90,14 +90,21 @@ public sealed class AudioDevices : IAudioDevices
     private static AudioSessionState? SessionState(MMDevice device, string processName)
     {
         AudioSessionState? state = null;
-        var sessions = device.AudioSessionManager.Sessions;
-        for (var i = 0; i < sessions.Count; i++)
+        try
         {
-            var session = sessions[i];
-            if (ProcessName((int)session.GetProcessID) == processName && state != AudioSessionState.AudioSessionStateActive)
+            var sessions = device.AudioSessionManager.Sessions;
+            for (var i = 0; i < sessions.Count; i++)
             {
-                state = session.State;
+                var session = sessions[i];
+                if (ProcessName((int)session.GetProcessID) == processName && state != AudioSessionState.AudioSessionStateActive)
+                {
+                    state = session.State;
+                }
             }
+        }
+        catch (COMException)
+        {
+            // A device whose sessions cannot be read is not the one.
         }
 
         return state;
