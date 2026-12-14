@@ -181,6 +181,32 @@ internal sealed class FakeDialogs : IDialogService
         return ExitAnswer?.Task ?? Task.FromResult(ConfirmExit);
     }
 
+    /// <summary>The name the user types into the rename dialog; null cancels.</summary>
+    public string? PersonNameAnswer { get; set; }
+
+    /// <summary>What the rename dialog showed for <see cref="PersonNameAnswer"/>; the dialog stays open then, and the fake cancels.</summary>
+    public string? PersonNameError { get; private set; }
+
+    public Task<string?> AskPersonNameAsync(string currentName, Func<string, string?> validate)
+    {
+        PersonNameError = PersonNameAnswer is null ? null : validate(PersonNameAnswer);
+        return Task.FromResult(PersonNameError is null ? PersonNameAnswer : null);
+    }
+
+    public long? MergeTargetId { get; set; }
+
+    public IReadOnlyList<Person>? MergeCandidates { get; private set; }
+
+    public Task<long?> ChooseMergeTargetAsync(string name, IReadOnlyList<Person> candidates)
+    {
+        MergeCandidates = candidates;
+        return Task.FromResult(MergeTargetId);
+    }
+
+    public bool ConfirmDeletePerson { get; set; }
+
+    public Task<bool> ConfirmDeletePersonAsync(string name) => Task.FromResult(ConfirmDeletePerson);
+
     public Task ShowStopFailedAsync()
     {
         StopFailedShown++;
