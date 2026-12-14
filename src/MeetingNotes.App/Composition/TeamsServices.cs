@@ -11,7 +11,8 @@ public static class TeamsServices
     public static IServiceCollection AddTeamsServices(this IServiceCollection services) => services
         .AddSingleton<ITeamsMeeting>(sp => sp.GetRequiredService<AppEnvironment>().TeamsFile is { } teamsFile
             ? new FileTeamsMeeting(teamsFile)
-            : new TeamsMeeting(sp.GetRequiredService<ITargetProcessLocator>()))
+            : new TeamsMeeting(sp.GetRequiredService<ITargetProcessLocator>(), sp.GetRequiredService<TeamsWindowSource>()))
+        .AddSingleton<TeamsWindowSource>()
         .AddSingleton<IMeetingNotifications, MeetingNotifications>()
         .AddSingleton<MeetingWatcher>()
         .AddSingleton<ActiveSpeakerLog>()

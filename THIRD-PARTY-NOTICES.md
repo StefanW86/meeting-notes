@@ -40,3 +40,8 @@ SOFTWARE.
 - Lizenz des Toolkits WeSpeaker (https://github.com/wenet-e2e/wespeaker): Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0
 - Urheber: WeSpeaker-Team (Hongji Wang, Chengdong Liang, Shuai Wang, Zhengyang Chen, Binbin Zhang, Xu Xiang, Yanlei Deng, Yanmin Qian), „WeSpeaker: A Research and Production Oriented Speaker Embedding Learning Toolkit“, ICASSP 2023
 - Änderungen: keine; die Merkmale (Fbank) berechnet die App in eigenem Code.
+
+## FlaUI.UIA3
+
+- Paket: `FlaUI.UIA3` 5.0.0 (mit `FlaUI.Core`), https://github.com/FlaUI/FlaUI; liest das Teams-Fenster über UI Automation
+- Lizenz: MIT, Copyright (c) 2016 Roman Roemer und Mitwirkende; Lizenztext: https://github.com/FlaUI/FlaUI/blob/master/LICENSE

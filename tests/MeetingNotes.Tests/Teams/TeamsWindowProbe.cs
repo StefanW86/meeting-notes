@@ -1,6 +1,7 @@
 using System.Text;
 using MeetingNotes.Core;
 using MeetingNotes.Platform;
+using MeetingNotes.Platform.Audio;
 using MeetingNotes.Platform.Teams;
 
 namespace MeetingNotes.Tests.Teams;
