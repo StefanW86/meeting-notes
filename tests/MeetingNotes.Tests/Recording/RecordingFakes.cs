@@ -46,12 +46,15 @@ internal sealed class FakeRecorder : IAudioRecorder
 
     public TaskCompletionSource? StartGate { get; set; }
 
+    public RecordingTarget? Target { get; private set; }
+
     public string? Folder { get; private set; }
 
     public bool FolderExisted { get; private set; }
 
     public async Task<IRecordingSession> StartAsync(RecordingTarget target, string folder)
     {
+        Target = target;
         Folder = folder;
         FolderExisted = Directory.Exists(folder);
         if (StartGate is { } gate)

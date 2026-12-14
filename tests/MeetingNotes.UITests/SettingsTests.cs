@@ -81,6 +81,25 @@ public sealed class SettingsTests
     }
 
     [TestMethod]
+    public void SwitchedOffMicrophoneIsKeptAfterRestartAndDisablesTheChoice()
+    {
+        using var profile = TestProfile.Create();
+        using var stub = new OpenAiStub();
+        using (var app = AppDriver.Launch(profile, Env(stub)))
+        {
+            OpenSettings(app);
+            Assert.IsTrue(app.Element("RecordMicrophoneSwitch").AsToggleButton().IsToggled);
+            UiActions.ClickWhenSettled(app.Element("RecordMicrophoneSwitch"));
+            Assert.IsTrue(Retry.WhileTrue(() => app.Element("MicrophoneComboBox").IsEnabled, TimeSpan.FromSeconds(5)).Success, "The microphone choice stays enabled.");
+        }
+
+        using var restarted = AppDriver.Launch(profile, Env(stub));
+        OpenSettings(restarted);
+        Assert.IsFalse(restarted.Element("RecordMicrophoneSwitch").AsToggleButton().IsToggled);
+        Assert.IsFalse(restarted.Element("MicrophoneComboBox").IsEnabled);
+    }
+
+    [TestMethod]
     public void ClearedPromptShowsTheDefaultAgain()
     {
         using var profile = TestProfile.Create();

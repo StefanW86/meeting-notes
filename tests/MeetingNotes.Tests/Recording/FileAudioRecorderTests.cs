@@ -9,6 +9,23 @@ namespace MeetingNotes.Tests.Recording;
 public sealed class FileAudioRecorderTests : RecordingTestBase
 {
     [TestMethod]
+    public async Task SwitchedOffMicrophoneLeavesMeTrackSilentAtFullLength()
+    {
+        using var input = TestProfile.Create();
+        using var output = TestProfile.Create();
+        TestAudio.WriteWav(Path.Combine(input.Folder, "me.wav"), (440, 3));
+        TestAudio.WriteWav(Path.Combine(input.Folder, "others.wav"), (1000, 3));
+
+        var duration = await RecordAsync(new FileAudioRecorder(input.Folder), new RecordingTarget(Environment.ProcessId, "", RecordMicrophone: false), output.Folder, TimeSpan.FromSeconds(2));
+
+        var me = Path.Combine(output.Folder, "me.wav");
+        Assert.AreEqual(0, TestAudio.Peak(me));
+        Assert.AreEqual(duration.TotalSeconds, TestAudio.Duration(me).TotalSeconds, 0.1);
+        Assert.IsGreaterThan(0.1, TestAudio.Peak(Path.Combine(output.Folder, "others.wav")));
+        Assert.IsTrue(Levels.All(level => level.Me == 0), "Pegel Mikrofon");
+    }
+
+    [TestMethod]
     public async Task PlaysBothFilesIntoTracksOnOneTimeline()
     {
         using var input = TestProfile.Create();

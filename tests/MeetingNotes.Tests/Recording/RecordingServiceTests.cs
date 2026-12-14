@@ -184,4 +184,18 @@ public sealed class RecordingServiceTests : RecordingServiceTestBase
 
         Assert.AreEqual("Headset", Service.Current!.MicrophoneName);
     }
+
+    [TestMethod]
+    public async Task SwitchedOffMicrophoneIsNotRecordedAndHasNoName()
+    {
+        await Service.StartAsync();
+        Assert.IsTrue(Recorder.Target!.RecordMicrophone);
+        await Service.StopAsync();
+
+        Settings.RecordMicrophone = false;
+        await Service.StartAsync();
+
+        Assert.IsFalse(Recorder.Target!.RecordMicrophone);
+        Assert.AreEqual(string.Empty, Service.Current!.MicrophoneName);
+    }
 }

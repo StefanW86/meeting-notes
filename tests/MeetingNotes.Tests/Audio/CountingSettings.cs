@@ -21,6 +21,8 @@ internal sealed class CountingSettings(ISettingsStore inner) : ISettingsStore
 
     public string MicrophoneDeviceName { get => inner.MicrophoneDeviceName; set => inner.MicrophoneDeviceName = value; }
 
+    public bool RecordMicrophone { get => inner.RecordMicrophone; set => inner.RecordMicrophone = value; }
+
     public string Hotkey { get => inner.Hotkey; set => inner.Hotkey = value; }
 
     public bool StartWithWindows { get => inner.StartWithWindows; set => inner.StartWithWindows = value; }

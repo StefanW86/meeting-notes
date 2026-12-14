@@ -282,6 +282,17 @@ public sealed class SettingsViewModelTests : MeetingsTestBase
     }
 
     [TestMethod]
+    public void MicrophoneSwitchIsStored()
+    {
+        var viewModel = Create();
+        Assert.IsTrue(viewModel.RecordMicrophone);
+
+        viewModel.RecordMicrophone = false;
+
+        Assert.IsFalse(Settings.RecordMicrophone);
+    }
+
+    [TestMethod]
     public void TrayChoiceIsStored()
     {
         var viewModel = Create();
