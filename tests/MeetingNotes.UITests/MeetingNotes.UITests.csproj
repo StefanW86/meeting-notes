@@ -12,6 +12,9 @@
     <PackageReference Include="FlaUI.UIA3" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="..\MeetingNotes.Tests\Assets\sprache-de.wav" Link="Assets\sprache-de.wav" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\src\MeetingNotes.Core\MeetingNotes.Core.csproj" />
     <ProjectReference Include="..\..\src\MeetingNotes.Platform\MeetingNotes.Platform.csproj" />
     <ProjectReference Include="..\MeetingNotes.TestSupport\MeetingNotes.TestSupport.csproj" />

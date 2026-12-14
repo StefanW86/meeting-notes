@@ -1,6 +1,11 @@
 using MeetingNotes.Core.Data;
+using MeetingNotes.Core.Live;
 using MeetingNotes.Core.Model;
+using MeetingNotes.Core.OpenAi;
 using MeetingNotes.Core.Recording;
+using MeetingNotes.Tests.Meetings;
+using MeetingNotes.Tests.Processing;
+using MeetingNotes.TestSupport;
 
 namespace MeetingNotes.Tests.Recording;
 
@@ -8,11 +13,17 @@ namespace MeetingNotes.Tests.Recording;
 public sealed class RecordingViewModelTests : RecordingServiceTestBase
 {
     private readonly FakeClipboard clipboard = new();
+    private LiveTranscription live = null!;
     private RecordingViewModel viewModel = null!;
 
     [TestInitialize]
-    public void CreateViewModel() =>
-        viewModel = new RecordingViewModel(Service, Settings, clipboard, new InlineDispatcher(), Time);
+    public void CreateViewModel()
+    {
+        // Without a key every live transcription fails before it reaches the network.
+        var openAi = new OpenAiClient("http://127.0.0.1:9", new MemoryApiKeyStore(), timeout: null);
+        live = new LiveTranscription(Service, new MeetingTranscriber(Segments, new FakeSegmenter(), openAi, ProfileFolder), Time);
+        viewModel = NewViewModel();
+    }
 
     [TestMethod]
     public async Task BlankTitleIsRejectedAndNewTitleIsSaved()
@@ -41,7 +52,7 @@ public sealed class RecordingViewModelTests : RecordingServiceTestBase
     {
         await Service.StartAsync();
 
-        var late = new RecordingViewModel(Service, Settings, clipboard, new InlineDispatcher(), Time);
+        var late = NewViewModel();
 
         Assert.AreEqual("Meeting vom 08.12.2026, 10:00", late.Title);
         Assert.AreEqual(SettingsDefaults.ConsentText, late.ConsentText);
@@ -108,5 +119,46 @@ public sealed class RecordingViewModelTests : RecordingServiceTestBase
         Time.Advance(TimeSpan.FromSeconds(2));
         await copying;
         Assert.IsFalse(viewModel.IsCopied);
+    }
+
+    [TestMethod]
+    public async Task LiveLinesFollowTheStartTimeWithoutEmptyOnesAndMarkTheOpenOne()
+    {
+        await Service.StartAsync();
+        var id = Service.Current!.MeetingId;
+        var audio = new MeetingAudio(ProfileFolder, id);
+        TestAudio.WriteWav(audio.Wav(Track.Me), (0, 10));
+        TestAudio.WriteWav(audio.Wav(Track.Others), (0, 10));
+        Segments.Add(id, [
+            new Segment(0, id, Track.Others, 5000, 6000, "Hallo zusammen"),
+            new Segment(0, id, Track.Me, 1000, 2000, "Guten Morgen"),
+            new Segment(0, id, Track.Me, 3000, 4000, string.Empty),
+            new Segment(0, id, Track.Others, 7000, 8000, null)]);
+
+        Time.Advance(TimeSpan.FromSeconds(2));
+        await WaitForAsync(() => viewModel.LivePausedText is not null);
+
+        CollectionAssert.AreEqual(
+            new[] { "00:00:01 Ich Guten Morgen False", "00:00:05 Andere Hallo zusammen False", "00:00:07 Andere  True" },
+            viewModel.Lines.Select(line => $"{line.Time} {line.Speaker} {line.Text} {line.IsOpen}").ToArray());
+        Assert.AreEqual("Live-Transkript pausiert: Es ist kein OpenAI-Schlüssel hinterlegt. Es wird nach dem Stopp nachgeholt.", viewModel.LivePausedText);
+
+        await Service.StopAsync();
+        await Service.StartAsync();
+
+        Assert.IsEmpty(viewModel.Lines);
+        Assert.IsNull(viewModel.LivePausedText);
+    }
+
+    private RecordingViewModel NewViewModel() =>
+        new(Service, live, Segments, Settings, ResxStrings.Instance, clipboard, new InlineDispatcher(), Time);
+
+    private static async Task WaitForAsync(Func<bool> condition)
+    {
+        for (var waited = 0; !condition(); waited += 20)
+        {
+            Assert.IsLessThan(10_000, waited, "Timed out.");
+            await Task.Delay(20);
+        }
     }
 }

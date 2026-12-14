@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text.Json;
 using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Input;
 using MeetingNotes.Core.Data;
@@ -74,6 +75,47 @@ public sealed class RecordingTests
         Assert.IsNull(app.Window.FindFirstDescendant(cf => cf.ByAutomationId("StopRecordingButton")));
         Assert.IsEmpty(UiActions.Meetings(profile));
     }
+
+    [TestMethod]
+    public void LiveTranscriptShowsTheFinishedSentenceDuringTheRecordingAndInTheMeeting()
+    {
+        const string Sentence = "Guten Tag zusammen.";
+        using var profile = TestProfile.Create();
+        profile.StoreStubKey();
+        using var audio = TestProfile.Create();
+        using var stub = new OpenAiStub();
+        TestAudio.WriteWav(Path.Combine(audio.Folder, "me.wav"), (0, 30));
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Assets", "sprache-de.wav"), Path.Combine(audio.Folder, "others.wav"));
+        stub.Enqueue(Transcriptions, 200, JsonSerializer.Serialize(new { text = Sentence }));
+        stub.Enqueue(Transcriptions, 200, JsonSerializer.Serialize(new { text = "Bis gleich." }));
+        stub.Enqueue(
+            "/v1/responses", 200, JsonSerializer.Serialize(new { output = new[] { new { type = "message", content = new[] { new { type = "output_text", text = "## Kurz" } } } } }));
+        using var app = AppDriver.Launch(profile, new Dictionary<string, string>
+        {
+            ["MEETINGNOTES_AUDIO_FILES"] = audio.Folder,
+            ["MEETINGNOTES_TARGET_PROCESS"] = Process.GetCurrentProcess().ProcessName,
+            ["MEETINGNOTES_OPENAI_BASEURL"] = stub.BaseUrl,
+        });
+
+        app.Element("StartRecordingButton").Click();
+        var live = app.Element("LiveTranscript");
+        var line = FlaUI.Core.Tools.Retry.WhileNull(() => live.FindFirstDescendant(cf => cf.ByName(Sentence)), TimeSpan.FromSeconds(20)).Result;
+
+        Assert.IsNotNull(line, "The sentence did not appear in the live transcript.");
+        var segmentId = line.AutomationId["Segment_".Length..];
+        Assert.AreEqual("Andere", app.Element($"SegmentSpeaker_{segmentId}").Name);
+        app.Element("RecordingElapsed");
+
+        app.Element("StopRecordingButton").Click();
+
+        var transcript = app.Element("TranscriptList");
+        Assert.IsNotNull(FlaUI.Core.Tools.Retry.WhileNull(() => transcript.FindFirstDescendant(cf => cf.ByName(Sentence)), TimeSpan.FromSeconds(20)).Result);
+        // Every section went to the stub once: the live one is not sent again after the stop.
+        var meeting = Assert.ContainsSingle(UiActions.Meetings(profile));
+        Assert.HasCount(UiActions.SectionIds(profile, meeting.Id).Count, stub.Requests.Where(request => request.Path == Transcriptions));
+    }
+
+    private const string Transcriptions = "/v1/audio/transcriptions";
 
     private static void Retry(Func<bool> condition) =>
         Assert.IsTrue(FlaUI.Core.Tools.Retry.WhileFalse(condition, TimeSpan.FromSeconds(5)).Success);
