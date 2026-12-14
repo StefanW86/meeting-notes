@@ -187,6 +187,19 @@ public sealed class StorePackageTests
     }
 
     [TestMethod]
+    public void Privacy_statement_says_voiceprints_stay_with_the_meeting_and_with_assigned_persons()
+    {
+        var text = Read("docs/datenschutz.md");
+
+        foreach (var term in new[] { "mit dem Meeting gespeichert", "auch ohne Zuordnung", "auch wenn Sie das Meeting löschen", "Audio-Sitzung" })
+        {
+            StringAssert.Contains(text, term);
+        }
+        Assert.IsFalse(text.Contains("Dauerhaft bleiben sie nur"));
+        Assert.IsFalse(text.Contains("Sprecherseite"));
+    }
+
+    [TestMethod]
     public void Store_listing_names_live_transcript_and_has_no_speaker_separation_denial()
     {
         var text = Read("docs/store/eintrag-de.md");
