@@ -24,11 +24,11 @@ internal static partial class TeamsWindowReader
     private static readonly Regex Roster = new("Teilnehmer|Participants|People|Personen", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex Tiles = new("Galerie|Gallery|Kacheln|Tiles", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
-    // Comma-separated additions after the name; only these are cut off, so a comma in the name itself stays.
+    // Comma-separated additions after the name; only these, as whole words, are cut off, so a comma in the name itself stays.
     private const string SpeakingPattern = "spricht|speaking|is speaking";
-    private static readonly Regex Speaking = new($"^({SpeakingPattern})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex Speaking = new($@"^({SpeakingPattern})\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex Addition = new(
-        $"^({SpeakingPattern}|organisator|organizer|präsentator|presenter|referent|gast|guest|extern|external|stumm|stummgeschaltet|muted|unmuted)",
+        $@"^({SpeakingPattern}|organisator|organizer|präsentator|presenter|referent|gast|guest|extern|external|stumm|stummgeschaltet|muted|unmuted)\b",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     public static TeamsMeetingSnapshot Read(IEnumerable<UiNode> windows)
