@@ -26,7 +26,7 @@ public sealed partial class SpeakerPickerViewModel(
 
     /// <summary>Participants of the meeting, then the other persons, whose name has a word that starts with <see cref="Name"/>.</summary>
     [ObservableProperty]
-    public partial IReadOnlyList<string> Suggestions { get; private set; } = [];
+    public partial IReadOnlyList<string> Suggestions { get; private set; } = SuggestionsFor(participants, persons, meetingId, string.Empty);
 
     /// <summary>Null while there is nothing to complain about.</summary>
     [ObservableProperty]
@@ -34,13 +34,7 @@ public sealed partial class SpeakerPickerViewModel(
 
     public bool CanUnassign => _speaker?.PersonId is not null;
 
-    partial void OnNameChanged(string value)
-    {
-        var participantNames = participants.GetByMeeting(meetingId);
-        var others = persons.GetAll().Select(person => person.Name).Where(name => !participantNames.Contains(name, StringComparer.OrdinalIgnoreCase));
-        var prefix = value.Trim();
-        Suggestions = [.. participantNames.Concat(others).Where(name => name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Any(word => word.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)))];
-    }
+    partial void OnNameChanged(string value) => Suggestions = SuggestionsFor(participants, persons, meetingId, value);
 
     [RelayCommand]
     private void Assign()
@@ -83,5 +77,13 @@ public sealed partial class SpeakerPickerViewModel(
     {
         var speakerId = segments.GetByMeeting(meetingId).Single(segment => segment.Id == segmentId).SpeakerId;
         return speakers.GetByMeeting(meetingId).FirstOrDefault(speaker => speaker.Id == speakerId);
+    }
+
+    private static IReadOnlyList<string> SuggestionsFor(IParticipantRepository participants, IPersonRepository persons, long meetingId, string input)
+    {
+        var participantNames = participants.GetByMeeting(meetingId);
+        var others = persons.GetAll().Select(person => person.Name).Where(name => !participantNames.Contains(name, StringComparer.OrdinalIgnoreCase));
+        var prefix = input.Trim();
+        return [.. participantNames.Concat(others).Where(name => name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Any(word => word.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)))];
     }
 }
