@@ -117,6 +117,19 @@ public sealed class SpeakerPickerViewModelTests : DataTestBase
         CollectionAssert.AreEqual(new[] { "Clara", "Carl" }, picker.Suggestions.ToArray());
     }
 
+    [TestMethod]
+    public void SuggestionsAreFilledOnOpeningWithParticipantsBeforeOtherPersons()
+    {
+        var meeting = MeetingWithSections(1);
+        Participants.Add(meeting, "Clara");
+        Persons.Create("Anna");
+        Persons.Create("Clara");
+
+        var picker = Open(meeting, 0);
+
+        CollectionAssert.AreEqual(new[] { "Clara", "Anna" }, picker.Suggestions.ToArray());
+    }
+
     private long MeetingWithSections(int count) =>
         MeetingWithSegments("Eins", Day1, [.. Enumerable.Range(0, count).Select(i => Seg(Track.Others, i * 2000, "t" + i))]);
 

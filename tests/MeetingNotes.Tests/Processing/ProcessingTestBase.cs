@@ -43,6 +43,8 @@ public abstract class ProcessingTestBase
 
     protected PersonRepository Persons { get; private set; } = null!;
 
+    protected ParticipantRepository Participants { get; private set; } = null!;
+
     internal FakeEmbedder Embedder { get; } = new();
 
     internal SpeakerAssigner Assigner => new(Speakers, Persons, Segments, Embedder, Settings);
@@ -68,6 +70,7 @@ public abstract class ProcessingTestBase
         Settings = new SettingsStore(database);
         Speakers = new SpeakerRepository(database, TimeProvider.System);
         Persons = new PersonRepository(database, TimeProvider.System);
+        Participants = new ParticipantRepository(database);
     }
 
     [TestCleanup]

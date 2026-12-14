@@ -1,8 +1,10 @@
 using MeetingNotes.Core.Live;
+using MeetingNotes.Core.Meetings;
 using MeetingNotes.Core.Model;
 using MeetingNotes.Core.OpenAi;
 using MeetingNotes.Core.Segmentation;
 using MeetingNotes.Core.Speakers;
+using MeetingNotes.Tests.Meetings;
 using MeetingNotes.Tests.Processing;
 using MeetingNotes.Tests.Segmentation;
 using MeetingNotes.TestSupport;
@@ -83,21 +85,52 @@ public sealed class MeetingTranscriberTests : ProcessingTestBase
     [TestMethod]
     public async Task RealVoicesOfTwoPeopleGiveTheSpeakersOneTwoOne()
     {
-        var id = Meetings.Create("Meeting", Start);
-        Directory.CreateDirectory(AudioFolder(id));
-        TestAudio.WriteWav(WavPath(id, Track.Me), (0, 20));
-        WriteVoices(WavPath(id, Track.Others), "sprecher-a1.wav", "sprecher-b1.wav", "sprecher-a2.wav");
-        using var embedder = new OnnxSpeakerEmbedder();
-        var transcriber = new MeetingTranscriber(
-            Segments, SileroSegmenter, new OpenAiClient(Stub.BaseUrl, ApiKeys, timeout: null), new SpeakerAssigner(Speakers, Persons, Segments, embedder, Settings), Profile.Folder);
+        var id = RealVoicesMeeting("sprecher-a1.wav", "sprecher-b1.wav", "sprecher-a2.wav");
         AnswerTranscription("Eins");
         AnswerTranscription("Zwei");
         AnswerTranscription("Drei");
 
-        await transcriber.AdvanceAsync(id, final: true, () => { }, CancellationToken.None);
+        await TranscribeWithRealVoicesAsync(id);
 
         var numbers = Segments.GetByMeeting(id).Select(segment => Speakers.GetByMeeting(id).Single(speaker => speaker.Id == segment.SpeakerId).Number).ToArray();
         CollectionAssert.AreEqual(new[] { 1, 2, 1 }, numbers);
+    }
+
+    [TestMethod]
+    public async Task AssignedVoiceIsRecognisedInALaterMeetingAndOtherVoicesAreNot()
+    {
+        var first = RealVoicesMeeting("sprecher-a1.wav");
+        AnswerTranscription("Eins");
+        await TranscribeWithRealVoicesAsync(first);
+        var firstSegment = Segments.GetByMeeting(first).Single();
+        var picker = new SpeakerPickerViewModel(first, firstSegment.Id, Segments, Speakers, Persons, Participants, ResxStrings.Instance) { Name = "Anna" };
+        picker.AssignCommand.Execute(null);
+
+        var second = RealVoicesMeeting("sprecher-a2.wav", "sprecher-b2.wav");
+        AnswerTranscription("Zwei");
+        AnswerTranscription("Drei");
+        await TranscribeWithRealVoicesAsync(second);
+
+        var names = Segments.GetByMeeting(second).Select(segment => SpeakerNames.Get(ResxStrings.Instance, segment, Speakers.GetByMeeting(second), Persons.GetAll())).ToArray();
+        CollectionAssert.AreEqual(new[] { "Anna", "Sprecher 2" }, names);
+        Assert.HasCount(1, Persons.GetVoiceprints());
+    }
+
+    private long RealVoicesMeeting(params string[] samples)
+    {
+        var id = Meetings.Create("Meeting", Start);
+        Directory.CreateDirectory(AudioFolder(id));
+        TestAudio.WriteWav(WavPath(id, Track.Me), (0, 20));
+        WriteVoices(WavPath(id, Track.Others), samples);
+        return id;
+    }
+
+    private async Task TranscribeWithRealVoicesAsync(long id)
+    {
+        using var embedder = new OnnxSpeakerEmbedder();
+        var transcriber = new MeetingTranscriber(
+            Segments, SileroSegmenter, new OpenAiClient(Stub.BaseUrl, ApiKeys, timeout: null), new SpeakerAssigner(Speakers, Persons, Segments, embedder, Settings), Profile.Folder);
+        await transcriber.AdvanceAsync(id, final: true, () => { }, CancellationToken.None);
     }
 
     /// <summary>The voice samples one after another, two seconds of silence after each.</summary>
