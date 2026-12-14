@@ -17,6 +17,8 @@ public sealed class OnnxSpeakerEmbedder : ISpeakerEmbedder, IDisposable
         _outputName = _session.OutputMetadata.Keys.Single();
     }
 
+    internal bool IsModelLoaded => _session is not null;
+
     public float[]? Embed(ReadOnlySpan<short> pcm)
     {
         if (pcm.Length < MinimumSamples)

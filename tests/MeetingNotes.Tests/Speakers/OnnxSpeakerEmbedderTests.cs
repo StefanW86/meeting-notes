@@ -30,6 +30,19 @@ public sealed class OnnxSpeakerEmbedderTests
     }
 
     [TestMethod]
+    public void ModelIsLoadedOnlyWithTheFirstVoicePrint()
+    {
+        using var embedder = new OnnxSpeakerEmbedder();
+        Assert.IsFalse(embedder.IsModelLoaded);
+
+        Assert.IsNull(embedder.Embed(Samples("sprecher-a1.wav").AsSpan(0, 16000)));
+        Assert.IsFalse(embedder.IsModelLoaded);
+
+        Assert.IsNotNull(embedder.Embed(Samples("sprecher-a1.wav").AsSpan(0, 24000)));
+        Assert.IsTrue(embedder.IsModelLoaded);
+    }
+
+    [TestMethod]
     public void LessThanOneAndAHalfSecondsGivesNoVoicePrint()
     {
         Assert.IsNull(_embedder.Embed(Samples("sprecher-a1.wav").AsSpan(0, 16000)));
