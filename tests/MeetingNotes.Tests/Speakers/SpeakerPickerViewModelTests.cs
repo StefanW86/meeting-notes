@@ -130,6 +130,47 @@ public sealed class SpeakerPickerViewModelTests : DataTestBase
         CollectionAssert.AreEqual(new[] { "Clara", "Anna" }, picker.Suggestions.ToArray());
     }
 
+    [TestMethod]
+    public void UnassigningRaisesAssignedOnce()
+    {
+        var meeting = MeetingWithSections(1);
+        Speakers.Assign(SpeakerSaying(meeting, VoiceA, 0).Id, Persons.Create("Anna"));
+        var picker = Open(meeting, 0);
+        var assigned = 0;
+        picker.Assigned += (_, _) => assigned++;
+
+        picker.UnassignCommand.Execute(null);
+
+        Assert.AreEqual(1, assigned);
+    }
+
+    [TestMethod]
+    public void UnassigningASectionWithoutSpeakerDoesNothing()
+    {
+        var meeting = MeetingWithSections(1);
+        var picker = Open(meeting, 0);
+        var assigned = 0;
+        picker.Assigned += (_, _) => assigned++;
+
+        picker.UnassignCommand.Execute(null);
+
+        Assert.IsFalse(picker.CanUnassign);
+        Assert.AreEqual(0, assigned);
+        Assert.IsEmpty(Speakers.GetByMeeting(meeting));
+    }
+
+    [TestMethod]
+    public void OnlySectionsOfOthersAreMarkedAsPickable()
+    {
+        var meeting = MeetingWithSegments("Eins", Day1, Seg(Track.Me, 0, "ich"), Seg(Track.Others, 2000, "sie"));
+
+        var lines = Segments.GetByMeeting(meeting)
+            .Select(segment => TranscriptLine.Of(segment, ResxStrings.Instance, [], []))
+            .ToArray();
+
+        CollectionAssert.AreEqual(new[] { true, false }, lines.Select(line => line.IsMe).ToArray());
+    }
+
     private long MeetingWithSections(int count) =>
         MeetingWithSegments("Eins", Day1, [.. Enumerable.Range(0, count).Select(i => Seg(Track.Others, i * 2000, "t" + i))]);
 
