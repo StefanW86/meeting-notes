@@ -1,6 +1,6 @@
 # 0002 – Spec: Live-Transkript, Stimmzuordnung und Meeting-Erkennung
 
-- **Status:** Ready · **Datum:** 2026-12-14
+- **Status:** In Progress · **Datum:** 2026-12-14
 - **Quelle:** [Plan 0002](../plans/0002-live-transkript-stimmen-meeting-erkennung.md) · **Fortschritt:** [tasks.json](0002-live-transkript-stimmen-meeting-erkennung.tasks.json)
 - **Größe:** groß (12 Aufgaben, 3 Schichten, > 800 Zeilen, externe Integration Teams-Fenster) → Orchestrator + Subagenten
 - **Umsetzung:** Skill `stefan:implement` (TDD, Reviews, Abschluss), Branch `feature/0002-live-transkript-stimmen-meeting-erkennung`
