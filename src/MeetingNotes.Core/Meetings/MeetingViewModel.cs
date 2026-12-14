@@ -235,7 +235,7 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         }
         catch (OpenAiException ex)
         {
-            SummaryError = _strings.Get($"Error_{ex.Error}");
+            SummaryError = ErrorTexts.Get(_strings, ex.Error);
         }
         finally
         {
@@ -374,17 +374,12 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         }
     }
 
-    private TranscriptLine Line(Segment segment) => new(
-        segment.Id,
-        DurationFormat.Clock(TimeSpan.FromMilliseconds(segment.StartMs)),
-        SpeakerNames.Get(_strings, segment.Track),
-        segment.Track == Track.Me,
-        segment.Text!,
-        segment.StartMs,
-        segment.EndMs)
+    private TranscriptLine Line(Segment segment)
     {
-        Highlights = Ranges(segment.Text!),
-    };
+        var line = TranscriptLine.Of(segment, _strings);
+        line.Highlights = Ranges(line.Text);
+        return line;
+    }
 
     private IReadOnlyList<TextRange> Ranges(string text) => _search.ActiveQuery is { } query ? SearchHighlighter.FindRanges(text, query) : [];
 

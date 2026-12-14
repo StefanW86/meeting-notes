@@ -1,4 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using MeetingNotes.Core.Abstractions;
+using MeetingNotes.Core.Model;
 using MeetingNotes.Core.Search;
 
 namespace MeetingNotes.Core.Meetings;
@@ -16,9 +18,25 @@ public sealed partial class TranscriptLine(long id, string time, string speaker,
 
     public string Text { get; } = text;
 
+    /// <summary>The segment still waits for its text.</summary>
+    public bool IsOpen { get; init; }
+
     public int StartMs { get; } = startMs;
 
     public int EndMs { get; } = endMs;
+
+    /// <summary>Time from the start of the recording and speaker as the transcript shows them.</summary>
+    public static TranscriptLine Of(Segment segment, IStrings strings) => new(
+        segment.Id,
+        DurationFormat.Clock(TimeSpan.FromMilliseconds(segment.StartMs)),
+        SpeakerNames.Get(strings, segment.Track),
+        segment.Track == Track.Me,
+        segment.Text ?? string.Empty,
+        segment.StartMs,
+        segment.EndMs)
+    {
+        IsOpen = segment.Text is null,
+    };
 
     public string SegmentAutomationId => $"Segment_{Id}";
 

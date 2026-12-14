@@ -20,6 +20,10 @@ public static class ProcessingServices
             sp.GetRequiredService<ISegmenter>(),
             sp.GetRequiredService<IOpenAiClient>(),
             sp.GetRequiredService<AppEnvironment>().ProfileFolder))
+        .AddSingleton(sp => new LiveTranscription(
+            sp.GetRequiredService<RecordingService>(),
+            sp.GetRequiredService<MeetingTranscriber>(),
+            sp.GetRequiredService<TimeProvider>()))
         .AddSingleton(sp => new MeetingProcessor(
             sp.GetRequiredService<IMeetingRepository>(),
             sp.GetRequiredService<ISegmentRepository>(),
@@ -38,7 +42,8 @@ public static class ProcessingServices
                 sp.GetRequiredService<TimeProvider>(),
                 sp.GetRequiredService<AppEnvironment>().ProfileFolder,
                 () => sp.GetRequiredService<RecordingService>().ActiveMeetingId);
-            sp.GetRequiredService<RecordingService>().RecordingStopped += (_, meetingId) => queue.Enqueue(meetingId);
+            // Only after the live run has ended, or a segment it is still sending would be sent again.
+            sp.GetRequiredService<LiveTranscription>().Stopped += (_, meetingId) => queue.Enqueue(meetingId);
             return queue;
         });
 }

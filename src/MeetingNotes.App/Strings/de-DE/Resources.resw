@@ -93,6 +93,18 @@
   <data name="AfterStopInfoBar.Message" xml:space="preserve">
     <value>Transkript und Zusammenfassung entstehen nach dem Stoppen. Die Aufnahme verändert den Ton im Meeting nicht.</value>
   </data>
+  <data name="LiveTranscriptHeading.Text" xml:space="preserve">
+    <value>Live-Transkript</value>
+  </data>
+  <data name="LiveTranscriptEmpty.Text" xml:space="preserve">
+    <value>Sobald jemand spricht, erscheint hier der Text.</value>
+  </data>
+  <data name="LiveOpenText.Text" xml:space="preserve">
+    <value>wird transkribiert …</value>
+  </data>
+  <data name="LivePaused_Text" xml:space="preserve">
+    <value>Live-Transkript pausiert: {0} Es wird nach dem Stopp nachgeholt.</value>
+  </data>
   <data name="TeamsNotFoundDialog_Title" xml:space="preserve">
     <value>Teams wurde nicht gefunden</value>
   </data>

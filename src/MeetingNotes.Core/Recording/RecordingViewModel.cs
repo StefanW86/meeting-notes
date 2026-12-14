@@ -1,19 +1,24 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MeetingNotes.Core.Abstractions;
 using MeetingNotes.Core.Data;
+using MeetingNotes.Core.Live;
 using MeetingNotes.Core.Meetings;
 using MeetingNotes.Core.Model;
 
 namespace MeetingNotes.Core.Recording;
 
-/// <summary>The recording view: title, consent notice, levels and warnings of the running recording.</summary>
+/// <summary>The recording view: title, consent notice, levels, warnings and live transcript of the running recording.</summary>
 public sealed partial class RecordingViewModel : EditableTitleViewModel
 {
     private static readonly TimeSpan CopiedDuration = TimeSpan.FromSeconds(2);
 
     private readonly RecordingService _service;
+    private readonly LiveTranscription _live;
+    private readonly ISegmentRepository _segments;
     private readonly ISettingsStore _settings;
+    private readonly IStrings _strings;
     private readonly IClipboard _clipboard;
     private readonly IDispatcher _dispatcher;
     private readonly TimeProvider _time;
@@ -50,10 +55,30 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
     [ObservableProperty]
     public partial bool OthersTrackFailed { get; private set; }
 
-    public RecordingViewModel(RecordingService service, ISettingsStore settings, IClipboard clipboard, IDispatcher dispatcher, TimeProvider time)
+    /// <summary>The segments of the running recording by start time, without those that turned out empty.</summary>
+    public ObservableCollection<TranscriptLine> Lines { get; } = [];
+
+    public bool IsTranscriptEmpty => Lines.Count == 0;
+
+    /// <summary>Why the live transcript rests; null while it runs.</summary>
+    [ObservableProperty]
+    public partial string? LivePausedText { get; private set; }
+
+    public RecordingViewModel(
+        RecordingService service,
+        LiveTranscription live,
+        ISegmentRepository segments,
+        ISettingsStore settings,
+        IStrings strings,
+        IClipboard clipboard,
+        IDispatcher dispatcher,
+        TimeProvider time)
     {
         _service = service;
+        _live = live;
+        _segments = segments;
         _settings = settings;
+        _strings = strings;
         _clipboard = clipboard;
         _dispatcher = dispatcher;
         _time = time;
@@ -73,6 +98,7 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
             MeTrackFailed |= track == Track.Me;
             OthersTrackFailed |= track == Track.Others;
         });
+        live.Changed += (_, _) => dispatcher.Post(RefreshTranscript);
     }
 
     protected override bool SaveTitle(string title) => _service.SetTitle(title);
@@ -102,5 +128,37 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
         LevelOthers = 0;
         MeTrackFailed = false;
         OthersTrackFailed = false;
+        Lines.Clear();
+        RefreshTranscript();
+    }
+
+    private void RefreshTranscript()
+    {
+        if (_service.Current is not { } current)
+        {
+            return;
+        }
+
+        // Changed in place, so the list keeps its scroll position.
+        List<TranscriptLine> fresh = [.. _segments.GetByMeeting(current.MeetingId).Where(segment => segment.Text is not "").Select(segment => TranscriptLine.Of(segment, _strings))];
+        for (var i = 0; i < fresh.Count; i++)
+        {
+            if (i == Lines.Count)
+            {
+                Lines.Add(fresh[i]);
+            }
+            else if (Lines[i].Id != fresh[i].Id || Lines[i].Text != fresh[i].Text || Lines[i].IsOpen != fresh[i].IsOpen)
+            {
+                Lines[i] = fresh[i];
+            }
+        }
+
+        while (Lines.Count > fresh.Count)
+        {
+            Lines.RemoveAt(Lines.Count - 1);
+        }
+
+        OnPropertyChanged(nameof(IsTranscriptEmpty));
+        LivePausedText = _live.Paused is { } error ? _strings.Format("LivePaused_Text", ErrorTexts.Get(_strings, error)) : null;
     }
 }
