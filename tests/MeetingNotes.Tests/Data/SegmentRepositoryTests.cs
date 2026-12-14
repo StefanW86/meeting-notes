@@ -52,4 +52,35 @@ public sealed class SegmentRepositoryTests : DataTestBase
 
         Assert.IsNull(Segments.FirstWithoutText(id));
     }
+
+    [TestMethod]
+    public void AddAppendsToExistingSegmentsAndReturnsIds()
+    {
+        var id = MeetingWithSegments("Planung", Day1, Seg(Track.Me, 0, "a"));
+
+        var added = Segments.Add(id, [Seg(Track.Others, 2000, "b"), Seg(Track.Me, 4000, "c")]);
+
+        CollectionAssert.AreEqual(new[] { "a", "b", "c" }, Segments.GetByMeeting(id).Select(s => s.Text).ToArray());
+        CollectionAssert.AreEqual(new[] { "b", "c" }, added.Select(s => s.Text).ToArray());
+        Assert.IsTrue(added.All(s => s.Id > 0 && s.MeetingId == id));
+        CollectionAssert.AreEqual(
+            added.Select(s => s.Id).ToArray(),
+            Segments.GetByMeeting(id).Skip(1).Select(s => s.Id).ToArray());
+    }
+
+    [TestMethod]
+    public void SetSpeakerIsReturnedAndReplaceKeepsGivenSpeaker()
+    {
+        var id = MeetingWithSegments("Planung", Day1, Seg(Track.Others, 0, "a"));
+        var speaker = Speakers.Create(id, null, null);
+        var segmentId = Segments.GetByMeeting(id).Single().Id;
+
+        Segments.SetSpeaker(segmentId, speaker.Id);
+
+        Assert.AreEqual(speaker.Id, Segments.GetByMeeting(id).Single().SpeakerId);
+
+        Segments.Replace(id, [Seg(Track.Others, 0, "b") with { SpeakerId = speaker.Id }]);
+
+        Assert.AreEqual(speaker.Id, Segments.GetByMeeting(id).Single().SpeakerId);
+    }
 }

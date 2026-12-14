@@ -60,8 +60,8 @@ public sealed class SpeechRangeBuilderTests
     {
         var detector = new SileroSpeechDetector();
 
-        var first = detector.Detect(SileroSpeechDetectorTests.SpeechSample);
-        var second = detector.Detect(SileroSpeechDetectorTests.SpeechSample);
+        var first = detector.Detect(SileroSpeechDetectorTests.SpeechSample, 0);
+        var second = detector.Detect(SileroSpeechDetectorTests.SpeechSample, 0);
 
         CollectionAssert.AreEqual(first.ToList(), second.ToList());
     }

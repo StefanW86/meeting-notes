@@ -46,12 +46,24 @@
           Grid.Row="2"
           Margin="0,12,0,8"
           Visibility="{x:Bind Search.IsActive, Mode=OneWay}" />
+      <StackPanel Grid.Row="3" VerticalAlignment="Bottom">
+      <Button
+          x:Uid="PeopleButton"
+          HorizontalAlignment="Stretch"
+          HorizontalContentAlignment="Left"
+          Background="Transparent"
+          BorderThickness="0"
+          Click="OnPeopleClick"
+          AutomationProperties.AutomationId="PeopleButton">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <FontIcon FontSize="16" Glyph="&#xE716;" />
+          <TextBlock x:Uid="PeopleButtonText" />
+        </StackPanel>
+      </Button>
       <ToggleButton
           x:Uid="SettingsButton"
           HorizontalAlignment="Stretch"
           HorizontalContentAlignment="Left"
-          Grid.Row="3"
-          VerticalAlignment="Bottom"
           Background="Transparent"
           BorderThickness="0"
           IsChecked="{x:Bind Settings.IsOpen, Mode=TwoWay}"
@@ -61,6 +73,7 @@
           <TextBlock x:Uid="SettingsButtonText" />
         </StackPanel>
       </ToggleButton>
+      </StackPanel>
     </Grid>
     <Frame
         x:Name="ContentFrame"

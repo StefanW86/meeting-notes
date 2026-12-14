@@ -91,7 +91,43 @@
     <value>Das eingestellte Mikrofon wurde nicht gefunden. Es wird das Standardgerät verwendet.</value>
   </data>
   <data name="AfterStopInfoBar.Message" xml:space="preserve">
-    <value>Transkript und Zusammenfassung entstehen nach dem Stoppen. Die Aufnahme verändert den Ton im Meeting nicht.</value>
+    <value>Das Transkript entsteht schon während der Aufnahme, die Zusammenfassung nach dem Stoppen. Die Aufnahme verändert den Ton im Meeting nicht.</value>
+  </data>
+  <data name="LiveTranscriptHeading.Text" xml:space="preserve">
+    <value>Live-Transkript</value>
+  </data>
+  <data name="LiveTranscriptEmpty.Text" xml:space="preserve">
+    <value>Sobald jemand spricht, erscheint hier der Text.</value>
+  </data>
+  <data name="LiveOpenText.Text" xml:space="preserve">
+    <value>wird transkribiert …</value>
+  </data>
+  <data name="LivePaused_Text" xml:space="preserve">
+    <value>Live-Transkript pausiert: {0} Es wird nach dem Stopp nachgeholt.</value>
+  </data>
+  <data name="StopCountdown_Text" xml:space="preserve">
+    <value>Meeting beendet. Die Aufnahme stoppt in {0} s.</value>
+  </data>
+  <data name="ContinueRecordingButton.Content" xml:space="preserve">
+    <value>Weiter aufnehmen</value>
+  </data>
+  <data name="MeetingStartedNotice_Title" xml:space="preserve">
+    <value>Teams-Meeting erkannt</value>
+  </data>
+  <data name="MeetingStartedNotice_Text" xml:space="preserve">
+    <value>Soll die Aufnahme starten?</value>
+  </data>
+  <data name="MeetingStartedNotice_Button" xml:space="preserve">
+    <value>Aufnahme starten</value>
+  </data>
+  <data name="StopCountdownNotice_Title" xml:space="preserve">
+    <value>Meeting beendet</value>
+  </data>
+  <data name="StopCountdownNotice_Text" xml:space="preserve">
+    <value>Die Aufnahme stoppt in {0} Sekunden.</value>
+  </data>
+  <data name="StopCountdownNotice_Button" xml:space="preserve">
+    <value>Weiter aufnehmen</value>
   </data>
   <data name="TeamsNotFoundDialog_Title" xml:space="preserve">
     <value>Teams wurde nicht gefunden</value>
@@ -165,11 +201,56 @@
   <data name="Meeting_Date" xml:space="preserve">
     <value>{0:dddd, d. MMMM yyyy} · {0:HH:mm}–{1:HH:mm}</value>
   </data>
+  <data name="SpeakerName_Required" xml:space="preserve">
+    <value>Bitte einen Namen eingeben.</value>
+  </data>
+  <data name="SpeakerNameBox.PlaceholderText" xml:space="preserve">
+    <value>Name der Person</value>
+  </data>
+  <data name="AssignSpeakerButton.Content" xml:space="preserve">
+    <value>Zuordnen</value>
+  </data>
+  <data name="UnassignSpeakerButton.Content" xml:space="preserve">
+    <value>Zuordnung aufheben</value>
+  </data>
+  <data name="SpeakerLink.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Person zuordnen</value>
+  </data>
+  <data name="Participant_Duplicate" xml:space="preserve">
+    <value>Steht schon in der Liste.</value>
+  </data>
+  <data name="Meeting_Participants" xml:space="preserve">
+    <value>Teilnehmer: {0}</value>
+  </data>
+  <data name="Meeting_ParticipantsNone" xml:space="preserve">
+    <value>Teilnehmer: keine</value>
+  </data>
+  <data name="ParticipantsTitle.Text" xml:space="preserve">
+    <value>Teilnehmer</value>
+  </data>
+  <data name="ParticipantsEmpty.Text" xml:space="preserve">
+    <value>Noch keine Teilnehmer.</value>
+  </data>
+  <data name="ParticipantNameBox.PlaceholderText" xml:space="preserve">
+    <value>Teilnehmer hinzufügen</value>
+  </data>
+  <data name="RemoveParticipantButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="EditParticipantsButton.Content" xml:space="preserve">
+    <value>Bearbeiten</value>
+  </data>
+  <data name="ConfirmSpeakerButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Vorschlag bestätigen</value>
+  </data>
   <data name="Speaker_Me" xml:space="preserve">
     <value>Ich</value>
   </data>
   <data name="Speaker_Others" xml:space="preserve">
     <value>Andere</value>
+  </data>
+  <data name="Speaker_Numbered" xml:space="preserve">
+    <value>Sprecher {0}</value>
   </data>
   <data name="Error_Network" xml:space="preserve">
     <value>OpenAI war nicht erreichbar.</value>
@@ -453,6 +534,24 @@
   <data name="RecordMicrophoneSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Mein Mikrofon aufnehmen</value>
   </data>
+  <data name="VoiceRecognitionCard.Header" xml:space="preserve">
+    <value>Stimmen erkennen</value>
+  </data>
+  <data name="VoiceRecognitionCard.Description" xml:space="preserve">
+    <value>Ordnet Redebeiträge der anderen lokal über Stimmabdrücke Personen zu. Stimmabdrücke bleiben auf diesem Rechner.</value>
+  </data>
+  <data name="VoiceRecognitionSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Stimmen erkennen</value>
+  </data>
+  <data name="MeetingDetectionCard.Header" xml:space="preserve">
+    <value>Teams-Meetings erkennen</value>
+  </data>
+  <data name="MeetingDetectionCard.Description" xml:space="preserve">
+    <value>Zeigt beim Beginn eines Teams-Meetings einen Hinweis und stoppt die Aufnahme 30 Sekunden nach dem Ende. Aufgenommen wird nur nach deinem Klick.</value>
+  </data>
+  <data name="MeetingDetectionSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Teams-Meetings erkennen</value>
+  </data>
   <data name="MicrophoneCard.Header" xml:space="preserve">
     <value>Mikrofon</value>
   </data>
@@ -578,5 +677,65 @@
   </data>
   <data name="DialogStopAndExit" xml:space="preserve">
     <value>Stoppen und beenden</value>
+  </data>
+  <data name="PeopleButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Personen</value>
+  </data>
+  <data name="PeopleButtonText.Text" xml:space="preserve">
+    <value>Personen</value>
+  </data>
+  <data name="PeopleHeading.Text" xml:space="preserve">
+    <value>Personen</value>
+  </data>
+  <data name="PeopleEmpty.Text" xml:space="preserve">
+    <value>Noch keine Personen. Klicke im Transkript auf einen Sprecher, um ihn einer Person zuzuordnen; sie wird dann in späteren Meetings erkannt.</value>
+  </data>
+  <data name="PersonMenuButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Aktionen</value>
+  </data>
+  <data name="RenamePersonItem.Text" xml:space="preserve">
+    <value>Umbenennen</value>
+  </data>
+  <data name="MergePersonItem.Text" xml:space="preserve">
+    <value>Zusammenführen mit …</value>
+  </data>
+  <data name="DeletePersonItem.Text" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="Person_NoMeeting" xml:space="preserve">
+    <value>Kein Meeting</value>
+  </data>
+  <data name="Person_OneMeeting" xml:space="preserve">
+    <value>1 Meeting</value>
+  </data>
+  <data name="Person_Meetings" xml:space="preserve">
+    <value>{0} Meetings</value>
+  </data>
+  <data name="PersonName_Required" xml:space="preserve">
+    <value>Bitte einen Namen eingeben.</value>
+  </data>
+  <data name="PersonName_Taken" xml:space="preserve">
+    <value>Diesen Namen gibt es schon.</value>
+  </data>
+  <data name="RenamePersonDialog_Title" xml:space="preserve">
+    <value>Person umbenennen</value>
+  </data>
+  <data name="DialogSave" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="MergePersonDialog_Title" xml:space="preserve">
+    <value>Personen zusammenführen</value>
+  </data>
+  <data name="MergePersonDialog_Content" xml:space="preserve">
+    <value>‚{0}‘ zusammenführen mit:</value>
+  </data>
+  <data name="DialogMerge" xml:space="preserve">
+    <value>Zusammenführen</value>
+  </data>
+  <data name="DeletePersonDialog_Title" xml:space="preserve">
+    <value>Person löschen</value>
+  </data>
+  <data name="DeletePersonDialog_Content" xml:space="preserve">
+    <value>‚{0}‘ löschen? Das Stimmprofil wird entfernt. In vorhandenen Meetings erscheint die Person wieder als ‚Sprecher n‘.</value>
   </data>
 </root>

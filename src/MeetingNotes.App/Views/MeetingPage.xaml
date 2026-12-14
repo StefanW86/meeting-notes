@@ -42,6 +42,26 @@
               Style="{StaticResource CaptionTextBlockStyle}"
               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
               AutomationProperties.AutomationId="MeetingDate" />
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <TextBlock
+                Text="{x:Bind ViewModel.ParticipantsSummary, Mode=OneWay}"
+                VerticalAlignment="Center"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                AutomationProperties.AutomationId="ParticipantsSummary" />
+            <HyperlinkButton
+                x:Uid="EditParticipantsButton"
+                Padding="0"
+                FontSize="12"
+                Click="OnEditParticipantsClick"
+                AutomationProperties.AutomationId="EditParticipantsButton">
+              <FlyoutBase.AttachedFlyout>
+                <Flyout>
+                  <controls:ParticipantsView Width="320" ViewModel="{x:Bind ViewModel.Participants}" />
+                </Flyout>
+              </FlyoutBase.AttachedFlyout>
+            </HyperlinkButton>
+          </StackPanel>
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
         <DropDownButton
@@ -287,12 +307,31 @@
                             Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                             Visibility="{x:Bind IsMe}"
                             AutomationProperties.AutomationId="{x:Bind SpeakerAutomationId}" />
-                        <TextBlock
-                            Text="{x:Bind Speaker}"
-                            FontWeight="SemiBold"
-                            Style="{StaticResource CaptionTextBlockStyle}"
-                            Visibility="{x:Bind app:Visibilities.Invert(IsMe)}"
-                            AutomationProperties.AutomationId="{x:Bind SpeakerAutomationId}" />
+                                        <HyperlinkButton
+                                            x:Uid="SpeakerLink"
+                                            Content="{x:Bind SpeakerLabel}"
+                                            Padding="0"
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Tag="{x:Bind Id}"
+                                            Visibility="{x:Bind app:Visibilities.Invert(IsMe)}"
+                                            Click="OnSpeakerClick"
+                                            AutomationProperties.AutomationId="{x:Bind SpeakerAutomationId}">
+                                          <FlyoutBase.AttachedFlyout>
+                                            <Flyout Opening="OnSpeakerFlyoutOpening">
+                                              <controls:SpeakerPicker />
+                                            </Flyout>
+                                          </FlyoutBase.AttachedFlyout>
+                                        </HyperlinkButton>
+                                        <Button
+                                            x:Uid="ConfirmSpeakerButton"
+                                            Padding="4"
+                                            Tag="{x:Bind Id}"
+                                            Visibility="{x:Bind HasSuggestion}"
+                                            Click="OnConfirmSpeakerClick"
+                                            AutomationProperties.AutomationId="{x:Bind ConfirmSpeakerAutomationId}">
+                                          <FontIcon FontSize="12" Glyph="&#xE73E;" />
+                                        </Button>
                       </StackPanel>
                       <TextBlock
                           Text="{x:Bind Text}"

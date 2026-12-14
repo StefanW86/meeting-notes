@@ -8,6 +8,7 @@
     <InternalsVisibleTo Include="MeetingNotes.Tests" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="FlaUI.UIA3" />
     <PackageReference Include="NAudio.Wasapi" />
   </ItemGroup>
   <ItemGroup>

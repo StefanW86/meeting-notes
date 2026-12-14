@@ -10,6 +10,7 @@ using MeetingNotes.Core.OpenAi;
 using MeetingNotes.Core.Processing;
 using MeetingNotes.Core.Recording;
 using MeetingNotes.Core.Search;
+using MeetingNotes.Core.Speakers;
 
 namespace MeetingNotes.Core.Meetings;
 
@@ -24,6 +25,9 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
     private readonly long _id;
     private readonly IMeetingRepository _meetings;
     private readonly ISegmentRepository _segments;
+    private readonly ISpeakerRepository _speakers;
+    private readonly IPersonRepository _persons;
+    private readonly IParticipantRepository _participants;
     private readonly IProcessingQueue _queue;
     private readonly IDialogService _dialogs;
     private readonly MeetingListViewModel _list;
@@ -78,6 +82,9 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         long meetingId,
         IMeetingRepository meetings,
         ISegmentRepository segments,
+        ISpeakerRepository speakers,
+        IPersonRepository persons,
+        IParticipantRepository participants,
         IProcessingQueue queue,
         IDialogService dialogs,
         MeetingListViewModel list,
@@ -98,6 +105,9 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         _id = meetingId;
         _meetings = meetings;
         _segments = segments;
+        _speakers = speakers;
+        _persons = persons;
+        _participants = participants;
         _queue = queue;
         _dialogs = dialogs;
         _list = list;
@@ -109,6 +119,8 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         _openAi = openAi;
         _clipboard = clipboard;
         _fileSave = fileSave;
+        Participants = new ParticipantsViewModel(meetingId, participants, persons, strings);
+        Participants.Changed += (_, _) => OnPropertyChanged(nameof(ParticipantsSummary));
         Audio = new AudioBarViewModel(player, dispatcher, strings, time, _profileFolder, recording);
         SummaryEdit = new SummaryEditViewModel(() => Summary, text =>
         {
@@ -147,6 +159,12 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
     public MissingKeyViewModel MissingKey { get; }
 
     public AudioBarViewModel Audio { get; }
+
+    public ParticipantsViewModel Participants { get; }
+
+    public string ParticipantsSummary => Participants.Items.Count == 0
+        ? _strings.Get("Meeting_ParticipantsNone")
+        : _strings.Format("Meeting_Participants", string.Join(", ", Participants.Items));
 
     public SummaryEditViewModel SummaryEdit { get; }
 
@@ -228,14 +246,14 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         IsRegenerating = true;
         try
         {
-            var summary = await _openAi.SummarizeAsync(TranscriptFormatter.Format(_segments.GetByMeeting(_id)), _settings.SummaryPrompt);
+            var summary = await _openAi.SummarizeAsync(TranscriptFormatter.Format(_segments.GetByMeeting(_id), _strings, _speakers.GetByMeeting(_id), _persons.GetAll()), _settings.SummaryPrompt);
             _meetings.SetSummary(_id, summary);
             Load();
             _search.Refresh();
         }
         catch (OpenAiException ex)
         {
-            SummaryError = _strings.Get($"Error_{ex.Error}");
+            SummaryError = ErrorTexts.Get(_strings, ex.Error);
         }
         finally
         {
@@ -364,7 +382,9 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         {
             Processing = null;
             Summary = meeting.Summary ?? string.Empty;
-            Lines = [.. segments.Where(segment => !string.IsNullOrEmpty(segment.Text)).Select(Line)];
+            var speakers = _speakers.GetByMeeting(_id);
+            var persons = _persons.GetAll();
+            Lines = [.. segments.Where(segment => !string.IsNullOrEmpty(segment.Text)).Select(segment => Line(segment, speakers, persons))];
             Audio.Refresh(meeting, _settings.AudioRetentionDays, Lines);
         }
         else
@@ -374,17 +394,23 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         }
     }
 
-    private TranscriptLine Line(Segment segment) => new(
-        segment.Id,
-        DurationFormat.Clock(TimeSpan.FromMilliseconds(segment.StartMs)),
-        SpeakerNames.Get(_strings, segment.Track),
-        segment.Track == Track.Me,
-        segment.Text!,
-        segment.StartMs,
-        segment.EndMs)
+    /// <summary>The picker for the speaker of the section; the lines are reloaded when it assigns.</summary>
+    public SpeakerPickerViewModel OpenSpeakerPicker(long segmentId)
     {
-        Highlights = Ranges(segment.Text!),
-    };
+        var picker = new SpeakerPickerViewModel(_id, segmentId, _segments, _speakers, _persons, _participants, _strings);
+        picker.Assigned += (_, _) => Load();
+        return picker;
+    }
+
+    /// <summary>Takes the suggested name of the speaker of the section as the person, as choosing it in the picker would.</summary>
+    public void ConfirmSpeaker(long segmentId) => OpenSpeakerPicker(segmentId).AssignCommand.Execute(null);
+
+    private TranscriptLine Line(Segment segment, IReadOnlyList<MeetingSpeaker> speakers, IReadOnlyList<Person> persons)
+    {
+        var line = TranscriptLine.Of(segment, _strings, speakers, persons);
+        line.Highlights = Ranges(line.Text);
+        return line;
+    }
 
     private IReadOnlyList<TextRange> Ranges(string text) => _search.ActiveQuery is { } query ? SearchHighlighter.FindRanges(text, query) : [];
 

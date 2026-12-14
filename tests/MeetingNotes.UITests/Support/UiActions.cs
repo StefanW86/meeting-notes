@@ -29,6 +29,21 @@ public static class UiActions
         element.Click();
     }
 
+    /// <summary>Clicks an element of a scrolling page that may lie below the visible part.</summary>
+    public static void ScrollAndClick(AutomationElement element)
+    {
+        // Each scrolling area brings only its own content into view, so every one on the way is asked; the click waits for the scrolling to end.
+        for (var scrolled = element; scrolled is not null; scrolled = scrolled.Parent)
+        {
+            if (scrolled.Patterns.ScrollItem.IsSupported)
+            {
+                scrolled.Patterns.ScrollItem.Pattern.ScrollIntoView();
+            }
+        }
+
+        ClickWhenSettled(element);
+    }
+
     /// <summary>The raw WAVs of at least 2 s, or, once processing replaced them, the compressed file.</summary>
     public static bool HasAudio(string folder)
     {

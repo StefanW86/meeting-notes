@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using MeetingNotes.Core.Segmentation;
 
 namespace MeetingNotes.Core.Processing;
@@ -5,18 +6,22 @@ namespace MeetingNotes.Core.Processing;
 /// <summary>Cuts a range out of a recording WAV (PCM 16 kHz, mono, 16 bit).</summary>
 public static class WavSlicer
 {
+    private const int HeaderBytes = 44;
     private const int BytesPerMs = PcmWav.SampleRate * 2 / 1000;
+
+    /// <summary>The samples of a WAV made by <see cref="Slice"/>.</summary>
+    public static ReadOnlySpan<short> Pcm(MemoryStream slice) => MemoryMarshal.Cast<byte, short>(slice.GetBuffer().AsSpan(HeaderBytes, (int)slice.Length - HeaderBytes));
 
     /// <returns>A WAV of the range, clipped to the recording, positioned at its start.</returns>
     public static MemoryStream Slice(string path, long startMs, long endMs)
     {
-        using var input = File.OpenRead(path);
+        using var input = PcmWav.Open(path);
         var dataLength = PcmWav.SeekData(input);
         var from = Math.Min(startMs * BytesPerMs, dataLength);
         var length = (int)(Math.Clamp(endMs * BytesPerMs, from, dataLength) - from);
         input.Position += from;
 
-        var output = new MemoryStream(44 + length);
+        var output = new MemoryStream(HeaderBytes + length);
         using (var writer = new BinaryWriter(output, System.Text.Encoding.ASCII, leaveOpen: true))
         {
             writer.Write("RIFF"u8);

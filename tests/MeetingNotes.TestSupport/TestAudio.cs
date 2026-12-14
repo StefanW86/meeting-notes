@@ -32,6 +32,25 @@ public static class TestAudio
         }
     }
 
+    /// <summary>Writes the first seconds of a WAV in the same format after leading silence; past its end, silence.</summary>
+    public static void WriteFrom(string source, string path, double seconds, double leadingSilenceSeconds = 0)
+    {
+        byte[] pcm;
+        using (var reader = new WaveFileReader(source))
+        {
+            pcm = new byte[reader.Length];
+            reader.ReadExactly(pcm);
+        }
+
+        var lead = (int)Math.Round(leadingSilenceSeconds * SampleRate) * 2;
+        var length = (int)Math.Round(seconds * SampleRate) * 2;
+        using var writer = new WaveFileWriter(path, new WaveFormat(SampleRate, 16, 1));
+        writer.Write(new byte[Math.Min(length, lead)]);
+        var speech = Math.Max(0, Math.Min(length - lead, pcm.Length));
+        writer.Write(pcm, 0, speech);
+        writer.Write(new byte[Math.Max(0, length - lead - speech)]);
+    }
+
     /// <summary>Writes white noise with the given peak (0–1); the fixed seed keeps the file the same in every run.</summary>
     public static void WriteNoiseWav(string path, double seconds, double peak)
     {

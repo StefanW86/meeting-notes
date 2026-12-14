@@ -2,11 +2,16 @@ using System.Globalization;
 using System.Text.Json;
 using MeetingNotes.Core.Abstractions;
 using MeetingNotes.Core.Data;
+using MeetingNotes.Core.Live;
 using MeetingNotes.Core.Model;
 using MeetingNotes.Core.OpenAi;
 using MeetingNotes.Core.Processing;
 using MeetingNotes.Core.Recording;
 using MeetingNotes.Core.Segmentation;
+using MeetingNotes.Core.Speakers;
+using MeetingNotes.Core.Teams;
+using MeetingNotes.Tests.Meetings;
+using MeetingNotes.Tests.Speakers;
 using MeetingNotes.TestSupport;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Time.Testing;
@@ -35,6 +40,20 @@ public abstract class ProcessingTestBase
 
     protected SettingsStore Settings { get; private set; } = null!;
 
+    protected SpeakerRepository Speakers { get; private set; } = null!;
+
+    protected PersonRepository Persons { get; private set; } = null!;
+
+    protected ParticipantRepository Participants { get; private set; } = null!;
+
+    internal FakeEmbedder Embedder { get; } = new();
+
+    internal SpeakerAssigner Assigner => new(Speakers, Persons, Segments, Embedder, Settings);
+
+    internal ActiveSpeakerLog SpeakerLog { get; } = new();
+
+    internal SpeakerSuggester Suggester => new(Speakers, SpeakerLog);
+
     internal FakeSegmenter Segmenter { get; } = new();
 
     internal FakeCompressor Compressor { get; } = new();
@@ -54,6 +73,9 @@ public abstract class ProcessingTestBase
         Meetings = new MeetingRepository(database);
         Segments = new SegmentRepository(database);
         Settings = new SettingsStore(database);
+        Speakers = new SpeakerRepository(database, TimeProvider.System);
+        Persons = new PersonRepository(database, TimeProvider.System);
+        Participants = new ParticipantRepository(database);
     }
 
     [TestCleanup]
@@ -76,15 +98,20 @@ public abstract class ProcessingTestBase
     /// <summary>The file size the stub sees for a segment of this length (16 kHz mono 16 bit plus the 44-byte header).</summary>
     protected static int WavSize(int durationMs) => 44 + (durationMs * 32);
 
-    protected async Task<ProcessingQueue> StartQueueAsync(IApiKeyStore? apiKeys = null, IMeetingRepository? queueMeetings = null, long? recordingMeetingId = null)
+    protected async Task<ProcessingQueue> StartQueueAsync(IApiKeyStore? apiKeys = null, IMeetingRepository? queueMeetings = null, long? recordingMeetingId = null, Func<long, bool>? isBusy = null)
     {
         apiKeys ??= ApiKeys;
-        var processor = new MeetingProcessor(
-            Meetings, Segments, Segmenter, new OpenAiClient(Stub.BaseUrl, apiKeys, timeout: null), Settings, Compressor, Time, Profile.Folder);
-        var queue = new ProcessingQueue(processor, queueMeetings ?? Meetings, apiKeys, Time, Profile.Folder, () => recordingMeetingId);
+        var processor = CreateProcessor(Segmenter, apiKeys);
+        var queue = new ProcessingQueue(processor, queueMeetings ?? Meetings, apiKeys, Time, Profile.Folder, isBusy ?? (id => id == recordingMeetingId));
         _queues.Add(queue);
         await queue.StartAsync();
         return queue;
+    }
+
+    protected MeetingProcessor CreateProcessor(ISegmenter segmenter, IApiKeyStore? apiKeys = null)
+    {
+        var openAi = new OpenAiClient(Stub.BaseUrl, apiKeys ?? ApiKeys, timeout: null);
+        return new MeetingProcessor(Meetings, Segments, new MeetingTranscriber(Segments, segmenter, openAi, Assigner, Suggester, Profile.Folder), openAi, Settings, Compressor, Speakers, Persons, ResxStrings.Instance, Time, Profile.Folder);
     }
 
     /// <summary>A queued meeting with 10 s WAVs on both tracks; the segmenter returns <paramref name="ranges"/> for it.</summary>

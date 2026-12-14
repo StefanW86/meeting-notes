@@ -108,4 +108,16 @@ public sealed class AppEnvironmentTests
 
         Assert.AreEqual("http://127.0.0.1:5000", environment.OpenAiBaseUrl);
     }
+
+    [TestMethod]
+    public void TeamsFileVariableSetsTheTeamsFile()
+    {
+        var environment = AppEnvironment.Read(name => name == "MEETINGNOTES_TEAMS_FILE" ? @"D:\Profiles\X\teams.json" : null, null);
+
+        Assert.AreEqual(@"D:\Profiles\X\teams.json", environment.TeamsFile);
+    }
+
+    [TestMethod]
+    public void WithoutTeamsFileVariableTheRealTeamsIsWatched() =>
+        Assert.IsNull(AppEnvironment.Read(_ => null, null).TeamsFile);
 }

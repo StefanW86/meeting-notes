@@ -1,8 +1,9 @@
+using MeetingNotes.Core.Abstractions;
 using MeetingNotes.Core.Data;
+using MeetingNotes.Core.Live;
 using MeetingNotes.Core.Model;
 using MeetingNotes.Core.OpenAi;
 using MeetingNotes.Core.Recording;
-using MeetingNotes.Core.Segmentation;
 
 namespace MeetingNotes.Core.Processing;
 
@@ -10,10 +11,13 @@ namespace MeetingNotes.Core.Processing;
 public sealed class MeetingProcessor(
     IMeetingRepository meetings,
     ISegmentRepository segments,
-    ISegmenter segmenter,
+    MeetingTranscriber transcriber,
     IOpenAiClient openAi,
     ISettingsStore settings,
     IAudioCompressor compressor,
+    ISpeakerRepository speakers,
+    IPersonRepository persons,
+    IStrings strings,
     TimeProvider time,
     string profileFolder)
 {
@@ -37,37 +41,12 @@ public sealed class MeetingProcessor(
 
         meetings.SetStatus(meetingId, MeetingStatus.Transcribing);
         changed();
-        List<Segment> list = [.. segments.GetByMeeting(meetingId)];
-        if (list.Count == 0 && !compressed)
+        if (!compressed)
         {
-            segments.Replace(
-                meetingId,
-                segmenter.Segment(audio.Wav(Track.Me), audio.Wav(Track.Others))
-                    .Select(range => new Segment(0, meetingId, range.Track, (int)range.StartMs, (int)range.EndMs, null)));
-            list = [.. segments.GetByMeeting(meetingId)];
+            await transcriber.AdvanceAsync(meetingId, final: true, changed, cancellationToken);
         }
 
-        for (var i = 0; i < list.Count; i++)
-        {
-            if (list[i].Text is not null)
-            {
-                continue;
-            }
-
-            var segment = list[i];
-            var previous = list.Take(i).LastOrDefault(earlier => earlier.Track == segment.Track)?.Text;
-            string text;
-            using (var wav = WavSlicer.Slice(audio.Wav(segment.Track), segment.StartMs, segment.EndMs))
-            {
-                text = await openAi.TranscribeAsync(wav, previous, cancellationToken);
-            }
-
-            segments.SetText(segment.Id, text);
-            list[i] = segment with { Text = text };
-            changed();
-        }
-
-        var transcript = TranscriptFormatter.Format(list);
+        var transcript = TranscriptFormatter.Format(segments.GetByMeeting(meetingId), strings, speakers.GetByMeeting(meetingId), persons.GetAll());
         if (meeting.Summary is null && transcript.Length > 0)
         {
             meetings.SetStatus(meetingId, MeetingStatus.Summarizing);

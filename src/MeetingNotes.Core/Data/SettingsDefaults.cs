@@ -4,13 +4,15 @@ public static class SettingsDefaults
 {
     public const string MicrophoneDeviceId = "";
     public const bool RecordMicrophone = true;
+    public const bool VoiceRecognition = true;
+    public const bool MeetingDetection = true;
     public const string Hotkey = "Ctrl+Alt+R";
     public const int AudioRetentionDays = 30;
     public const bool StartWithWindows = false;
     public const bool KeepRunningInTray = true;
 
     public const string ConsentText =
-        "Hinweis: Ich lasse dieses Meeting für ein Protokoll aufnehmen und automatisch transkribieren. "
+        "Hinweis: Ich lasse dieses Meeting für ein Protokoll aufnehmen und automatisch transkribieren; dabei werden Stimmen den Sprechern zugeordnet. "
         + "Die Aufnahme wird nach der Auswertung gelöscht. Wer nicht einverstanden ist, sagt bitte kurz Bescheid.";
 
     public const string SummaryPrompt =

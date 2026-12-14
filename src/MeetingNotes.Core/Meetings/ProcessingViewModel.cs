@@ -76,7 +76,7 @@ public sealed class ProcessingViewModel
             IsSummarizing = meeting.Status == MeetingStatus.Summarizing,
             SummaryDetail = strings.Get(meeting.Status == MeetingStatus.Summarizing ? "Summary_Running" : "Summary_Waiting"),
             IsFailed = failed,
-            ErrorText = strings.Get($"Error_{error}"),
+            ErrorText = ErrorTexts.Get(strings, error),
             NextAttemptText = failed ? NextAttempt(meeting, strings, time) : null,
             ShowSettingsButton = failed && error is ProcessingError.InvalidKey or ProcessingError.MissingKey,
             RetentionText = strings.Format("Processing_Retention", retentionDays),

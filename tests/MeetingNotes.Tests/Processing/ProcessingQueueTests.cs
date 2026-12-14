@@ -96,6 +96,22 @@ public sealed class ProcessingQueueTests : ProcessingTestBase
     }
 
     [TestMethod]
+    public async Task SummaryTranscriptNamesTheSpeakers()
+    {
+        var id = AddMeeting(Start, Others(5000, 6000));
+        Embedder.Answers.Enqueue([1f, 0f]);
+        AnswerTranscription("Eins");
+        AnswerSummary("ok");
+        var queue = await StartQueueAsync();
+
+        queue.Enqueue(id);
+        await WaitForStatus(id, MeetingStatus.Done);
+
+        using var body = JsonDocument.Parse(SummaryRequests.Single().Body);
+        Assert.AreEqual("[00:00:05] Sprecher 1: Eins", body.RootElement.GetProperty("input").GetString());
+    }
+
+    [TestMethod]
     public async Task PreviousTextComesFromTheSameTrack()
     {
         var id = AddMeeting(Start, Me(1000, 2000), Others(2500, 3500), Me(4000, 5000));

@@ -1,5 +1,6 @@
 using MeetingNotes.App.Tray;
 using MeetingNotes.Core.Abstractions;
+using MeetingNotes.Core.Teams;
 using MeetingNotes.Platform;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
@@ -8,7 +9,7 @@ using Microsoft.Windows.AppNotifications.Builder;
 
 namespace MeetingNotes.App;
 
-public sealed class WindowShell(Func<MainWindow> window, Func<TrayIcon> trayIcon, IStrings strings) : IAppShell
+public sealed class WindowShell(Func<MainWindow> window, Func<TrayIcon> trayIcon, IStrings strings, IMeetingNotifications notifications) : IAppShell
 {
     public void ShowWindow()
     {
@@ -27,7 +28,6 @@ public sealed class WindowShell(Func<MainWindow> window, Func<TrayIcon> trayIcon
 
     public void ShowTrayNotice()
     {
-        AppNotificationManager.Default.Register();
         AppNotificationManager.Default.Show(new AppNotificationBuilder().AddText(strings.Get("TrayNotice")).BuildNotification());
     }
 
@@ -35,6 +35,8 @@ public sealed class WindowShell(Func<MainWindow> window, Func<TrayIcon> trayIcon
     {
         // Without this the icon stays in the notification area until the pointer passes over it.
         trayIcon().Dispose();
+        // A notification left behind would start a recording without meeting when clicked later.
+        notifications.Clear();
         Application.Current.Exit();
     }
 }

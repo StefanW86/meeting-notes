@@ -8,14 +8,17 @@ Nimmt Teams-Besprechungen auf, transkribiert sie und fasst sie zusammen.
 
 ## Beschreibung
 
-Meeting Notes nimmt Ihr Mikrofon und den Ton von Microsoft Teams auf, lässt die Aufnahme über OpenAI in Text umsetzen und erstellt eine Zusammenfassung. Alles bleibt lokal auf Ihrem Rechner; die App hat keinen eigenen Server und keine Telemetrie. Zur Transkription und Zusammenfassung sendet sie Audio-Abschnitte und Transkript mit Ihrem eigenen OpenAI-Schlüssel an OpenAI.
+Meeting Notes nimmt Ihr Mikrofon und den Ton von Microsoft Teams auf, lässt die Aufnahme über OpenAI in Text umsetzen und erstellt eine Zusammenfassung. Alles bleibt lokal auf Ihrem Rechner; die App hat keinen eigenen Server und keine Telemetrie. Zur Transkription und Zusammenfassung sendet sie Audio-Abschnitte (schon während der Aufnahme) und Transkript mit Ihrem eigenen OpenAI-Schlüssel an OpenAI.
 
 Holen Sie vor jeder Aufnahme die Einwilligung aller Gesprächsteilnehmer ein.
 
 ## Funktionen
 
 - Aufnahme von Mikrofon und Teams-Ton, per Tastenkürzel oder Infobereich-Symbol steuerbar
-- Transkript mit getrennten Beiträgen von „Ich“ und „Anderen“
+- Live-Transkript: Abschnitte erscheinen schon während der Aufnahme
+- Transkript mit getrennten Beiträgen von „Ich“ und den Gesprächspartnern
+- Sprechererkennung mit gespeicherten Personen: Stimmabdrücke bleiben lokal, die Zuordnung bestätigen Sie selbst, Personen lassen sich löschen
+- Meeting-Erkennung: Hinweis zum Aufnahmestart und automatischer Stopp, abschaltbar
 - Zusammenfassung des Gesprächs, Transkript bearbeitbar
 - Suche über alle Meetings, Wiedergabe ab einem Abschnitt
 - Einstellbare Löschfrist für das Audio (7, 14, 30 oder 90 Tage)

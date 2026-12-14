@@ -1,8 +1,10 @@
+using MeetingNotes.App.Controls;
 using MeetingNotes.Core.Meetings;
 using MeetingNotes.Core.Model;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 
@@ -69,7 +71,25 @@ public sealed partial class MeetingPage : Page
         line.AddHandler(TappedEvent, _lineTapped, handledEventsToo: true);
     }
 
-    private void OnLineTapped(object sender, TappedRoutedEventArgs e) => ViewModel.Audio.Select((long)((FrameworkElement)sender).Tag);
+    private void OnLineTapped(object sender, TappedRoutedEventArgs e)
+    {
+        if (!SpeakerPicker.IsSpeakerInput(e.OriginalSource))
+        {
+            ViewModel.Audio.Select((long)((FrameworkElement)sender).Tag);
+        }
+    }
+
+    private void OnConfirmSpeakerClick(object sender, RoutedEventArgs e) => ViewModel.ConfirmSpeaker((long)((FrameworkElement)sender).Tag);
+
+    private void OnEditParticipantsClick(object sender, RoutedEventArgs e) => FlyoutBase.ShowAttachedFlyout((FrameworkElement)sender);
+
+    private void OnSpeakerClick(object sender, RoutedEventArgs e) => FlyoutBase.ShowAttachedFlyout((FrameworkElement)sender);
+
+    private void OnSpeakerFlyoutOpening(object sender, object e)
+    {
+        var flyout = (Flyout)sender;
+        SpeakerPicker.Bind(flyout, ViewModel.OpenSpeakerPicker((long)((FrameworkElement)flyout.Target).Tag));
+    }
 
     private void OnPlaySegmentClick(object sender, RoutedEventArgs e) => ViewModel.Audio.PlaySegment((long)((FrameworkElement)sender).Tag);
 

@@ -6,6 +6,7 @@ using MeetingNotes.Core.Audio;
 using MeetingNotes.Core.Meetings;
 using MeetingNotes.Core.Navigation;
 using MeetingNotes.Core.Processing;
+using MeetingNotes.Core.Teams;
 using MeetingNotes.Platform;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
@@ -34,6 +35,8 @@ public partial class App : Application
             .AddDataServices()
             .AddRecordingServices()
             .AddSegmentationServices()
+            .AddSpeakerServices()
+            .AddTeamsServices()
             .AddOpenAiServices()
             .AddProcessingServices()
             .AddAudioServices()
@@ -55,10 +58,15 @@ public partial class App : Application
             window.Activate();
         }
 
+        // Registers for Windows notifications before the first one can be shown.
+        _services.GetRequiredService<IMeetingNotifications>();
         // Recovery first: the tray icon registers the shortcut that starts recordings.
         await _services.GetRequiredService<IProcessingQueue>().StartAsync();
         _services.GetRequiredService<TrayIcon>();
         _services.GetRequiredService<AudioRetentionService>().Start();
+        // Listens to the watcher before its first read.
+        _services.GetRequiredService<ParticipantCollector>();
+        _services.GetRequiredService<MeetingWatcher>().Start();
         _services.GetRequiredService<MeetingListViewModel>().ShowFirst();
     }
 }

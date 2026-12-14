@@ -84,7 +84,7 @@ try {
     $packageDirectory = $output.Replace([string][char]92, '/') + '/'
     $buildArguments = @('build', $project, '-c', 'Release', '-p:Platform=x64', '-p:WindowsPackageType=MSIX',
         '-p:GenerateAppxPackageOnBuild=true', "-p:AppxPackageDir=$packageDirectory", '-p:AppxBundle=Never',
-        '-p:AppxSymbolPackageEnabled=false', '-p:AppxPackageSigningEnabled=false', '-nologo', '-v', 'q')
+        '-p:AppxSymbolPackageEnabled=false', '-p:AppxPackageSigningEnabled=false', "-p:Version=$Version", '-nologo', '-v', 'q')
     Invoke-Native -Command 'dotnet' -Arguments $buildArguments
 } finally {
     [System.IO.File]::WriteAllBytes($manifestPath, $original)

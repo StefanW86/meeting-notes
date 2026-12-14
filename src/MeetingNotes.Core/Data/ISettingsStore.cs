@@ -10,6 +10,12 @@ public interface ISettingsStore
     /// <summary>Off: only the output device is recorded, what the user says is missing.</summary>
     bool RecordMicrophone { get; set; }
 
+    /// <summary>Whether voices are told apart and matched to known persons.</summary>
+    bool VoiceRecognition { get; set; }
+
+    /// <summary>Whether the app notices a running Teams meeting.</summary>
+    bool MeetingDetection { get; set; }
+
     string Hotkey { get; set; }
 
     /// <exception cref="ArgumentOutOfRangeException">The value is not one of <see cref="SettingsDefaults.AllowedRetentionDays"/>.</exception>

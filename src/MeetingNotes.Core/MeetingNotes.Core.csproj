@@ -9,6 +9,10 @@
     <PackageReference Include="Microsoft.ML.OnnxRuntime" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="MeetingNotes.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <EmbeddedResource Include="Segmentation\Models\silero_vad.onnx" LogicalName="silero_vad.onnx" />
+    <EmbeddedResource Include="Speakers\Models\voxceleb_resnet34_LM.onnx" LogicalName="voxceleb_resnet34_LM.onnx" />
   </ItemGroup>
 </Project>

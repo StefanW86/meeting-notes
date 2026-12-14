@@ -8,18 +8,24 @@ internal static class PcmWav
 {
     public const int SampleRate = 16000;
 
+    /// <summary>Opens a WAV for reading while the recording may still write it.</summary>
+    public static FileStream Open(string path) => new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+
     public static long LengthMs(string path)
     {
-        using var stream = File.OpenRead(path);
+        using var stream = Open(path);
         return SeekData(stream) / 2 * 1000 / SampleRate;
     }
 
-    /// <summary>The samples (−1…1) in windows of the given size; the last window is padded with silence.</summary>
-    public static IEnumerable<float[]> ReadWindows(string path, int windowSamples)
+    /// <summary>The samples (−1…1) from a start point on in windows of the given size; the last window is padded with silence.</summary>
+    public static IEnumerable<float[]> ReadWindows(string path, long fromMs, int windowSamples)
     {
-        using var stream = File.OpenRead(path);
+        using var stream = Open(path);
+        var dataLength = SeekData(stream);
+        var skip = Math.Min(dataLength, fromMs * SampleRate / 1000 * 2);
+        stream.Position += skip;
         var bytes = new byte[windowSamples * 2];
-        for (var remaining = SeekData(stream); remaining > 0;)
+        for (var remaining = dataLength - skip; remaining > 0;)
         {
             var count = (int)Math.Min(bytes.Length, remaining);
             stream.ReadExactly(bytes, 0, count);

@@ -1,16 +1,30 @@
 using MeetingNotes.Core.Abstractions;
+using MeetingNotes.Core.Model;
 using MeetingNotes.Core.Processing;
 using MeetingNotes.Core.Segmentation;
 
 namespace MeetingNotes.Tests.Processing;
 
-/// <summary>Returns the ranges given per audio folder.</summary>
+/// <summary>Returns the ranges given per audio folder that start at or after the start point of their track.</summary>
 internal sealed class FakeSegmenter : ISegmenter
 {
     public Dictionary<string, SegmentRange[]> Ranges { get; } = [];
 
-    public IReadOnlyList<SegmentRange> Segment(string mePath, string othersPath) =>
-        Ranges.TryGetValue(Path.GetDirectoryName(mePath)!, out var ranges) ? ranges : [];
+    /// <summary>The next calls throw an <see cref="IOException"/> as often as this says.</summary>
+    public int FailuresLeft { get; set; }
+
+    public IReadOnlyList<SegmentRange> Segment(string mePath, long meFromMs, string othersPath, long othersFromMs, bool final)
+    {
+        if (FailuresLeft > 0)
+        {
+            FailuresLeft--;
+            throw new IOException("cannot read the growing file");
+        }
+
+        return Ranges.TryGetValue(Path.GetDirectoryName(mePath)!, out var ranges)
+            ? [.. ranges.Where(range => range.StartMs >= (range.Track == Track.Me ? meFromMs : othersFromMs))]
+            : [];
+    }
 }
 
 /// <summary>Writes a placeholder file; throws as often as <see cref="FailuresLeft"/> says.</summary>

@@ -47,11 +47,17 @@ public abstract class MeetingsTestBase
 
     protected string ProfileFolder => _profile.Folder;
 
+    protected SpeakerRepository Speakers { get; private set; } = null!;
+
+    protected PersonRepository Persons { get; private set; } = null!;
+
     internal SettingsStore Settings { get; private set; } = null!;
 
     internal FakeAudioPlayer Player { get; private set; } = null!;
 
     internal RecordingService Recording { get; private set; } = null!;
+
+    protected ParticipantRepository Participants { get; private set; } = null!;
 
     internal CountingSearchService SearchCalls { get; private set; } = null!;
 
@@ -65,6 +71,9 @@ public abstract class MeetingsTestBase
         Meetings = new MeetingRepository(database);
         Segments = new SegmentRepository(database);
         Settings = new SettingsStore(database);
+        Speakers = new SpeakerRepository(database, TimeProvider.System);
+        Persons = new PersonRepository(database, TimeProvider.System);
+        Participants = new ParticipantRepository(database);
         Time = new FakeTimeProvider(Now);
         Player = new FakeAudioPlayer();
         Recording = new RecordingService(Meetings, Settings, new FakeRecorder(), new FakeLocator(), new FakeWindowTitle(), new FakeDevices(), Time, _profile.Folder);
@@ -103,6 +112,9 @@ public abstract class MeetingsTestBase
         id,
         Meetings,
         Segments,
+        Speakers,
+        Persons,
+        Participants,
         Queue,
         Dialogs,
         List,
@@ -111,7 +123,7 @@ public abstract class MeetingsTestBase
         ResxStrings.Instance,
         new InlineDispatcher(),
         Time,
-        new AppEnvironment(_profile.Folder, null, "x", null, "x"),
+        new AppEnvironment(_profile.Folder, null, "x", null, "x", null),
         new OpenAiClient(Stub.BaseUrl, Keys, timeout: null),
         Clipboard,
         SaveDialog,

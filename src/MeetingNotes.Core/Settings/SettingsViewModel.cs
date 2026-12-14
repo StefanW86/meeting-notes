@@ -20,6 +20,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly MicrophoneOption? _missingMicrophone;
     private MicrophoneOption _selectedMicrophone;
     private bool _recordMicrophone;
+    private bool _voiceRecognition;
+    private bool _meetingDetection;
     private RetentionOption _selectedRetention;
     private bool _startWithWindows;
     private bool _keepInTray;
@@ -57,6 +59,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         _selectedMicrophone = options.Single(option => option.Id == storedId);
 
         _recordMicrophone = settings.RecordMicrophone;
+        _voiceRecognition = settings.VoiceRecognition;
+        _meetingDetection = settings.MeetingDetection;
 
         HotkeyDisplay = Hotkey.FromSettings(settings.Hotkey).Display;
         HotkeyError = hotkeys.Registered is null ? strings.Get("HotkeyInUse") : string.Empty;
@@ -107,6 +111,30 @@ public sealed partial class SettingsViewModel : ObservableObject
             if (SetProperty(ref _recordMicrophone, value))
             {
                 _settings.RecordMicrophone = value;
+            }
+        }
+    }
+
+    public bool VoiceRecognition
+    {
+        get => _voiceRecognition;
+        set
+        {
+            if (SetProperty(ref _voiceRecognition, value))
+            {
+                _settings.VoiceRecognition = value;
+            }
+        }
+    }
+
+    public bool MeetingDetection
+    {
+        get => _meetingDetection;
+        set
+        {
+            if (SetProperty(ref _meetingDetection, value))
+            {
+                _settings.MeetingDetection = value;
             }
         }
     }

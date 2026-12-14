@@ -235,6 +235,23 @@ public sealed class MeetingEditTests : MeetingsTestBase
     }
 
     [TestMethod]
+    public async Task CopyingTheTranscriptNamesThePersonAndTheNumberedSpeaker()
+    {
+        var id = Add("Mit Sprechern", Now.AddHours(-2));
+        var anna = Persons.Create("Anna");
+        var first = Speakers.Create(id, anna, null);
+        var second = Speakers.Create(id, null, null);
+        Segments.Replace(id, [new Segment(0, id, Track.Others, 5000, 6000, "Hallo", first.Id), new Segment(0, id, Track.Others, 9000, 10_000, "Guten Tag", second.Id), Seg(Track.Others, 12_000, "Wer?")]);
+        var viewModel = Open(id);
+
+        var copying = viewModel.CopyTranscriptCommand.ExecuteAsync(null);
+        Time.Advance(TimeSpan.FromSeconds(2));
+        await copying;
+
+        Assert.AreEqual("**[00:00:05] Anna:** Hallo\n\n**[00:00:09] Sprecher 2:** Guten Tag\n\n**[00:00:12] Andere:** Wer?", Clipboard.Text);
+    }
+
+    [TestMethod]
     public async Task CopyingTheTranscriptPutsOnlyTheTranscriptOnTheClipboard()
     {
         var viewModel = Open(AddDone());
