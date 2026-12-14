@@ -87,6 +87,17 @@ public sealed class TeamsWindowReaderTests
     }
 
     [TestMethod]
+    public void AdditionIsOnlyCutOffAsAWholeWord()
+    {
+        var window = Window(Roster(Item("Schmidt, Gastón, stummgeschaltet"), Item("Meyer, Mutedine"), Item("Wolf, Gast (extern), spricht")));
+
+        var snapshot = TeamsWindowReader.Read([window]);
+
+        CollectionAssert.AreEqual(new[] { "Schmidt, Gastón", "Meyer, Mutedine", "Wolf" }, snapshot.Participants.ToArray());
+        Assert.AreEqual("Wolf", snapshot.ActiveSpeaker);
+    }
+
+    [TestMethod]
     public void KeepsACommaInsideTheNameAndStripsOnlyKnownAdditions()
     {
         var window = Window(Roster(Item("Beispiel, Anna, Gast, stummgeschaltet"), Item("Test, Ben, Organizer, speaking"), Item("Test, Carl")));
