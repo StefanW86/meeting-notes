@@ -85,6 +85,22 @@ public sealed class ParticipantsViewModelTests : DataTestBase
     }
 
     [TestMethod]
+    public void SuggestionsIgnoreTheCaseOfNonAsciiLetters()
+    {
+        Persons.Create("Özlem Test");
+        Persons.Create("Ben Test");
+        _viewModel.NewName = "özlem test";
+        _viewModel.AddCommand.Execute(null);
+
+        _viewModel.NewName = "ÖZ";
+        CollectionAssert.AreEqual(Array.Empty<string>(), _viewModel.Suggestions.ToArray());
+
+        _viewModel.NewName = "";
+        _viewModel.NewName = "be";
+        CollectionAssert.AreEqual(new[] { "Ben Test" }, _viewModel.Suggestions.ToArray());
+    }
+
+    [TestMethod]
     public void RefreshShowsNamesStoredBehindTheBack()
     {
         Participants.Add(_meeting, "Anna");

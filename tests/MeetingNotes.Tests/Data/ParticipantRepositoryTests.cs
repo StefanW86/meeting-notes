@@ -17,6 +17,18 @@ public sealed class ParticipantRepositoryTests : DataTestBase
     }
 
     [TestMethod]
+    public void NamesDifferingOnlyInNonAsciiCaseAreTheSameParticipant()
+    {
+        var meeting = Meetings.Create("Eins", Day1);
+
+        Assert.IsTrue(Participants.Add(meeting, "Özlem"));
+        Assert.IsFalse(Participants.Add(meeting, " özlem "));
+
+        Participants.Remove(meeting, "ÖZLEM");
+        Assert.AreEqual(0, Participants.GetByMeeting(meeting).Count);
+    }
+
+    [TestMethod]
     public void RemoveDeletesTheName()
     {
         var meeting = Meetings.Create("Eins", Day1);

@@ -32,6 +32,32 @@ public sealed class SpeakerRepositoryTests : DataTestBase
     }
 
     [TestMethod]
+    public void AddSampleWeightsTheCentroidByTheNumberOfSamples()
+    {
+        var meeting = Meetings.Create("Eins", Day1);
+        var speaker = Speakers.Create(meeting, null, [1f, 0f]);
+        Speakers.AddSample(speaker.Id, [1f, 0f]);
+
+        Speakers.AddSample(speaker.Id, [0f, 1f]);
+
+        var stored = Speakers.GetByMeeting(meeting).Single();
+        Assert.AreEqual(3, stored.SampleCount);
+        Assert.AreEqual(0.8944272f, stored.Embedding![0], 1e-6f);
+        Assert.AreEqual(0.4472136f, stored.Embedding![1], 1e-6f);
+    }
+
+    [TestMethod]
+    public void DeletingAMeetingWithASpeakerWithoutEmbeddingRemovesTheSpeaker()
+    {
+        var meeting = Meetings.Create("Eins", Day1);
+        Speakers.Create(meeting, null, null);
+
+        Meetings.Delete(meeting);
+
+        Assert.AreEqual(0L, Count("SELECT COUNT(*) FROM meeting_speakers"));
+    }
+
+    [TestMethod]
     public void AssignMovesTheVoiceprintAndUnassignRemovesIt()
     {
         var anna = Persons.Create("Anna");

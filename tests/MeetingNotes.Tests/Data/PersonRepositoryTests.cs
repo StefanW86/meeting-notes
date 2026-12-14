@@ -18,6 +18,45 @@ public sealed class PersonRepositoryTests : DataTestBase
     }
 
     [TestMethod]
+    public void NamesDifferingOnlyInNonAsciiCaseAreTheSamePerson()
+    {
+        var oezlem = Persons.Create("Özlem");
+
+        Assert.Throws<SqliteException>(() => Persons.Create("özlem"));
+        Assert.AreEqual(oezlem, Persons.FindByName("ÖZLEM")?.Id);
+        var other = Persons.Create("Åsa");
+        Assert.IsFalse(Persons.Rename(other, "özlem"));
+    }
+
+    [TestMethod]
+    public void MergeIntoItselfChangesNothing()
+    {
+        var anna = Persons.Create("Anna");
+        var meeting = Meetings.Create("Eins", Day1);
+        Assign(meeting, anna);
+
+        Persons.Merge(anna, anna);
+
+        Assert.IsNotNull(Persons.FindByName("Anna"));
+        Assert.AreEqual(1, Persons.GetVoiceprints().Count);
+        Assert.AreEqual(1, Persons.MeetingCount(anna));
+    }
+
+    [TestMethod]
+    public void DeleteKeepsTheSegmentsOfTheSpeaker()
+    {
+        var anna = Persons.Create("Anna");
+        var meeting = MeetingWithSegments("Eins", Day1, Seg(Track.Others, 0, "a"));
+        var speaker = Assign(meeting, anna);
+        var segment = Segments.GetByMeeting(meeting).Single();
+        Segments.SetSpeaker(segment.Id, speaker.Id);
+
+        Persons.Delete(anna);
+
+        Assert.AreEqual(speaker.Id, Segments.GetByMeeting(meeting).Single().SpeakerId);
+    }
+
+    [TestMethod]
     public void RenameToBlankOrTakenNameFailsAndChangesNothing()
     {
         var anna = Persons.Create("Anna");
