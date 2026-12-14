@@ -65,4 +65,25 @@ public sealed class TeamsMeetingTests
         Assert.AreEqual(0, snapshot!.Participants.Count);
         Assert.AreEqual(0, again!.Participants.Count);
     }
+
+    [TestMethod]
+    public void UsesTheResultOfAReadThatFinishedAfterTheTimeoutOnTheNextCall()
+    {
+        using var release = new ManualResetEventSlim();
+        var reads = 0;
+        var meeting = Meeting(true, () =>
+        {
+            Interlocked.Increment(ref reads);
+            release.Wait();
+            return OneRoster();
+        });
+
+        var first = meeting.Read();
+        release.Set();
+        var second = meeting.Read();
+
+        Assert.AreEqual(0, first!.Participants.Count);
+        CollectionAssert.AreEqual(new[] { "Anna Beispiel" }, second!.Participants.ToArray());
+        Assert.AreEqual(1, reads);
+    }
 }

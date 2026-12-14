@@ -85,4 +85,15 @@ public sealed class TeamsWindowReaderTests
         Assert.AreEqual(0, snapshot.Participants.Count);
         Assert.IsNull(snapshot.ActiveSpeaker);
     }
+
+    [TestMethod]
+    public void KeepsACommaInsideTheNameAndStripsOnlyKnownAdditions()
+    {
+        var window = Window(Roster(Item("Beispiel, Anna, Gast, stummgeschaltet"), Item("Test, Ben, Organizer, speaking"), Item("Test, Carl")));
+
+        var snapshot = TeamsWindowReader.Read([window]);
+
+        CollectionAssert.AreEqual(new[] { "Beispiel, Anna", "Test, Ben", "Test, Carl" }, snapshot.Participants.ToArray());
+        Assert.AreEqual("Test, Ben", snapshot.ActiveSpeaker);
+    }
 }
