@@ -6,6 +6,7 @@ using MeetingNotes.Core.Data;
 using MeetingNotes.Core.Live;
 using MeetingNotes.Core.Meetings;
 using MeetingNotes.Core.Model;
+using MeetingNotes.Core.Speakers;
 
 namespace MeetingNotes.Core.Recording;
 
@@ -19,6 +20,7 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
     private readonly ISegmentRepository _segments;
     private readonly ISpeakerRepository _speakers;
     private readonly IPersonRepository _persons;
+    private readonly IParticipantRepository _participants;
     private readonly ISettingsStore _settings;
     private readonly IStrings _strings;
     private readonly IClipboard _clipboard;
@@ -72,6 +74,7 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
         ISegmentRepository segments,
         ISpeakerRepository speakers,
         IPersonRepository persons,
+        IParticipantRepository participants,
         ISettingsStore settings,
         IStrings strings,
         IClipboard clipboard,
@@ -83,6 +86,7 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
         _segments = segments;
         _speakers = speakers;
         _persons = persons;
+        _participants = participants;
         _settings = settings;
         _strings = strings;
         _clipboard = clipboard;
@@ -120,6 +124,14 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
         IsCopied = false;
     }
 
+    /// <summary>The picker for the speaker of the section; the transcript is reloaded when it assigns.</summary>
+    public SpeakerPickerViewModel OpenSpeakerPicker(long segmentId)
+    {
+        var picker = new SpeakerPickerViewModel(_service.Current!.MeetingId, segmentId, _segments, _speakers, _persons, _participants, _strings);
+        picker.Assigned += (_, _) => RefreshTranscript();
+        return picker;
+    }
+
     private void Load()
     {
         var info = _service.Current!;
@@ -155,7 +167,7 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
             {
                 Lines.Add(fresh[i]);
             }
-            else if (Lines[i].Id != fresh[i].Id || Lines[i].Text != fresh[i].Text || Lines[i].IsOpen != fresh[i].IsOpen)
+            else if (Lines[i].Id != fresh[i].Id || Lines[i].Text != fresh[i].Text || Lines[i].Speaker != fresh[i].Speaker || Lines[i].IsOpen != fresh[i].IsOpen)
             {
                 Lines[i] = fresh[i];
             }

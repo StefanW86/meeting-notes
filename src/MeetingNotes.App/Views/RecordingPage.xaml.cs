@@ -1,6 +1,9 @@
+using MeetingNotes.App.Controls;
 using MeetingNotes.Core.Recording;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 
 namespace MeetingNotes.App.Views;
 
@@ -30,4 +33,13 @@ public sealed partial class RecordingPage : Page
     }
 
     public RecordingViewModel ViewModel { get; }
+
+
+    private void OnSpeakerClick(object sender, RoutedEventArgs e) => FlyoutBase.ShowAttachedFlyout((FrameworkElement)sender);
+
+    private void OnSpeakerFlyoutOpening(object sender, object e)
+    {
+        var flyout = (Flyout)sender;
+        SpeakerPicker.Bind(flyout, ViewModel.OpenSpeakerPicker((long)((FrameworkElement)flyout.Target).Tag));
+    }
 }

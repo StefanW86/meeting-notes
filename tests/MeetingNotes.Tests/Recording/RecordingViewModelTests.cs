@@ -171,7 +171,7 @@ public sealed class RecordingViewModelTests : RecordingServiceTestBase
     }
 
     private RecordingViewModel NewViewModel() =>
-        new(Service, live, Segments, Speakers, Persons, Settings, ResxStrings.Instance, clipboard, new InlineDispatcher(), Time);
+        new(Service, live, Segments, Speakers, Persons, Participants, Settings, ResxStrings.Instance, clipboard, new InlineDispatcher(), Time);
 
     private static async Task WaitForAsync(Func<bool> condition)
     {

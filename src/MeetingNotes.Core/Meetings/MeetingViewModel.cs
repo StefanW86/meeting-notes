@@ -10,6 +10,7 @@ using MeetingNotes.Core.OpenAi;
 using MeetingNotes.Core.Processing;
 using MeetingNotes.Core.Recording;
 using MeetingNotes.Core.Search;
+using MeetingNotes.Core.Speakers;
 
 namespace MeetingNotes.Core.Meetings;
 
@@ -26,6 +27,7 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
     private readonly ISegmentRepository _segments;
     private readonly ISpeakerRepository _speakers;
     private readonly IPersonRepository _persons;
+    private readonly IParticipantRepository _participants;
     private readonly IProcessingQueue _queue;
     private readonly IDialogService _dialogs;
     private readonly MeetingListViewModel _list;
@@ -82,6 +84,7 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         ISegmentRepository segments,
         ISpeakerRepository speakers,
         IPersonRepository persons,
+        IParticipantRepository participants,
         IProcessingQueue queue,
         IDialogService dialogs,
         MeetingListViewModel list,
@@ -104,6 +107,7 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
         _segments = segments;
         _speakers = speakers;
         _persons = persons;
+        _participants = participants;
         _queue = queue;
         _dialogs = dialogs;
         _list = list;
@@ -380,6 +384,14 @@ public sealed partial class MeetingViewModel : EditableTitleViewModel, IDisposab
             Lines = [];
             Processing = ProcessingViewModel.Create(meeting, segments, _profileFolder, _settings.AudioRetentionDays, _strings, _time);
         }
+    }
+
+    /// <summary>The picker for the speaker of the section; the lines are reloaded when it assigns.</summary>
+    public SpeakerPickerViewModel OpenSpeakerPicker(long segmentId)
+    {
+        var picker = new SpeakerPickerViewModel(_id, segmentId, _segments, _speakers, _persons, _participants, _strings);
+        picker.Assigned += (_, _) => Load();
+        return picker;
     }
 
     private TranscriptLine Line(Segment segment, IReadOnlyList<MeetingSpeaker> speakers, IReadOnlyList<Person> persons)

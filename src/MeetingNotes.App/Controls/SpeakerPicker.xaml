@@ -1,0 +1,33 @@
+<UserControl
+    x:Class="MeetingNotes.App.Controls.SpeakerPicker"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:app="using:MeetingNotes.App">
+  <StackPanel Width="280" Spacing="8">
+    <AutoSuggestBox
+        x:Name="NameBox"
+        x:Uid="SpeakerNameBox"
+        Text="{x:Bind ViewModel.Name, Mode=TwoWay}"
+        ItemsSource="{x:Bind ViewModel.Suggestions, Mode=OneWay}"
+        QuerySubmitted="OnQuerySubmitted"
+        AutomationProperties.AutomationId="SpeakerNameBox" />
+    <TextBlock
+        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+        TextWrapping="Wrap"
+        Text="{x:Bind ViewModel.Error, Mode=OneWay}"
+        Visibility="{x:Bind app:Visibilities.IsNotNull(ViewModel.Error), Mode=OneWay}"
+        AutomationProperties.AutomationId="SpeakerNameError" />
+    <StackPanel Orientation="Horizontal" Spacing="12">
+      <Button
+          x:Uid="AssignSpeakerButton"
+          Style="{StaticResource AccentButtonStyle}"
+          Command="{x:Bind ViewModel.AssignCommand}"
+          AutomationProperties.AutomationId="AssignSpeakerButton" />
+      <Button
+          x:Uid="UnassignSpeakerButton"
+          Visibility="{x:Bind ViewModel.CanUnassign}"
+          Command="{x:Bind ViewModel.UnassignCommand}"
+          AutomationProperties.AutomationId="UnassignSpeakerButton" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

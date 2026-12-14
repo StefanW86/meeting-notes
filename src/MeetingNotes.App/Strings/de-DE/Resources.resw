@@ -177,6 +177,21 @@
   <data name="Meeting_Date" xml:space="preserve">
     <value>{0:dddd, d. MMMM yyyy} · {0:HH:mm}–{1:HH:mm}</value>
   </data>
+  <data name="SpeakerName_Required" xml:space="preserve">
+    <value>Bitte einen Namen eingeben.</value>
+  </data>
+  <data name="SpeakerNameBox.PlaceholderText" xml:space="preserve">
+    <value>Name der Person</value>
+  </data>
+  <data name="AssignSpeakerButton.Content" xml:space="preserve">
+    <value>Zuordnen</value>
+  </data>
+  <data name="UnassignSpeakerButton.Content" xml:space="preserve">
+    <value>Zuordnung aufheben</value>
+  </data>
+  <data name="SpeakerLink.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Person zuordnen</value>
+  </data>
   <data name="Speaker_Me" xml:space="preserve">
     <value>Ich</value>
   </data>

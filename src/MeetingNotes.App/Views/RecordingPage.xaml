@@ -238,12 +238,22 @@
                         Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                         Visibility="{x:Bind IsMe}"
                         AutomationProperties.AutomationId="{x:Bind SpeakerAutomationId}" />
-                    <TextBlock
-                        Text="{x:Bind Speaker}"
-                        FontWeight="SemiBold"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Visibility="{x:Bind app:Visibilities.Invert(IsMe)}"
-                        AutomationProperties.AutomationId="{x:Bind SpeakerAutomationId}" />
+                                    <HyperlinkButton
+                                        x:Uid="SpeakerLink"
+                                        Content="{x:Bind Speaker}"
+                                        Padding="0"
+                                        FontSize="12"
+                                        FontWeight="SemiBold"
+                                        Tag="{x:Bind Id}"
+                                        Visibility="{x:Bind app:Visibilities.Invert(IsMe)}"
+                                        Click="OnSpeakerClick"
+                                        AutomationProperties.AutomationId="{x:Bind SpeakerAutomationId}">
+                                      <FlyoutBase.AttachedFlyout>
+                                        <Flyout Opening="OnSpeakerFlyoutOpening">
+                                          <controls:SpeakerPicker />
+                                        </Flyout>
+                                      </FlyoutBase.AttachedFlyout>
+                                    </HyperlinkButton>
                   </StackPanel>
                   <TextBlock
                       Text="{x:Bind Text}"

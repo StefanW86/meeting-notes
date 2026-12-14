@@ -57,6 +57,8 @@ public abstract class MeetingsTestBase
 
     internal RecordingService Recording { get; private set; } = null!;
 
+    protected ParticipantRepository Participants { get; private set; } = null!;
+
     internal CountingSearchService SearchCalls { get; private set; } = null!;
 
     internal SearchViewModel Search { get; private set; } = null!;
@@ -71,6 +73,7 @@ public abstract class MeetingsTestBase
         Settings = new SettingsStore(database);
         Speakers = new SpeakerRepository(database, TimeProvider.System);
         Persons = new PersonRepository(database, TimeProvider.System);
+        Participants = new ParticipantRepository(database);
         Time = new FakeTimeProvider(Now);
         Player = new FakeAudioPlayer();
         Recording = new RecordingService(Meetings, Settings, new FakeRecorder(), new FakeLocator(), new FakeWindowTitle(), new FakeDevices(), Time, _profile.Folder);
@@ -111,6 +114,7 @@ public abstract class MeetingsTestBase
         Segments,
         Speakers,
         Persons,
+        Participants,
         Queue,
         Dialogs,
         List,

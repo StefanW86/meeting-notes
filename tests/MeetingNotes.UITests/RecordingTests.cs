@@ -115,6 +115,45 @@ public sealed class RecordingTests
         Assert.HasCount(UiActions.SectionIds(profile, meeting.Id).Count, stub.Requests.Where(request => request.Path == Transcriptions));
     }
 
+    [TestMethod]
+    public void SpeakerOfALiveSectionGetsANameThatTheMeetingKeeps()
+    {
+        const string Sentence = "Guten Tag zusammen.";
+        using var profile = TestProfile.Create();
+        profile.StoreStubKey();
+        using var audio = TestProfile.Create();
+        using var stub = new OpenAiStub();
+        TestAudio.WriteWav(Path.Combine(audio.Folder, "me.wav"), (0, 30));
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Assets", "sprache-de.wav"), Path.Combine(audio.Folder, "others.wav"));
+        stub.Enqueue(Transcriptions, 200, JsonSerializer.Serialize(new { text = Sentence }));
+        stub.Enqueue(Transcriptions, 200, JsonSerializer.Serialize(new { text = "Bis gleich." }));
+        stub.Enqueue(
+            "/v1/responses", 200, JsonSerializer.Serialize(new { output = new[] { new { type = "message", content = new[] { new { type = "output_text", text = "## Kurz" } } } } }));
+        using var app = AppDriver.Launch(profile, new Dictionary<string, string>
+        {
+            ["MEETINGNOTES_AUDIO_FILES"] = audio.Folder,
+            ["MEETINGNOTES_TARGET_PROCESS"] = Process.GetCurrentProcess().ProcessName,
+            ["MEETINGNOTES_OPENAI_BASEURL"] = stub.BaseUrl,
+        });
+
+        app.Element("StartRecordingButton").Click();
+        var line = FlaUI.Core.Tools.Retry.WhileNull(() => app.Element("LiveTranscript").FindFirstDescendant(cf => cf.ByName(Sentence)), TimeSpan.FromSeconds(20)).Result;
+        Assert.IsNotNull(line, "The sentence did not appear in the live transcript.");
+        var speaker = $"SegmentSpeaker_{line.AutomationId["Segment_".Length..]}";
+        app.Element(speaker).Click();
+        app.Element("SpeakerNameBox");
+        Keyboard.Type("Anna Beispiel");
+        Keyboard.Type(FlaUI.Core.WindowsAPI.VirtualKeyShort.ENTER);
+
+        Retry(() => app.Element(speaker).Name == "Anna Beispiel");
+
+        app.Element("StopRecordingButton").Click();
+
+        var transcript = app.Element("TranscriptList");
+        Assert.IsNotNull(FlaUI.Core.Tools.Retry.WhileNull(() => transcript.FindFirstDescendant(cf => cf.ByName(Sentence)), TimeSpan.FromSeconds(20)).Result);
+        Assert.AreEqual("Anna Beispiel", app.Element(speaker).Name);
+    }
+
     private const string Transcriptions = "/v1/audio/transcriptions";
 
     private static void Retry(Func<bool> condition) =>
