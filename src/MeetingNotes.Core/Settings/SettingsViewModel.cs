@@ -19,6 +19,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly IStrings _strings;
     private readonly MicrophoneOption? _missingMicrophone;
     private MicrophoneOption _selectedMicrophone;
+    private bool _recordMicrophone;
     private RetentionOption _selectedRetention;
     private bool _startWithWindows;
     private bool _keepInTray;
@@ -54,6 +55,8 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         Microphones = new ReadOnlyCollection<MicrophoneOption>(options);
         _selectedMicrophone = options.Single(option => option.Id == storedId);
+
+        _recordMicrophone = settings.RecordMicrophone;
 
         HotkeyDisplay = Hotkey.FromSettings(settings.Hotkey).Display;
         HotkeyError = hotkeys.Registered is null ? strings.Get("HotkeyInUse") : string.Empty;
@@ -95,6 +98,18 @@ public sealed partial class SettingsViewModel : ObservableObject
     public bool IsApiKeyInvalid => ApiKeyResult == KeyValidationResult.Invalid;
 
     public bool IsApiKeyUnreachable => ApiKeyResult == KeyValidationResult.Unreachable;
+
+    public bool RecordMicrophone
+    {
+        get => _recordMicrophone;
+        set
+        {
+            if (SetProperty(ref _recordMicrophone, value))
+            {
+                _settings.RecordMicrophone = value;
+            }
+        }
+    }
 
     public IReadOnlyList<MicrophoneOption> Microphones { get; }
 

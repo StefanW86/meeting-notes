@@ -16,6 +16,12 @@ public sealed class SettingsStore(Database database) : ISettingsStore
         set => Write(nameof(MicrophoneDeviceName), value);
     }
 
+    public bool RecordMicrophone
+    {
+        get => Read(nameof(RecordMicrophone)) is { } text ? bool.Parse(text) : SettingsDefaults.RecordMicrophone;
+        set => Write(nameof(RecordMicrophone), value.ToString());
+    }
+
     public string Hotkey
     {
         get => Read(nameof(Hotkey)) ?? SettingsDefaults.Hotkey;

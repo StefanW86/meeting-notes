@@ -17,6 +17,7 @@ public sealed class SettingsStoreTests : DataTestBase
         Assert.AreEqual(30, settings.AudioRetentionDays);
         Assert.IsFalse(settings.StartWithWindows);
         Assert.IsTrue(settings.KeepRunningInTray);
+        Assert.IsTrue(settings.RecordMicrophone);
         Assert.StartsWith("Hinweis: Ich lasse dieses Meeting", settings.ConsentText);
         Assert.StartsWith("Fasse das Meeting in der Sprache des Transkripts zusammen.", settings.SummaryPrompt);
     }
@@ -30,6 +31,7 @@ public sealed class SettingsStoreTests : DataTestBase
         settings.StartWithWindows = true;
         settings.KeepRunningInTray = false;
         settings.MicrophoneDeviceId = "{abc}";
+        settings.RecordMicrophone = false;
 
         var reopened = new SettingsStore(new Database(ProfileFolder));
 
@@ -38,6 +40,7 @@ public sealed class SettingsStoreTests : DataTestBase
         Assert.IsTrue(reopened.StartWithWindows);
         Assert.IsFalse(reopened.KeepRunningInTray);
         Assert.AreEqual("{abc}", reopened.MicrophoneDeviceId);
+        Assert.IsFalse(reopened.RecordMicrophone);
     }
 
     [TestMethod]

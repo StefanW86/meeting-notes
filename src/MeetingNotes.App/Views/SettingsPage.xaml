@@ -73,10 +73,17 @@
       </toolkit:SettingsCard>
 
       <TextBlock x:Uid="GroupRecording" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,4" />
+      <toolkit:SettingsCard x:Uid="RecordMicrophoneCard">
+        <ToggleSwitch
+            x:Uid="RecordMicrophoneSwitch"
+            IsOn="{x:Bind ViewModel.RecordMicrophone, Mode=TwoWay}"
+            AutomationProperties.AutomationId="RecordMicrophoneSwitch" />
+      </toolkit:SettingsCard>
       <toolkit:SettingsCard x:Uid="MicrophoneCard">
         <ComboBox
             x:Uid="MicrophoneComboBox"
             Width="320"
+            IsEnabled="{x:Bind ViewModel.RecordMicrophone, Mode=OneWay}"
             ItemsSource="{x:Bind ViewModel.Microphones}"
             DisplayMemberPath="Name"
             SelectedItem="{x:Bind ViewModel.SelectedMicrophone, Mode=TwoWay}"

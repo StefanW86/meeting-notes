@@ -79,7 +79,7 @@
     <value>Microsoft Teams (die anderen)</value>
   </data>
   <data name="TeamsSourceHint.Text" xml:space="preserve">
-    <value>Nur der Ton von Teams, keine Systemklänge</value>
+    <value>Alles auf dem Ausgabegerät von Teams, auch andere Programme</value>
   </data>
   <data name="OthersTrackFailedInfoBar.Message" xml:space="preserve">
     <value>Microsoft Teams wurde beendet. Die Aufnahme läuft mit dem Mikrofon weiter.</value>
@@ -97,7 +97,7 @@
     <value>Teams wurde nicht gefunden</value>
   </data>
   <data name="TeamsNotFoundDialog_Content" xml:space="preserve">
-    <value>Meeting Notes nimmt nur den Ton von Microsoft Teams auf. Starte Teams, tritt dem Meeting bei und versuche es dann erneut.</value>
+    <value>Meeting Notes nimmt den Ton auf dem Ausgabegerät von Microsoft Teams auf. Starte Teams, tritt dem Meeting bei und versuche es dann erneut.</value>
   </data>
   <data name="MicNotFoundDialog_Title" xml:space="preserve">
     <value>Kein Mikrofon gefunden</value>
@@ -280,7 +280,7 @@
     <value>Teams-Meeting beitreten</value>
   </data>
   <data name="EmptyStep1Text.Text" xml:space="preserve">
-    <value>Meeting Notes nimmt nur den Ton von Microsoft Teams und dein Mikrofon auf.</value>
+    <value>Meeting Notes nimmt dein Mikrofon und alles auf, was über das Ausgabegerät von Teams zu hören ist.</value>
   </data>
   <data name="EmptyStep2Title.Text" xml:space="preserve">
     <value>Aufnahme starten</value>
@@ -443,6 +443,15 @@
   </data>
   <data name="RemoveApiKeyButton.Content" xml:space="preserve">
     <value>Entfernen</value>
+  </data>
+  <data name="RecordMicrophoneCard.Header" xml:space="preserve">
+    <value>Mein Mikrofon aufnehmen</value>
+  </data>
+  <data name="RecordMicrophoneCard.Description" xml:space="preserve">
+    <value>Aus: Es wird nur aufgenommen, was du über das Ausgabegerät hörst. Was du selbst sagst, fehlt dann im Transkript.</value>
+  </data>
+  <data name="RecordMicrophoneSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Mein Mikrofon aufnehmen</value>
   </data>
   <data name="MicrophoneCard.Header" xml:space="preserve">
     <value>Mikrofon</value>

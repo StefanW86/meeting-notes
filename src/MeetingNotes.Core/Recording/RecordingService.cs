@@ -52,7 +52,7 @@ public sealed class RecordingService(
         var folder = string.Empty;
         try
         {
-            var target = RecordingTarget.Find(locator, settings.MicrophoneDeviceId);
+            var target = RecordingTarget.Find(locator, settings.MicrophoneDeviceId, settings.RecordMicrophone);
             var (title, fromTeams) = MeetingTitle.Suggest(windowTitle.FindTitles(target.ProcessId), time.GetLocalNow());
             var startedAt = time.GetUtcNow();
             meetingId = meetings.Create(title, startedAt);
@@ -64,7 +64,7 @@ public sealed class RecordingService(
             session.TrackFailed += (_, track) => TrackFailed?.Invoke(this, track);
             _session = session;
             Current = new RecordingInfo(
-                meetingId.Value, title, fromTeams, startedAt, MicrophoneName(session.UsedFallbackMicrophone), session.UsedFallbackMicrophone);
+                meetingId.Value, title, fromTeams, startedAt, target.RecordMicrophone ? MicrophoneName(session.UsedFallbackMicrophone) : string.Empty, session.UsedFallbackMicrophone);
         }
         catch (Exception exception)
         {
