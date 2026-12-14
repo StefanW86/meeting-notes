@@ -12,6 +12,9 @@ public sealed class SileroSpeechDetector : ISpeechDetector
     private static readonly string[] InputNames = ["input", "state", "sr"];
     private static readonly string[] OutputNames = ["output", "stateN"];
 
+    // Loaded once; Run may be called from several threads (live run and queue), the state lives in each call.
+    private static readonly Lazy<InferenceSession> Session = new(() => new InferenceSession(LoadModel()));
+
     /// <remarks>The model starts fresh at <paramref name="fromMs"/>, which lies in a pause or at a forced cut.</remarks>
     public IReadOnlyList<SpeechRange> Detect(string wavPath, long fromMs) =>
     [
@@ -21,7 +24,7 @@ public sealed class SileroSpeechDetector : ISpeechDetector
 
     private static IEnumerable<float> Probabilities(string wavPath, long fromMs)
     {
-        using var session = new InferenceSession(LoadModel());
+        var session = Session.Value;
         using var runOptions = new RunOptions();
         var input = new float[ContextSamples + WindowSamples];
         var state = new float[2 * 1 * 128];

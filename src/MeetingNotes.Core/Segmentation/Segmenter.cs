@@ -10,6 +10,13 @@ public sealed class Segmenter(ISpeechDetector detector) : ISegmenter
     private const long PaddingMs = 200;
     private const long MaxSegmentMs = 30_000;
 
+    // Speech that does not yet count (under MinSpeechMs, plus the detector's lag) starts after the end of the file minus this.
+    private const long UndecidedMs = JoinPauseMs + PaddingMs;
+
+    // Per file: the start point of the last call and the point from which on the next call with that start point has to look,
+    // because everything in between was silence. Only a shortcut: without it (restart) the next call looks from the start point.
+    private readonly Dictionary<string, (long FromMs, long ResumeMs)> _checked = [];
+
     public IReadOnlyList<SegmentRange> Segment(string mePath, long meFromMs, string othersPath, long othersFromMs, bool final) =>
         FromSpeech(Read(mePath, meFromMs), Read(othersPath, othersFromMs), final);
 
@@ -30,11 +37,29 @@ public sealed class Segmenter(ISpeechDetector detector) : ISegmenter
         {
             // The length before the speech: in a growing file, speech still going on must not look finished.
             var lengthMs = PcmWav.LengthMs(path);
-            return new(detector.Detect(path, fromMs), fromMs, lengthMs);
+            var resumeMs = ResumePoint(path, fromMs, lengthMs);
+            var speech = detector.Detect(path, resumeMs);
+            if (!speech.Any(range => range.EndMs - range.StartMs >= MinSpeechMs))
+            {
+                lock (_checked)
+                {
+                    _checked[path] = (fromMs, Math.Max(resumeMs, lengthMs - UndecidedMs));
+                }
+            }
+
+            return new(speech, resumeMs, lengthMs);
         }
         catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException or InvalidDataException or EndOfStreamException)
         {
             return new([], fromMs, 0);
+        }
+    }
+
+    private long ResumePoint(string path, long fromMs, long lengthMs)
+    {
+        lock (_checked)
+        {
+            return _checked.TryGetValue(path, out var known) && known.FromMs == fromMs && known.ResumeMs <= lengthMs ? known.ResumeMs : fromMs;
         }
     }
 
