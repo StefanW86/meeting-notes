@@ -41,7 +41,7 @@ public static class ProcessingServices
                 sp.GetRequiredService<IApiKeyStore>(),
                 sp.GetRequiredService<TimeProvider>(),
                 sp.GetRequiredService<AppEnvironment>().ProfileFolder,
-                () => sp.GetRequiredService<RecordingService>().ActiveMeetingId);
+                () => sp.GetRequiredService<RecordingService>().ActiveMeetingId ?? sp.GetRequiredService<LiveTranscription>().RunningMeetingId);
             // Only after the live run has ended, or a segment it is still sending would be sent again.
             sp.GetRequiredService<LiveTranscription>().Stopped += (_, meetingId) => queue.Enqueue(meetingId);
             return queue;

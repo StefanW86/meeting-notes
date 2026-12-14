@@ -6,7 +6,7 @@ using MeetingNotes.Core.Recording;
 
 namespace MeetingNotes.Core.Processing;
 
-/// <summary>Picks the next due meeting from the database (oldest first) and processes one at a time.</summary>
+/// <summary>Picks the next due meeting from the database (oldest first) and processes one at a time. <paramref name="recordingMeetingId"/> is the meeting still being recorded or live-transcribed; it is left alone.</summary>
 public sealed class ProcessingQueue(
     MeetingProcessor processor,
     IMeetingRepository meetings,
@@ -201,8 +201,10 @@ public sealed class ProcessingQueue(
 
                 var all = meetings.List();
 
+                var busy = recordingMeetingId();
                 var active = all.Where(meeting => !cancelled.Contains(meeting.Id)).ToList();
                 var next = active
+                    .Where(meeting => meeting.Id != busy)
                     .Where(meeting => meeting.Status == MeetingStatus.Queued || (meeting.Status == MeetingStatus.Failed && meeting.NextAttemptAt <= now))
                     .OrderBy(meeting => meeting.StartedAt)
                     .ThenBy(meeting => meeting.Id)
