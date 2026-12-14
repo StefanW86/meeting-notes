@@ -39,5 +39,35 @@ internal static class Migrations
                 tokenize = 'unicode61 remove_diacritics 2')
             """,
         ],
+        [
+            "CREATE TABLE persons (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE, created_at TEXT NOT NULL)",
+            """
+            CREATE TABLE meeting_speakers (
+                id INTEGER PRIMARY KEY,
+                meeting_id INTEGER NOT NULL REFERENCES meetings ON DELETE CASCADE,
+                number INTEGER NOT NULL,
+                person_id INTEGER NULL REFERENCES persons ON DELETE SET NULL,
+                suggested_name TEXT NULL,
+                embedding BLOB NULL,
+                sample_count INTEGER NOT NULL DEFAULT 0,
+                UNIQUE (meeting_id, number))
+            """,
+            """
+            CREATE TABLE voiceprints (
+                id INTEGER PRIMARY KEY,
+                person_id INTEGER NOT NULL REFERENCES persons ON DELETE CASCADE,
+                meeting_speaker_id INTEGER NULL UNIQUE REFERENCES meeting_speakers ON DELETE SET NULL,
+                embedding BLOB NOT NULL,
+                created_at TEXT NOT NULL)
+            """,
+            """
+            CREATE TABLE meeting_participants (
+                id INTEGER PRIMARY KEY,
+                meeting_id INTEGER NOT NULL REFERENCES meetings ON DELETE CASCADE,
+                name TEXT NOT NULL COLLATE NOCASE,
+                UNIQUE (meeting_id, name))
+            """,
+            "ALTER TABLE segments ADD COLUMN speaker_id INTEGER NULL REFERENCES meeting_speakers ON DELETE SET NULL",
+        ],
     ];
 }

@@ -23,6 +23,10 @@ internal sealed class CountingSettings(ISettingsStore inner) : ISettingsStore
 
     public bool RecordMicrophone { get => inner.RecordMicrophone; set => inner.RecordMicrophone = value; }
 
+    public bool VoiceRecognition { get => inner.VoiceRecognition; set => inner.VoiceRecognition = value; }
+
+    public bool MeetingDetection { get => inner.MeetingDetection; set => inner.MeetingDetection = value; }
+
     public string Hotkey { get => inner.Hotkey; set => inner.Hotkey = value; }
 
     public bool StartWithWindows { get => inner.StartWithWindows; set => inner.StartWithWindows = value; }

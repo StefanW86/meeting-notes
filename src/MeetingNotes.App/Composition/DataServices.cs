@@ -10,6 +10,9 @@ public static class DataServices
         .AddSingleton(sp => new Database(sp.GetRequiredService<AppEnvironment>().ProfileFolder))
         .AddSingleton<IMeetingRepository, MeetingRepository>()
         .AddSingleton<ISegmentRepository, SegmentRepository>()
+        .AddSingleton<IPersonRepository, PersonRepository>()
+        .AddSingleton<ISpeakerRepository, SpeakerRepository>()
+        .AddSingleton<IParticipantRepository, ParticipantRepository>()
         .AddSingleton<ISearchService, SearchService>()
         .AddSingleton<ISettingsStore, SettingsStore>();
 }

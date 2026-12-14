@@ -74,4 +74,19 @@ public sealed class SettingsStoreTests : DataTestBase
 
         Assert.AreEqual("Kurz bitte", settings.SummaryPrompt);
     }
+
+    [TestMethod]
+    public void VoiceRecognitionAndMeetingDetectionDefaultToTrueAndKeepStoredValue()
+    {
+        var settings = Settings;
+        Assert.IsTrue(settings.VoiceRecognition);
+        Assert.IsTrue(settings.MeetingDetection);
+
+        settings.VoiceRecognition = false;
+        settings.MeetingDetection = false;
+
+        var reopened = new SettingsStore(new Database(ProfileFolder));
+        Assert.IsFalse(reopened.VoiceRecognition);
+        Assert.IsFalse(reopened.MeetingDetection);
+    }
 }

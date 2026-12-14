@@ -9,6 +9,9 @@
     <PackageReference Include="Microsoft.ML.OnnxRuntime" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="MeetingNotes.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <EmbeddedResource Include="Segmentation\Models\silero_vad.onnx" LogicalName="silero_vad.onnx" />
   </ItemGroup>
 </Project>

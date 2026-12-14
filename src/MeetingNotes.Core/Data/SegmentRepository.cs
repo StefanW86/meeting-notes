@@ -5,7 +5,7 @@ namespace MeetingNotes.Core.Data;
 
 public sealed class SegmentRepository(Database database) : ISegmentRepository
 {
-    private const string Columns = "id, meeting_id, track, start_ms, end_ms, text";
+    private const string Columns = "id, meeting_id, track, start_ms, end_ms, text, speaker_id";
 
     public void Replace(long meetingId, IEnumerable<Segment> segments)
     {
@@ -19,21 +19,50 @@ public sealed class SegmentRepository(Database database) : ISegmentRepository
         }
 
         SearchIndex.RemoveSegments(connection, meetingId);
+        Insert(connection, meetingId, segments);
+
+        transaction.Commit();
+    }
+
+    public IReadOnlyList<Segment> Add(long meetingId, IEnumerable<Segment> segments)
+    {
+        using var connection = database.Open();
+        using var transaction = connection.BeginTransaction();
+        var added = Insert(connection, meetingId, segments);
+        transaction.Commit();
+        return added;
+    }
+
+    public void SetSpeaker(long segmentId, long? speakerId)
+    {
+        using var connection = database.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "UPDATE segments SET speaker_id = $speaker WHERE id = $id";
+        command.Parameters.AddWithValue("$id", segmentId);
+        command.Parameters.AddWithValue("$speaker", (object?)speakerId ?? DBNull.Value);
+        command.ExecuteNonQuery();
+    }
+
+    private static List<Segment> Insert(SqliteConnection connection, long meetingId, IEnumerable<Segment> segments)
+    {
+        var inserted = new List<Segment>();
         foreach (var segment in segments)
         {
             using var insert = connection.CreateCommand();
             insert.CommandText =
-                "INSERT INTO segments (meeting_id, track, start_ms, end_ms, text) VALUES ($meeting, $track, $start, $end, $text) RETURNING id";
+                "INSERT INTO segments (meeting_id, track, start_ms, end_ms, text, speaker_id) VALUES ($meeting, $track, $start, $end, $text, $speaker) RETURNING id";
             insert.Parameters.AddWithValue("$meeting", meetingId);
             insert.Parameters.AddWithValue("$track", segment.Track.ToString());
             insert.Parameters.AddWithValue("$start", segment.StartMs);
             insert.Parameters.AddWithValue("$end", segment.EndMs);
             insert.Parameters.AddWithValue("$text", (object?)segment.Text ?? DBNull.Value);
+            insert.Parameters.AddWithValue("$speaker", (object?)segment.SpeakerId ?? DBNull.Value);
             var id = (long)insert.ExecuteScalar()!;
             SearchIndex.SetSegment(connection, meetingId, id, segment.Text);
+            inserted.Add(segment with { Id = id, MeetingId = meetingId });
         }
 
-        transaction.Commit();
+        return inserted;
     }
 
     public void SetText(long segmentId, string? text) => SetTexts([(segmentId, text)]);
@@ -85,7 +114,8 @@ public sealed class SegmentRepository(Database database) : ISegmentRepository
                 Enum.Parse<Track>(reader.GetString(2)),
                 reader.GetInt32(3),
                 reader.GetInt32(4),
-                reader.IsDBNull(5) ? null : reader.GetString(5)));
+                reader.IsDBNull(5) ? null : reader.GetString(5),
+                reader.IsDBNull(6) ? null : reader.GetInt64(6)));
         }
 
         return segments;

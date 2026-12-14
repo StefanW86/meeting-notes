@@ -22,6 +22,18 @@ public sealed class SettingsStore(Database database) : ISettingsStore
         set => Write(nameof(RecordMicrophone), value.ToString());
     }
 
+    public bool VoiceRecognition
+    {
+        get => Read(nameof(VoiceRecognition)) is { } text ? bool.Parse(text) : SettingsDefaults.VoiceRecognition;
+        set => Write(nameof(VoiceRecognition), value.ToString());
+    }
+
+    public bool MeetingDetection
+    {
+        get => Read(nameof(MeetingDetection)) is { } text ? bool.Parse(text) : SettingsDefaults.MeetingDetection;
+        set => Write(nameof(MeetingDetection), value.ToString());
+    }
+
     public string Hotkey
     {
         get => Read(nameof(Hotkey)) ?? SettingsDefaults.Hotkey;

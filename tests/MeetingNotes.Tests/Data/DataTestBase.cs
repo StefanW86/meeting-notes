@@ -17,6 +17,12 @@ public abstract class DataTestBase
 
     protected SegmentRepository Segments { get; private set; } = null!;
 
+    protected PersonRepository Persons { get; private set; } = null!;
+
+    protected SpeakerRepository Speakers { get; private set; } = null!;
+
+    protected ParticipantRepository Participants { get; private set; } = null!;
+
     protected SearchService Search { get; private set; } = null!;
 
     protected string ProfileFolder => _profile.Folder;
@@ -28,6 +34,9 @@ public abstract class DataTestBase
         Db = new Database(_profile.Folder);
         Meetings = new MeetingRepository(Db);
         Segments = new SegmentRepository(Db);
+        Persons = new PersonRepository(Db, TimeProvider.System);
+        Speakers = new SpeakerRepository(Db, TimeProvider.System);
+        Participants = new ParticipantRepository(Db);
         Search = new SearchService(Db);
     }
 
@@ -46,5 +55,13 @@ public abstract class DataTestBase
         var id = Meetings.Create(title, startedAt);
         Segments.Replace(id, segments);
         return id;
+    }
+
+    protected long Count(string sql)
+    {
+        using var connection = Db.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = sql;
+        return (long)command.ExecuteScalar()!;
     }
 }
