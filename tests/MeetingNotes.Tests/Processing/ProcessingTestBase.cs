@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using MeetingNotes.Core.Abstractions;
 using MeetingNotes.Core.Data;
+using MeetingNotes.Core.Live;
 using MeetingNotes.Core.Model;
 using MeetingNotes.Core.OpenAi;
 using MeetingNotes.Core.Processing;
@@ -79,12 +80,17 @@ public abstract class ProcessingTestBase
     protected async Task<ProcessingQueue> StartQueueAsync(IApiKeyStore? apiKeys = null, IMeetingRepository? queueMeetings = null, long? recordingMeetingId = null)
     {
         apiKeys ??= ApiKeys;
-        var processor = new MeetingProcessor(
-            Meetings, Segments, Segmenter, new OpenAiClient(Stub.BaseUrl, apiKeys, timeout: null), Settings, Compressor, Time, Profile.Folder);
+        var processor = CreateProcessor(Segmenter, apiKeys);
         var queue = new ProcessingQueue(processor, queueMeetings ?? Meetings, apiKeys, Time, Profile.Folder, () => recordingMeetingId);
         _queues.Add(queue);
         await queue.StartAsync();
         return queue;
+    }
+
+    protected MeetingProcessor CreateProcessor(ISegmenter segmenter, IApiKeyStore? apiKeys = null)
+    {
+        var openAi = new OpenAiClient(Stub.BaseUrl, apiKeys ?? ApiKeys, timeout: null);
+        return new MeetingProcessor(Meetings, Segments, new MeetingTranscriber(Segments, segmenter, openAi, Profile.Folder), openAi, Settings, Compressor, Time, Profile.Folder);
     }
 
     /// <summary>A queued meeting with 10 s WAVs on both tracks; the segmenter returns <paramref name="ranges"/> for it.</summary>

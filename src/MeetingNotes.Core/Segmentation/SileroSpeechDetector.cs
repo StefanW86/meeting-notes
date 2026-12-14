@@ -12,7 +12,7 @@ public sealed class SileroSpeechDetector : ISpeechDetector
     private static readonly string[] InputNames = ["input", "state", "sr"];
     private static readonly string[] OutputNames = ["output", "stateN"];
 
-    public IReadOnlyList<SpeechRange> Detect(string wavPath) =>
+    public IReadOnlyList<SpeechRange> Detect(string wavPath, long fromMs) =>
         SpeechRangeBuilder.Build(Probabilities(wavPath), PcmWav.LengthMs(wavPath));
 
     private static IEnumerable<float> Probabilities(string wavPath)

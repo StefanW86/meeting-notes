@@ -1,6 +1,7 @@
 using MeetingNotes.Core;
 using MeetingNotes.Core.Abstractions;
 using MeetingNotes.Core.Data;
+using MeetingNotes.Core.Live;
 using MeetingNotes.Core.OpenAi;
 using MeetingNotes.Core.Processing;
 using MeetingNotes.Core.Recording;
@@ -14,10 +15,15 @@ public static class ProcessingServices
 {
     public static IServiceCollection AddProcessingServices(this IServiceCollection services) => services
         .AddSingleton<IAudioCompressor, AacAudioCompressor>()
+        .AddSingleton(sp => new MeetingTranscriber(
+            sp.GetRequiredService<ISegmentRepository>(),
+            sp.GetRequiredService<ISegmenter>(),
+            sp.GetRequiredService<IOpenAiClient>(),
+            sp.GetRequiredService<AppEnvironment>().ProfileFolder))
         .AddSingleton(sp => new MeetingProcessor(
             sp.GetRequiredService<IMeetingRepository>(),
             sp.GetRequiredService<ISegmentRepository>(),
-            sp.GetRequiredService<ISegmenter>(),
+            sp.GetRequiredService<MeetingTranscriber>(),
             sp.GetRequiredService<IOpenAiClient>(),
             sp.GetRequiredService<ISettingsStore>(),
             sp.GetRequiredService<IAudioCompressor>(),

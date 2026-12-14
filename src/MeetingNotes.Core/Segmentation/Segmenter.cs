@@ -10,18 +10,18 @@ public sealed class Segmenter(ISpeechDetector detector) : ISegmenter
     private const long PaddingMs = 200;
     private const long MaxSegmentMs = 120_000;
 
-    public IReadOnlyList<SegmentRange> Segment(string mePath, string othersPath)
+    public IReadOnlyList<SegmentRange> Segment(string mePath, long meFromMs, string othersPath, long othersFromMs, bool final)
     {
         var (me, meLengthMs) = Read(mePath);
         var (others, othersLengthMs) = Read(othersPath);
-        return FromSpeech(me, meLengthMs, others, othersLengthMs);
+        return FromSpeech(new(me, 0, meLengthMs), new(others, 0, othersLengthMs), final);
     }
 
     /// <summary>Applies the segment rules to the speech of each track and orders the segments by start, <see cref="Track.Me"/> first.</summary>
-    public static IReadOnlyList<SegmentRange> FromSpeech(IReadOnlyList<SpeechRange> me, long meLengthMs, IReadOnlyList<SpeechRange> others, long othersLengthMs) =>
+    public static IReadOnlyList<SegmentRange> FromSpeech(TrackSpeech me, TrackSpeech others, bool final) =>
     [
-        .. TrackSegments(Track.Me, me, meLengthMs)
-            .Concat(TrackSegments(Track.Others, others, othersLengthMs))
+        .. TrackSegments(Track.Me, me.Speech, me.LengthMs)
+            .Concat(TrackSegments(Track.Others, others.Speech, others.LengthMs))
             .OrderBy(segment => segment.StartMs)
             .ThenBy(segment => segment.Track),
     ];
@@ -31,7 +31,7 @@ public sealed class Segmenter(ISpeechDetector detector) : ISegmenter
     {
         try
         {
-            return (detector.Detect(path), PcmWav.LengthMs(path));
+            return (detector.Detect(path, 0), PcmWav.LengthMs(path));
         }
         catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException or InvalidDataException or EndOfStreamException)
         {

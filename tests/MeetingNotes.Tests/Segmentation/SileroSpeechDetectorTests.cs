@@ -16,7 +16,7 @@ public sealed class SileroSpeechDetectorTests
         var path = Path.Combine(profile.Folder, "silence.wav");
         TestAudio.WriteWav(path, (0, 5));
 
-        Assert.IsEmpty(new SileroSpeechDetector().Detect(path));
+        Assert.IsEmpty(new SileroSpeechDetector().Detect(path, 0));
     }
 
     [TestMethod]
@@ -26,17 +26,37 @@ public sealed class SileroSpeechDetectorTests
         var path = Path.Combine(profile.Folder, "noise.wav");
         TestAudio.WriteNoiseWav(path, seconds: 5, peak: 0.05);
 
-        Assert.IsEmpty(new SileroSpeechDetector().Detect(path));
+        Assert.IsEmpty(new SileroSpeechDetector().Detect(path, 0));
     }
 
     [TestMethod]
     public void GermanSpeechGivesTwoRangesAtTheSentences()
     {
-        var ranges = new SileroSpeechDetector().Detect(SpeechSample);
+        var ranges = new SileroSpeechDetector().Detect(SpeechSample, 0);
 
         Assert.HasCount(2, ranges);
         Assert.AreEqual(1000, ranges[0].StartMs, 300);
         Assert.AreEqual(6000, ranges[1].StartMs, 300);
+    }
+
+    [TestMethod]
+    public void DetectionFromAStartPointFindsOnlyTheLaterSpeech()
+    {
+        var ranges = new SileroSpeechDetector().Detect(SpeechSample, 4200);
+
+        Assert.HasCount(1, ranges);
+        Assert.AreEqual(6000, ranges[0].StartMs, 300);
+    }
+
+    [TestMethod]
+    public void DetectionReadsAFileTheRecorderStillWrites()
+    {
+        using var profile = TestProfile.Create();
+        var path = Path.Combine(profile.Folder, "me.wav");
+        File.Copy(SpeechSample, path);
+        using var recorder = new FileStream(path, FileMode.Open, FileAccess.Write, FileShare.Read);
+
+        Assert.HasCount(2, new SileroSpeechDetector().Detect(path, 0));
     }
 
     [TestMethod]
@@ -47,7 +67,7 @@ public sealed class SileroSpeechDetectorTests
         TestAudio.WriteWav(others, (0, 9));
         ISegmenter segmenter = new Segmenter(new SileroSpeechDetector());
 
-        var segments = segmenter.Segment(SpeechSample, others);
+        var segments = segmenter.Segment(SpeechSample, 0, others, 0, final: true);
 
         Assert.HasCount(2, segments);
         Assert.IsTrue(segments.All(s => s.Track == Track.Me));
@@ -59,7 +79,7 @@ public sealed class SileroSpeechDetectorTests
         using var profile = TestProfile.Create();
         ISegmenter segmenter = new Segmenter(new SileroSpeechDetector());
 
-        var segments = segmenter.Segment(SpeechSample, Path.Combine(profile.Folder, "others.wav"));
+        var segments = segmenter.Segment(SpeechSample, 0, Path.Combine(profile.Folder, "others.wav"), 0, final: true);
 
         Assert.HasCount(2, segments);
         Assert.IsTrue(segments.All(s => s.Track == Track.Me));
@@ -73,7 +93,7 @@ public sealed class SileroSpeechDetectorTests
         File.WriteAllBytes(others, [1, 2, 3]);
         ISegmenter segmenter = new Segmenter(new SileroSpeechDetector());
 
-        var segments = segmenter.Segment(others, SpeechSample);
+        var segments = segmenter.Segment(others, 0, SpeechSample, 0, final: true);
 
         Assert.HasCount(2, segments);
         Assert.IsTrue(segments.All(s => s.Track == Track.Others));
