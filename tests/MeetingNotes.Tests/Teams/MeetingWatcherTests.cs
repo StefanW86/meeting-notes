@@ -19,6 +19,19 @@ public sealed class MeetingWatcherTests : MeetingWatcherTestBase
     }
 
     [TestMethod]
+    public void AnnouncementGoesWhenTheMeetingEndsWithoutRecording()
+    {
+        Watcher.Start();
+        Teams.InMeeting = true;
+        Wait(2);
+
+        Teams.InMeeting = false;
+        Wait(2);
+
+        CollectionAssert.AreEqual(new[] { "ShowMeetingStarted", "Clear" }, Notifications.Calls.ToArray());
+    }
+
+    [TestMethod]
     public void MeetingRunningAtStartIsAnnounced()
     {
         Teams.InMeeting = true;
