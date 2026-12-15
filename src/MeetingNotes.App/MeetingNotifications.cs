@@ -18,21 +18,21 @@ public sealed class MeetingNotifications : IMeetingNotifications
     public MeetingNotifications(IStrings strings)
     {
         _strings = strings;
-        // Unpackaged, buttons only report back when this is subscribed before registering.
-        AppNotificationManager.Default.NotificationInvoked += (_, args) =>
-        {
-            switch (args.Arguments.TryGetValue(Action, out var action) ? action : null)
-            {
-                case StartAction:
-                    StartRequested?.Invoke(this, EventArgs.Empty);
-                    break;
-                case ContinueAction:
-                    ContinueRequested?.Invoke(this, EventArgs.Empty);
-                    break;
-            }
-        };
         try
         {
+            // Unpackaged, buttons only report back when this is subscribed before registering.
+            AppNotificationManager.Default.NotificationInvoked += (_, args) =>
+            {
+                switch (args.Arguments.TryGetValue(Action, out var action) ? action : null)
+                {
+                    case StartAction:
+                        StartRequested?.Invoke(this, EventArgs.Empty);
+                        break;
+                    case ContinueAction:
+                        ContinueRequested?.Invoke(this, EventArgs.Empty);
+                        break;
+                }
+            };
             AppNotificationManager.Default.Register();
         }
         catch (Exception)
