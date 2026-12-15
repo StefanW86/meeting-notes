@@ -4,7 +4,6 @@ using MeetingNotes.Core.Teams;
 using MeetingNotes.Platform;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
-using Microsoft.Windows.AppNotifications;
 using Microsoft.Windows.AppNotifications.Builder;
 
 namespace MeetingNotes.App;
@@ -28,7 +27,7 @@ public sealed class WindowShell(Func<MainWindow> window, Func<TrayIcon> trayIcon
 
     public void ShowTrayNotice()
     {
-        AppNotificationManager.Default.Show(new AppNotificationBuilder().AddText(strings.Get("TrayNotice")).BuildNotification());
+        MeetingNotifications.Show(new AppNotificationBuilder().AddText(strings.Get("TrayNotice")).BuildNotification());
     }
 
     public void Exit()

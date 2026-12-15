@@ -18,20 +18,27 @@ public sealed class MeetingNotifications : IMeetingNotifications
     public MeetingNotifications(IStrings strings)
     {
         _strings = strings;
-        // Unpackaged, buttons only report back when this is subscribed before registering.
-        AppNotificationManager.Default.NotificationInvoked += (_, args) =>
+        try
         {
-            switch (args.Arguments.TryGetValue(Action, out var action) ? action : null)
+            // Unpackaged, buttons only report back when this is subscribed before registering.
+            AppNotificationManager.Default.NotificationInvoked += (_, args) =>
             {
-                case StartAction:
-                    StartRequested?.Invoke(this, EventArgs.Empty);
-                    break;
-                case ContinueAction:
-                    ContinueRequested?.Invoke(this, EventArgs.Empty);
-                    break;
-            }
-        };
-        AppNotificationManager.Default.Register();
+                switch (args.Arguments.TryGetValue(Action, out var action) ? action : null)
+                {
+                    case StartAction:
+                        StartRequested?.Invoke(this, EventArgs.Empty);
+                        break;
+                    case ContinueAction:
+                        ContinueRequested?.Invoke(this, EventArgs.Empty);
+                        break;
+                }
+            };
+            AppNotificationManager.Default.Register();
+        }
+        catch (Exception)
+        {
+            // Without notifications the app still works; a failure here must not keep it from starting.
+        }
     }
 
     public event EventHandler? StartRequested;
@@ -65,6 +72,19 @@ public sealed class MeetingNotifications : IMeetingNotifications
             .AddButton(new AppNotificationButton(button).AddArgument(Action, action))
             .SetTag(Tag)
             .BuildNotification();
-        AppNotificationManager.Default.Show(notification);
+        Show(notification);
+    }
+
+    /// <summary>Shows a notification; does nothing when Windows refuses it, e.g. after a failed registration.</summary>
+    public static void Show(AppNotification notification)
+    {
+        try
+        {
+            AppNotificationManager.Default.Show(notification);
+        }
+        catch (Exception)
+        {
+            // A missing notification is no reason to end the app.
+        }
     }
 }

@@ -67,6 +67,24 @@ public sealed class StorePackageTests
         Assert.AreEqual("false", (string?)task.Attribute("Enabled"));
     }
 
+    // Packaged, registering for notifications fails at start without a COM server for the toast activator.
+    [TestMethod]
+    public void Manifest_declares_the_com_server_that_notifications_need_in_a_package()
+    {
+        var manifest = Manifest();
+        var activator = Descendants(manifest, "ToastNotificationActivation").Single();
+        var server = Descendants(manifest, "ExeServer").Single();
+
+        Assert.AreEqual("windows.toastNotificationActivation", (string?)activator.Parent!.Attribute("Category"));
+        Assert.AreEqual("windows.comServer", (string?)server.Parent!.Parent!.Attribute("Category"));
+        Assert.AreEqual("MeetingNotes.App.exe", (string?)server.Attribute("Executable"));
+        Assert.AreEqual("----AppNotificationActivated:", (string?)server.Attribute("Arguments"));
+        var classId = (string?)Descendants(server, "Class").Single().Attribute("Id");
+        Assert.IsTrue(Guid.TryParse(classId, out _), "Class id must be a GUID.");
+        Assert.AreEqual(classId, (string?)activator.Attribute("ToastActivatorCLSID"));
+        CollectionAssert.IsSubsetOf(new[] { "com", "desktop" }, ((string)manifest.Attribute("IgnorableNamespaces")!).Split(' '));
+    }
+
     [TestMethod]
     public void Privacy_statement_names_every_data_kind_location_and_transfer()
     {
