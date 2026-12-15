@@ -179,10 +179,14 @@ public sealed class RecordingTests
         Assert.IsNotNull(scroller, "No scrolling area holds the cards.");
         Assert.IsGreaterThanOrEqualTo(600, scroller.BoundingRectangle.Height, "The cards scroll in a small area of their own.");
         app.Element("ParticipantNameBox").Patterns.ScrollItem.Pattern.ScrollIntoView();
-        Assert.IsTrue(app.Window.BoundingRectangle.Contains(app.Element("ParticipantNameBox").BoundingRectangle));
+        Assert.IsTrue(InsideWindow(app, "ParticipantNameBox"));
         app.Element("LiveTranscriptEmpty").Patterns.ScrollItem.Pattern.ScrollIntoView();
-        Assert.IsTrue(app.Window.BoundingRectangle.Contains(app.Element("LiveTranscriptEmpty").BoundingRectangle));
+        Assert.IsTrue(InsideWindow(app, "LiveTranscriptEmpty"));
     }
+
+    // Scrolling into view is animated, so the place is only right a moment later.
+    private static bool InsideWindow(AppDriver app, string automationId) => FlaUI.Core.Tools.Retry.WhileFalse(
+        () => app.Window.BoundingRectangle.Contains(app.Element(automationId).BoundingRectangle), TimeSpan.FromSeconds(5)).Success;
 
     private static AutomationElement? ScrollableAncestor(AutomationElement element)
     {
