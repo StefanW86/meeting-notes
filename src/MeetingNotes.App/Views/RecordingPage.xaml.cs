@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Navigation;
 
 namespace MeetingNotes.App.Views;
 
@@ -14,6 +15,8 @@ public sealed partial class RecordingPage : Page
     public RecordingPage()
     {
         ViewModel = App.Services.GetRequiredService<RecordingViewModel>();
+        // One page for the one view model: a page per navigation would leave the old ones subscribed to its live lines.
+        NavigationCacheMode = NavigationCacheMode.Required;
         InitializeComponent();
         LiveScroller.ViewChanged += (_, e) =>
         {
