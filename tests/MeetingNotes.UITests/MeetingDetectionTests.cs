@@ -60,7 +60,7 @@ public sealed class MeetingDetectionTests
         StartRecordingInMeetingThatEnds(app, profile);
 
         Assert.IsTrue(
-            Retry.WhileNull(() => app.Window.FindFirstDescendant(cf => cf.ByAutomationId("MeetingTitle")), TimeSpan.FromSeconds(40), TimeSpan.FromMilliseconds(500)).Success,
+            Retry.WhileNull(() => app.Window.FindFirstDescendant(cf => cf.ByAutomationId("MeetingTitle")), TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(500)).Success,
             "The saved meeting did not open.");
         Assert.IsNotNull(app.Window.FindFirstDescendant(cf => cf.ByAutomationId("StartRecordingButton")));
         Assert.ContainsSingle(UiActions.Meetings(profile));

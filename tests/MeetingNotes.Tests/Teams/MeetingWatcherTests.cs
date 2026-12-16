@@ -116,29 +116,19 @@ public sealed class MeetingWatcherTests : MeetingWatcherTestBase
     }
 
     [TestMethod]
-    public async Task EndedMeetingStopsTheRecordingAfterThirtySeconds()
+    public async Task EndedMeetingStopsTheRecordingAtOnce()
     {
         Watcher.Start();
         await Service.StartAsync();
         Teams.InMeeting = true;
         Wait(2);
+        Notifications.Calls.Clear();
 
         Teams.InMeeting = false;
         Wait(2);
 
-        CollectionAssert.Contains(Notifications.Calls, "ShowStopCountdown(30)");
-        Assert.IsTrue(Watcher.IsStopPending);
-        Assert.AreEqual(TimeSpan.FromSeconds(30), Watcher.StopRemaining);
-
-        Wait(28);
-        Assert.IsTrue(Service.IsRecording);
-        Assert.AreEqual(TimeSpan.FromSeconds(2), Watcher.StopRemaining);
-
-        Notifications.Calls.Clear();
-        Wait(2);
         Assert.IsFalse(Service.IsRecording);
-        Assert.IsFalse(Watcher.IsStopPending);
-        CollectionAssert.Contains(Notifications.Calls, "Clear");
+        Assert.IsEmpty(Notifications.Calls);
         Assert.AreEqual(NavigationTarget.Meeting, Navigation.Visited.Last().Target);
     }
 
