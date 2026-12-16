@@ -59,6 +59,37 @@ public sealed class RecordingTests
     }
 
     [TestMethod]
+    public void SecondRecordingStartsWithAnEmptyLiveTranscript()
+    {
+        const string Sentence = "Guten Tag zusammen.";
+        using var profile = TestProfile.Create();
+        profile.StoreStubKey();
+        using var audio = TestProfile.Create();
+        using var stub = new OpenAiStub();
+        TestAudio.WriteWav(Path.Combine(audio.Folder, "me.wav"), (0, 30));
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Assets", "sprache-de.wav"), Path.Combine(audio.Folder, "others.wav"));
+        stub.Enqueue(Transcriptions, 200, JsonSerializer.Serialize(new { text = Sentence }));
+        stub.Enqueue(Transcriptions, 200, JsonSerializer.Serialize(new { text = "Bis gleich." }));
+        using var app = AppDriver.Launch(profile, new Dictionary<string, string>
+        {
+            ["MEETINGNOTES_AUDIO_FILES"] = audio.Folder,
+            ["MEETINGNOTES_TARGET_PROCESS"] = Process.GetCurrentProcess().ProcessName,
+            ["MEETINGNOTES_OPENAI_BASEURL"] = stub.BaseUrl,
+        });
+        app.Element("StartRecordingButton").Click();
+        Assert.IsNotNull(FlaUI.Core.Tools.Retry.WhileNull(() => app.Element("LiveTranscript").FindFirstDescendant(cf => cf.ByName(Sentence)), TimeSpan.FromSeconds(20)).Result);
+        app.Element("StopRecordingButton").Click();
+        app.Element("MeetingTitle");
+
+        app.Element("StartRecordingButton").Click();
+
+        app.Element("LiveTranscriptEmpty");
+        app.Element("StopRecordingButton").Click();
+        app.Element("MeetingTitle");
+        Assert.HasCount(2, UiActions.Meetings(profile));
+    }
+
+    [TestMethod]
     public void MissingTeamsShowsDialogAndCancelRecordsNothing()
     {
         using var profile = TestProfile.Create();
