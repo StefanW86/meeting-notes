@@ -1,3 +1,4 @@
+using System.Collections.Specialized;
 using MeetingNotes.Core.Data;
 using MeetingNotes.Core.Live;
 using MeetingNotes.Core.Model;
@@ -214,6 +215,27 @@ public sealed class RecordingViewModelTests : MeetingWatcherTestBase
 
         Assert.IsEmpty(viewModel.Lines);
         Assert.IsNull(viewModel.LivePausedText);
+    }
+
+    [TestMethod]
+    public async Task NextRecordingEmptiesTheLiveLinesWithoutResettingTheList()
+    {
+        await Service.StartAsync();
+        var id = Service.Current!.MeetingId;
+        var audio = new MeetingAudio(ProfileFolder, id);
+        TestAudio.WriteWav(audio.Wav(Track.Me), (0, 10));
+        TestAudio.WriteWav(audio.Wav(Track.Others), (0, 10));
+        Segments.Add(id, [new Segment(0, id, Track.Me, 1000, 2000, "Guten Morgen"), new Segment(0, id, Track.Others, 5000, 6000, null)]);
+        Time.Advance(TimeSpan.FromSeconds(2));
+        await WaitForAsync(() => viewModel.Lines.Count == 2);
+        await Service.StopAsync();
+        List<NotifyCollectionChangedAction> changes = [];
+        viewModel.Lines.CollectionChanged += (_, e) => changes.Add(e.Action);
+
+        await Service.StartAsync();
+
+        Assert.IsEmpty(viewModel.Lines);
+        CollectionAssert.AreEqual(new[] { NotifyCollectionChangedAction.Remove, NotifyCollectionChangedAction.Remove }, changes);
     }
 
     [TestMethod]
