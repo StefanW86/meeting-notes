@@ -28,7 +28,7 @@ public sealed class TrayViewModelTests : RecordingServiceTestBase
         var dispatcher = new InlineDispatcher();
         var list = new MeetingListViewModel(Meetings, new FakeQueue(), ResxStrings.Instance, Time, dispatcher, navigation);
         var sidebar = new SidebarRecordingViewModel(Service, dialogs, navigation, list, hotkeys, shell, dispatcher);
-        var lifetime = new AppLifetime(Settings, Service, dialogs, shell);
+        var lifetime = new AppLifetime(Settings, Service, dialogs, shell, Db);
         return new TrayViewModel(Service, sidebar, lifetime, hotkeys, Settings, clipboard, navigation, shell, ResxStrings.Instance, dispatcher);
     }
 
