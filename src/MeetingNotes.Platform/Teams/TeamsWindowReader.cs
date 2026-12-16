@@ -11,9 +11,10 @@ namespace MeetingNotes.Platform.Teams;
 /// Check with the Live test TeamsWindowProbe, then adjust only the selectors below.
 /// Basis: the new Teams is a WebView2 page, so Chromium maps HTML roles and aria-labels to UI Automation:
 /// role="list"/"tree" to List/Tree, role="listitem"/"treeitem" to ListItem/TreeItem, aria-label to Name.
-/// Per item, Teams is assumed to put the display name first and comma-separated additions after it
-/// ("Name, Organisator, stummgeschaltet", "Name (Gast)"). Names of lists and the speaking marker are guesses.
-/// Verified: nothing yet (date and Teams version to be entered after the Live check).
+/// Per item, Teams puts the display name first and comma-separated states after it; group headers count their members.
+/// Seen 2026-12-16 in the German roster: "Name, Stummschaltung aufgehoben", "Name, Außer Haus, Angenommen",
+/// "Name - Firma Ungeprüft, Stummschaltung aufgehoben", "In dieser Besprechung, 4 insgesamt Alle stummschalten".
+/// The tile list name and the speaking marker are still guesses.
 /// </remarks>
 internal static partial class TeamsWindowReader
 {
@@ -24,12 +25,10 @@ internal static partial class TeamsWindowReader
     private static readonly Regex Roster = new("Teilnehmer|Participants|People|Personen", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex Tiles = new("Galerie|Gallery|Kacheln|Tiles", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
-    // Comma-separated additions after the name; only these, as whole words, are cut off, so a comma in the name itself stays.
-    private const string SpeakingPattern = "spricht|speaking|is speaking";
-    private static readonly Regex Speaking = new($@"^({SpeakingPattern})\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-    private static readonly Regex Addition = new(
-        $@"^({SpeakingPattern}|organisator|organizer|präsentator|presenter|referent|gast|guest|extern|external|stumm|stummgeschaltet|muted|unmuted)\b",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    // The states after the name change with every Teams version, so the name is all before the first comma; a name
+    // in the form "Nachname, Vorname" keeps only the last name.
+    private static readonly Regex Speaking = new(@"^(spricht|speaking|is speaking)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex GroupHeader = new(@",\s*\d+\s+(insgesamt|total)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     public static TeamsMeetingSnapshot Read(IEnumerable<UiNode> windows)
     {
@@ -48,19 +47,16 @@ internal static partial class TeamsWindowReader
         .SelectMany(Descendants)
         .Where(node => ItemTypes.Contains(node.ControlType) && !node.Children.SelectMany(Descendants).Any(child => ItemTypes.Contains(child.ControlType)))
         .Select(node => node.Name)
+        .Where(name => !GroupHeader.IsMatch(name))
         .ToList();
 
     private static IEnumerable<UiNode> Descendants(UiNode node) => node.Children.SelectMany(Descendants).Prepend(node);
 
-    private static string NameOf(string label)
-    {
-        var parts = label.Split(',').Select(part => part.Trim()).ToList();
-        var name = parts.Take(1).Concat(parts.Skip(1).Where(part => !Addition.IsMatch(part)));
-        return TrailingGroups().Replace(string.Join(", ", name), string.Empty).Trim();
-    }
+    private static string NameOf(string label) => TrailingAdditions().Replace(label.Split(',')[0], string.Empty).Trim();
 
     private static bool IsSpeaking(string label) => label.Split(',').Skip(1).Any(part => Speaking.IsMatch(part.Trim()));
 
-    [GeneratedRegex(@"(\s*\([^)]*\))+\s*$")]
-    private static partial Regex TrailingGroups();
+    // "(Gast)", "(extern)" and the unverified mark of external accounts.
+    [GeneratedRegex(@"(\s*\([^)]*\)|\s+(ungeprüft|unverified))+\s*$", RegexOptions.IgnoreCase)]
+    private static partial Regex TrailingAdditions();
 }
