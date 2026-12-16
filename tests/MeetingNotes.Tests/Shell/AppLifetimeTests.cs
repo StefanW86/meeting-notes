@@ -130,6 +130,7 @@ public sealed class AppLifetimeTests : RecordingServiceTestBase
         Assert.AreEqual("Exit", Assert.ContainsSingle(shell.Calls));
         Assert.AreEqual(0, dialogs.ExitPrompts);
     }
+
     [TestMethod]
     public async Task ExitClosesTheDatabaseSoNoWriteAheadLogStays()
     {
