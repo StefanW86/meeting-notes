@@ -31,6 +31,9 @@ public sealed class Database
         return connection;
     }
 
+    /// <summary>Closes the pooled connections; the last one to close writes the WAL into the database file and deletes it.</summary>
+    public void Close() => SqliteConnection.ClearPool(new SqliteConnection(_connectionString));
+
     internal static string ToText(DateTimeOffset value) =>
         value.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture);
 

@@ -136,7 +136,6 @@ public sealed class AppLifetimeTests : RecordingServiceTestBase
         Settings.KeepRunningInTray = false;
         await Service.StartAsync();
         await Service.StopAsync();
-        Assert.IsTrue(File.Exists(Path.Combine(ProfileFolder, "meetingnotes.db-wal")));
 
         await lifetime.ExitAsync();
 
