@@ -49,7 +49,9 @@ public sealed partial class SpeakerPickerViewModel(
 
         Error = null;
         var personId = persons.FindByName(name)?.Id ?? persons.Create(name);
-        if (_speaker is not null)
+        // The first name goes to every section of the voice; a different name for a section of a named voice moves only
+        // that section, because voice recognition can put several people into one speaker.
+        if (_speaker is not null && (_speaker.PersonId is null || _speaker.PersonId == personId))
         {
             speakers.Assign(_speaker.Id, personId);
         }
