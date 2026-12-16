@@ -12,7 +12,7 @@ public sealed class AppLifetimeTests : RecordingServiceTestBase
     private AppLifetime lifetime = null!;
 
     [TestInitialize]
-    public void CreateLifetime() => lifetime = new AppLifetime(Settings, Service, dialogs, shell);
+    public void CreateLifetime() => lifetime = new AppLifetime(Settings, Service, dialogs, shell, Db);
 
     [TestMethod]
     public async Task CloseWithKeepRunningHidesTheWindowAndShowsTheNoticeOnce()
@@ -129,5 +129,18 @@ public sealed class AppLifetimeTests : RecordingServiceTestBase
 
         Assert.AreEqual("Exit", Assert.ContainsSingle(shell.Calls));
         Assert.AreEqual(0, dialogs.ExitPrompts);
+    }
+
+    [TestMethod]
+    public async Task ExitClosesTheDatabaseSoNoWriteAheadLogStays()
+    {
+        Settings.KeepRunningInTray = false;
+        await Service.StartAsync();
+        await Service.StopAsync();
+
+        await lifetime.ExitAsync();
+
+        Assert.IsFalse(File.Exists(Path.Combine(ProfileFolder, "meetingnotes.db-wal")));
+        Assert.ContainsSingle(Meetings.List());
     }
 }

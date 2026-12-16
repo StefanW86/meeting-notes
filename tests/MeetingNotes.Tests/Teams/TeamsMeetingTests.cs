@@ -53,6 +53,15 @@ public sealed class TeamsMeetingTests
     }
 
     [TestMethod]
+    public void AFailedReadOfTheAudioSessionsIsNotReportedAsNoMeeting()
+    {
+        // No meeting ends the recording at once; a failed read must leave the state as it is.
+        var meeting = new TeamsMeeting(new Locator(42), new Source(OneRoster), _ => throw new InvalidOperationException());
+
+        Assert.ThrowsExactly<InvalidOperationException>(() => meeting.Read(true));
+    }
+
+    [TestMethod]
     public void KeepsTheMeetingWithEmptyListWhenTheWindowLayerThrows()
     {
         var snapshot = Meeting(true, () => throw new InvalidOperationException()).Read(true);

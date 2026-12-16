@@ -5,7 +5,7 @@ using MeetingNotes.Core.Recording;
 namespace MeetingNotes.Core.Shell;
 
 /// <summary>What closing the window and exiting the app do.</summary>
-public sealed class AppLifetime(ISettingsStore settings, RecordingService recording, IDialogService dialogs, IAppShell shell)
+public sealed class AppLifetime(ISettingsStore settings, RecordingService recording, IDialogService dialogs, IAppShell shell, Database database)
 {
     private bool exiting;
 
@@ -64,6 +64,7 @@ public sealed class AppLifetime(ISettingsStore settings, RecordingService record
             }
         }
 
+        database.Close();
         shell.Exit();
     }
 }

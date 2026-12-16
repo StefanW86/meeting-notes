@@ -105,12 +105,6 @@
   <data name="LivePaused_Text" xml:space="preserve">
     <value>Live-Transkript pausiert: {0} Es wird nach dem Stopp nachgeholt.</value>
   </data>
-  <data name="StopCountdown_Text" xml:space="preserve">
-    <value>Meeting beendet. Die Aufnahme stoppt in {0} s.</value>
-  </data>
-  <data name="ContinueRecordingButton.Content" xml:space="preserve">
-    <value>Weiter aufnehmen</value>
-  </data>
   <data name="MeetingStartedNotice_Title" xml:space="preserve">
     <value>Teams-Meeting erkannt</value>
   </data>
@@ -119,15 +113,6 @@
   </data>
   <data name="MeetingStartedNotice_Button" xml:space="preserve">
     <value>Aufnahme starten</value>
-  </data>
-  <data name="StopCountdownNotice_Title" xml:space="preserve">
-    <value>Meeting beendet</value>
-  </data>
-  <data name="StopCountdownNotice_Text" xml:space="preserve">
-    <value>Die Aufnahme stoppt in {0} Sekunden.</value>
-  </data>
-  <data name="StopCountdownNotice_Button" xml:space="preserve">
-    <value>Weiter aufnehmen</value>
   </data>
   <data name="TeamsNotFoundDialog_Title" xml:space="preserve">
     <value>Teams wurde nicht gefunden</value>
@@ -547,7 +532,7 @@
     <value>Teams-Meetings erkennen</value>
   </data>
   <data name="MeetingDetectionCard.Description" xml:space="preserve">
-    <value>Zeigt beim Beginn eines Teams-Meetings einen Hinweis und stoppt die Aufnahme 30 Sekunden nach dem Ende. Aufgenommen wird nur nach deinem Klick.</value>
+    <value>Zeigt beim Beginn eines Teams-Meetings einen Hinweis und stoppt die Aufnahme, wenn es endet. Aufgenommen wird nur nach deinem Klick.</value>
   </data>
   <data name="MeetingDetectionSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Teams-Meetings erkennen</value>

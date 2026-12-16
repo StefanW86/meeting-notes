@@ -87,24 +87,23 @@ public sealed class TeamsWindowReaderTests
     }
 
     [TestMethod]
-    public void AdditionIsOnlyCutOffAsAWholeWord()
+    public void TakesTheNameBeforeTheFirstCommaAndSkipsGroupHeaders()
     {
-        var window = Window(Roster(Item("Schmidt, Gastón, stummgeschaltet"), Item("Meyer, Mutedine"), Item("Wolf, Gast (extern), spricht")));
+        var window = Window(Node("Tree", "Teilnehmer",
+            Node("TreeItem", "Andere Eingeladene, 1 insgesamt"),
+            Node("TreeItem", "Christian Unruh - BKKGS Ungeprüft, Stummschaltung aufgehoben"),
+            Node("TreeItem", "Giandomenico Cammarota, Stummschaltung aufgehoben, spricht"),
+            Node("TreeItem", "In dieser Besprechung, 4 insgesamt Alle stummschalten"),
+            Node("TreeItem", "Martin Sucker, Außer Haus, Angenommen"),
+            Node("TreeItem", "Ben Test (Gast)"),
+            Node("TreeItem", "Other invitees, 2 total"),
+            Node("TreeItem", "Carl Probe Unverified, Unmuted")));
 
         var snapshot = TeamsWindowReader.Read([window]);
 
-        CollectionAssert.AreEqual(new[] { "Schmidt, Gastón", "Meyer, Mutedine", "Wolf" }, snapshot.Participants.ToArray());
-        Assert.AreEqual("Wolf", snapshot.ActiveSpeaker);
-    }
-
-    [TestMethod]
-    public void KeepsACommaInsideTheNameAndStripsOnlyKnownAdditions()
-    {
-        var window = Window(Roster(Item("Beispiel, Anna, Gast, stummgeschaltet"), Item("Test, Ben, Organizer, speaking"), Item("Test, Carl")));
-
-        var snapshot = TeamsWindowReader.Read([window]);
-
-        CollectionAssert.AreEqual(new[] { "Beispiel, Anna", "Test, Ben", "Test, Carl" }, snapshot.Participants.ToArray());
-        Assert.AreEqual("Test, Ben", snapshot.ActiveSpeaker);
+        CollectionAssert.AreEqual(
+            new[] { "Christian Unruh - BKKGS", "Giandomenico Cammarota", "Martin Sucker", "Ben Test", "Carl Probe" },
+            snapshot.Participants.ToArray());
+        Assert.AreEqual("Giandomenico Cammarota", snapshot.ActiveSpeaker);
     }
 }

@@ -68,19 +68,34 @@ public sealed class SpeakerPickerViewModelTests : DataTestBase
     }
 
     [TestMethod]
-    public void ReassigningMovesTheVoiceprintAndUnassigningRemovesIt()
+    public void ANamedSpeakerKeepsItsNameWhenOneSectionGetsAnother()
     {
-        var meeting = MeetingWithSections(2);
-        var speaker = SpeakerSaying(meeting, VoiceA, 0, 1);
+        var meeting = MeetingWithSections(3);
+        var speaker = SpeakerSaying(meeting, VoiceA, 0, 1, 2);
         Speakers.Assign(speaker.Id, Persons.Create("Anna"));
-        var picker = Open(meeting, 0);
+        var picker = Open(meeting, 1);
         Assert.IsTrue(picker.CanUnassign);
 
         picker.Name = "Ben";
         picker.AssignCommand.Execute(null);
 
-        CollectionAssert.AreEqual(new[] { "Ben", "Ben" }, Names(meeting));
-        Assert.AreEqual(Persons.FindByName("Ben")!.Id, Persons.GetVoiceprints().Single().PersonId);
+        CollectionAssert.AreEqual(new[] { "Anna", "Ben", "Anna" }, Names(meeting));
+        Assert.AreEqual(Persons.FindByName("Anna")!.Id, Persons.GetVoiceprints().Single().PersonId);
+
+        var again = Open(meeting, 2);
+        again.Name = "Ben";
+        again.AssignCommand.Execute(null);
+
+        CollectionAssert.AreEqual(new[] { "Anna", "Ben", "Ben" }, Names(meeting));
+        Assert.HasCount(2, Speakers.GetByMeeting(meeting));
+    }
+
+    [TestMethod]
+    public void UnassigningRemovesTheNameOfAllSectionsAndTheVoiceprint()
+    {
+        var meeting = MeetingWithSections(2);
+        var speaker = SpeakerSaying(meeting, VoiceA, 0, 1);
+        Speakers.Assign(speaker.Id, Persons.Create("Anna"));
 
         Open(meeting, 0).UnassignCommand.Execute(null);
 

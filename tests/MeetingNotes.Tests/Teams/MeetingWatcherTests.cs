@@ -116,29 +116,19 @@ public sealed class MeetingWatcherTests : MeetingWatcherTestBase
     }
 
     [TestMethod]
-    public async Task EndedMeetingStopsTheRecordingAfterThirtySeconds()
+    public async Task EndedMeetingStopsTheRecordingAtOnce()
     {
         Watcher.Start();
         await Service.StartAsync();
         Teams.InMeeting = true;
         Wait(2);
+        Notifications.Calls.Clear();
 
         Teams.InMeeting = false;
         Wait(2);
 
-        CollectionAssert.Contains(Notifications.Calls, "ShowStopCountdown(30)");
-        Assert.IsTrue(Watcher.IsStopPending);
-        Assert.AreEqual(TimeSpan.FromSeconds(30), Watcher.StopRemaining);
-
-        Wait(28);
-        Assert.IsTrue(Service.IsRecording);
-        Assert.AreEqual(TimeSpan.FromSeconds(2), Watcher.StopRemaining);
-
-        Notifications.Calls.Clear();
-        Wait(2);
         Assert.IsFalse(Service.IsRecording);
-        Assert.IsFalse(Watcher.IsStopPending);
-        CollectionAssert.Contains(Notifications.Calls, "Clear");
+        Assert.IsEmpty(Notifications.Calls);
         Assert.AreEqual(NavigationTarget.Meeting, Navigation.Visited.Last().Target);
     }
 
@@ -151,103 +141,9 @@ public sealed class MeetingWatcherTests : MeetingWatcherTestBase
         Wait(2);
 
         Teams.InMeeting = false;
-        Wait(32);
+        Wait(2);
 
         Assert.IsFalse(Service.IsRecording);
-    }
-
-    [TestMethod]
-    public async Task ReturningMeetingEndsTheCountdownAndAnotherEndStartsANewOne()
-    {
-        Watcher.Start();
-        await Service.StartAsync();
-        Teams.InMeeting = true;
-        Wait(2);
-        Teams.InMeeting = false;
-        Wait(2);
-        Wait(10);
-
-        Teams.InMeeting = true;
-        Wait(2);
-        Assert.IsFalse(Watcher.IsStopPending);
-        Wait(60);
-        Assert.IsTrue(Service.IsRecording);
-
-        Notifications.Calls.Clear();
-        Teams.InMeeting = false;
-        Wait(2);
-        CollectionAssert.Contains(Notifications.Calls, "ShowStopCountdown(30)");
-        Wait(28);
-        Assert.IsTrue(Service.IsRecording);
-        Wait(2);
-        Assert.IsFalse(Service.IsRecording);
-        Assert.ContainsSingle(Meetings.List());
-    }
-
-    [TestMethod]
-    public async Task ContinueButtonEndsAutomaticStopForThisRecordingOnly()
-    {
-        Watcher.Start();
-        await Service.StartAsync();
-        Teams.InMeeting = true;
-        Wait(2);
-        Teams.InMeeting = false;
-        Wait(2);
-
-        Notifications.ClickContinue();
-        Assert.IsFalse(Watcher.IsStopPending);
-        Wait(40);
-        Assert.IsTrue(Service.IsRecording);
-
-        Teams.InMeeting = true;
-        Wait(2);
-        Teams.InMeeting = false;
-        Wait(40);
-        Assert.IsTrue(Service.IsRecording);
-        Assert.IsFalse(Watcher.IsStopPending);
-
-        await Service.StopAsync();
-        await Service.StartAsync();
-        Teams.InMeeting = true;
-        Wait(2);
-        Teams.InMeeting = false;
-        Wait(32);
-        Assert.IsFalse(Service.IsRecording);
-    }
-
-    [TestMethod]
-    public async Task ContinueRecordingEndsTheCountdown()
-    {
-        Watcher.Start();
-        await Service.StartAsync();
-        Teams.InMeeting = true;
-        Wait(2);
-        Teams.InMeeting = false;
-        Wait(2);
-
-        Watcher.ContinueRecording();
-        Wait(40);
-
-        Assert.IsTrue(Service.IsRecording);
-        Assert.IsFalse(Watcher.IsStopPending);
-    }
-
-    [TestMethod]
-    public async Task ManualStopDuringCountdownStopsOnce()
-    {
-        Watcher.Start();
-        await Service.StartAsync();
-        Teams.InMeeting = true;
-        Wait(2);
-        Teams.InMeeting = false;
-        Wait(10);
-
-        await Sidebar.StopCommand.ExecuteAsync(null);
-        Assert.IsFalse(Watcher.IsStopPending);
-        Wait(40);
-
-        Assert.AreEqual(1, Session.StopCalls);
-        Assert.ContainsSingle(Meetings.List());
     }
 
     [TestMethod]
@@ -259,7 +155,6 @@ public sealed class MeetingWatcherTests : MeetingWatcherTestBase
         Wait(600);
 
         Assert.IsTrue(Service.IsRecording);
-        Assert.IsFalse(Watcher.IsStopPending);
     }
 
     [TestMethod]
@@ -274,25 +169,6 @@ public sealed class MeetingWatcherTests : MeetingWatcherTestBase
         await Service.StartAsync();
         Wait(2);
         Teams.InMeeting = false;
-        Wait(40);
-
-        Assert.IsTrue(Service.IsRecording);
-        Assert.IsFalse(Watcher.IsStopPending);
-    }
-
-    [TestMethod]
-    public async Task SwitchingDetectionOffDuringCountdownEndsItWithoutStop()
-    {
-        Watcher.Start();
-        await Service.StartAsync();
-        Teams.InMeeting = true;
-        Wait(2);
-        Teams.InMeeting = false;
-        Wait(2);
-
-        Settings.MeetingDetection = false;
-        Wait(2);
-        Assert.IsFalse(Watcher.IsStopPending);
         Wait(40);
 
         Assert.IsTrue(Service.IsRecording);
