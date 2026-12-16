@@ -31,25 +31,18 @@ public sealed class TeamsMeeting : ITeamsMeeting
     /// <param name="withWindow">False: only whether a meeting runs, without reading the window.</param>
     public TeamsMeetingSnapshot? Read(bool withWindow)
     {
-        try
-        {
-            if (locator.Find() is not { } root)
-            {
-                return null;
-            }
-
-            var processes = ProcessTree.Of(root);
-            if (!hasActiveCaptureSession(processes))
-            {
-                return null;
-            }
-
-            return TeamsWindowReader.Read(withWindow ? ReadWindows(processes) : []);
-        }
-        catch (Exception)
+        if (locator.Find() is not { } root)
         {
             return null;
         }
+
+        var processes = ProcessTree.Of(root);
+        if (!hasActiveCaptureSession(processes))
+        {
+            return null;
+        }
+
+        return TeamsWindowReader.Read(withWindow ? ReadWindows(processes) : []);
     }
 
     /// <returns>The window trees, or none if reading fails or takes longer than the timeout; a read still running is waited for, not started again, and a late result is delivered by the next call.</returns>
