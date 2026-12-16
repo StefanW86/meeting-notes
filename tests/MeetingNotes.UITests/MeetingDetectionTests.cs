@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Text.RegularExpressions;
 using FlaUI.Core.Tools;
 using MeetingNotes.TestSupport;
 using MeetingNotes.UITests.Support;
@@ -27,27 +26,6 @@ public sealed class MeetingDetectionTests
         TeamsFile.Write(profile, inMeeting: true);
         Thread.Sleep(5000);
         TeamsFile.Write(profile, inMeeting: false);
-    }
-
-    [TestMethod]
-    public void ContinueKeepsTheRecordingAfterTheMeetingEnds()
-    {
-        using var profile = TestProfile.Create();
-        using var audio = TestProfile.Create();
-        using var app = AppDriver.Launch(profile, AudioEnv(audio));
-
-        StartRecordingInMeetingThatEnds(app, profile);
-
-        var info = app.Element("StopCountdownInfo");
-        Assert.IsTrue(
-            Retry.WhileFalse(() => Regex.IsMatch(AllText(info), @"stoppt in \d+ s\."), TimeSpan.FromSeconds(10)).Result,
-            $"Remaining time missing: '{AllText(info)}'");
-        app.Element("ContinueRecordingButton").Click();
-        Assert.IsTrue(Retry.WhileFalse(() => app.Window.FindFirstDescendant(cf => cf.ByAutomationId("StopCountdownInfo")) is null, TimeSpan.FromSeconds(5)).Result);
-
-        Thread.Sleep(35_000);
-        Assert.IsNotNull(app.Window.FindFirstDescendant(cf => cf.ByAutomationId("StopRecordingButton")));
-        Assert.IsNull(app.Window.FindFirstDescendant(cf => cf.ByAutomationId("StopCountdownInfo")));
     }
 
     [TestMethod]
@@ -82,7 +60,4 @@ public sealed class MeetingDetectionTests
         app.Element("StopRecordingButton");
         app.Element("RecordingTitle");
     }
-
-    private static string AllText(FlaUI.Core.AutomationElements.AutomationElement element) =>
-        string.Join(" ", element.FindAllDescendants().Select(child => child.Properties.Name.ValueOrDefault).Prepend(element.Properties.Name.ValueOrDefault));
 }

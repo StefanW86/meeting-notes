@@ -40,13 +40,15 @@ public sealed class ParticipantCollectorTests : MeetingWatcherTestBase
     public async Task NoSnapshotOrNoParticipantsLeavesTheListAsItIs()
     {
         await Service.StartAsync();
+        var meeting = Service.Current!.MeetingId;
         Probe(2, null, "Anna");
+        Probe(4, null);
 
+        // No snapshot means the meeting ended, which also stops the recording.
         Teams.Snapshot = null;
         Wait(2);
-        Probe(6, null);
 
-        CollectionAssert.AreEqual(new[] { "Anna" }, Participants.GetByMeeting(Service.Current!.MeetingId).ToArray());
+        CollectionAssert.AreEqual(new[] { "Anna" }, Participants.GetByMeeting(meeting).ToArray());
     }
 
     [TestMethod]
