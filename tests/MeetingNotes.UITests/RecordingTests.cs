@@ -215,6 +215,99 @@ public sealed class RecordingTests
         Assert.IsTrue(InsideWindow(app, "LiveTranscriptEmpty"));
     }
 
+    [TestMethod]
+    public void WideWindowShowsTheTranscriptBesideTheCards()
+    {
+        using var profile = TestProfile.Create();
+        using var audio = TestProfile.Create();
+        TestAudio.WriteWav(Path.Combine(audio.Folder, "me.wav"), (440, 20));
+        TestAudio.WriteWav(Path.Combine(audio.Folder, "others.wav"), (1000, 20));
+        using var app = AppDriver.Launch(profile, new Dictionary<string, string>
+        {
+            ["MEETINGNOTES_AUDIO_FILES"] = audio.Folder,
+            ["MEETINGNOTES_TARGET_PROCESS"] = Process.GetCurrentProcess().ProcessName,
+        });
+
+        app.Element("StartRecordingButton").Click();
+
+        Retry(() => app.Element("LiveTranscriptEmpty").BoundingRectangle.Left > app.Element("LevelOthers").BoundingRectangle.Right);
+        Assert.IsTrue(InsideWindow(app, "LiveTranscriptEmpty"));
+        app.Element("StopRecordingButton").Click();
+        app.Element("MeetingTitle");
+    }
+
+    [TestMethod]
+    public void MutingInTeamsPausesTheOwnTrackAndSaysSo()
+    {
+        using var profile = TestProfile.Create();
+        using var audio = TestProfile.Create();
+        TestAudio.WriteWav(Path.Combine(audio.Folder, "me.wav"), (440, 30));
+        TestAudio.WriteWav(Path.Combine(audio.Folder, "others.wav"), (0, 30));
+        TeamsFile.Write(profile, inMeeting: true, microphoneMuted: true);
+        using var app = AppDriver.Launch(profile, new Dictionary<string, string>
+        {
+            ["MEETINGNOTES_AUDIO_FILES"] = audio.Folder,
+            ["MEETINGNOTES_TARGET_PROCESS"] = Process.GetCurrentProcess().ProcessName,
+        });
+
+        app.Element("StartRecordingButton").Click();
+
+        // In sight without scrolling, also in a narrow window beside Teams.
+        Assert.IsTrue(InsideWindow(app, "MicrophoneMutedInfoBar"), "The muted note lies outside the window.");
+        Thread.Sleep(1000);
+        Assert.AreEqual(0, app.Element("LevelMe").AsProgressBar().Value);
+
+        TeamsFile.Write(profile, inMeeting: true, microphoneMuted: false);
+
+        Assert.IsTrue(FlaUI.Core.Tools.Retry.WhileFalse(() => app.Element("LevelMe").AsProgressBar().Value > 0, TimeSpan.FromSeconds(10)).Success, "The own track stays silent.");
+        Retry(() => app.Window.FindFirstDescendant(cf => cf.ByAutomationId("MicrophoneMutedInfoBar")) is null);
+        app.Element("StopRecordingButton").Click();
+        app.Element("MeetingTitle");
+    }
+
+    [TestMethod]
+    [DataRow(1360)]
+    [DataRow(900)]
+    public void LiveTranscriptFollowsTheNewestLine(int windowWidth)
+    {
+        using var profile = TestProfile.Create();
+        profile.StoreStubKey();
+        using var audio = TestProfile.Create();
+        using var stub = new OpenAiStub();
+        var speech = Path.Combine(AppContext.BaseDirectory, "Assets", "sprache-de.wav");
+        // Many short lines as in a meeting; the pause after each speech closes its last section while the recording runs.
+        TestAudio.WriteRepeated(speech, Path.Combine(audio.Folder, "me.wav"), 4, 2);
+        TestAudio.WriteRepeated(speech, Path.Combine(audio.Folder, "others.wav"), 4, 2);
+        for (var number = 1; number <= 20; number++)
+        {
+            stub.Enqueue(Transcriptions, 200, JsonSerializer.Serialize(new { text = $"Satz {number}: Wir besprechen die nächsten Schritte." }));
+        }
+
+        using var app = AppDriver.Launch(profile, new Dictionary<string, string>
+        {
+            ["MEETINGNOTES_AUDIO_FILES"] = audio.Folder,
+            ["MEETINGNOTES_TARGET_PROCESS"] = Process.GetCurrentProcess().ProcessName,
+            ["MEETINGNOTES_OPENAI_BASEURL"] = stub.BaseUrl,
+        });
+
+        app.Element("StartRecordingButton").Click();
+        app.Window.Patterns.Transform.Pattern.Resize(windowWidth, 860);
+
+        // Lines far above the visible part are not realized, so the stub tells when the transcript has overflowed.
+        Assert.IsTrue(
+            FlaUI.Core.Tools.Retry.WhileFalse(() => stub.Requests.Count(request => request.Path == Transcriptions) >= 12, TimeSpan.FromSeconds(60)).Success,
+            $"Too few sections were transcribed: {stub.Requests.Count(request => request.Path == Transcriptions)}.");
+        var live = app.Element("LiveTranscript");
+        // Also in a narrow window beside Teams, the newest lines are in sight without scrolling the page.
+        Assert.IsTrue(app.Window.BoundingRectangle.Contains(live.BoundingRectangle), "The live transcript lies outside the window.");
+        var scroll = live.Patterns.Scroll.Pattern;
+        Assert.IsTrue(
+            FlaUI.Core.Tools.Retry.WhileFalse(() => scroll.VerticalScrollPercent.Value >= 99, TimeSpan.FromSeconds(5)).Success,
+            $"The live transcript stays at {scroll.VerticalScrollPercent.Value:0} % instead of the end.");
+        app.Element("StopRecordingButton").Click();
+        app.Element("MeetingTitle");
+    }
+
     // Scrolling into view is animated, so the place is only right a moment later.
     private static bool InsideWindow(AppDriver app, string automationId) => FlaUI.Core.Tools.Retry.WhileFalse(
         () => app.Window.BoundingRectangle.Contains(app.Element(automationId).BoundingRectangle), TimeSpan.FromSeconds(5)).Success;

@@ -115,12 +115,31 @@ public sealed class RecordingService(
         finally
         {
             _session = null;
+            MicrophoneMuted = false;
             Current = null;
             ActiveMeetingId = null;
             RecordingStopped?.Invoke(this, id);
         }
 
         return meetings.Get(id)!;
+    }
+
+    /// <summary>Raised when <see cref="MicrophoneMuted"/> changes.</summary>
+    public event EventHandler? MicrophoneMutedChanged;
+
+    /// <summary>Whether the own microphone is muted in Teams, so the own track records silence; false again at every start.</summary>
+    public bool MicrophoneMuted { get; private set; }
+
+    public void SetMicrophoneMuted(bool muted)
+    {
+        if (_session is not { } session || muted == MicrophoneMuted)
+        {
+            return;
+        }
+
+        session.SetMicrophoneMuted(muted);
+        MicrophoneMuted = muted;
+        MicrophoneMutedChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <returns>False, and the old title stays, when the new one is blank.</returns>

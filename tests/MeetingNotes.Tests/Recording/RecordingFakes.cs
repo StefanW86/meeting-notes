@@ -11,6 +11,10 @@ internal sealed class FakeSession : IRecordingSession
 
     public bool UsedFallbackMicrophone { get; set; }
 
+    public bool MicrophoneMuted { get; private set; }
+
+    public void SetMicrophoneMuted(bool muted) => MicrophoneMuted = muted;
+
     public event EventHandler<TrackLevels>? Levels;
 
     public event EventHandler<Track>? TrackFailed;

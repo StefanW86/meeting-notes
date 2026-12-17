@@ -74,7 +74,7 @@ public sealed class MeetingWatcher
                 RaiseSnapshotRead(snapshot);
             }
 
-            _dispatcher.Post(() => Apply(snapshot is not null));
+            _dispatcher.Post(() => Apply(snapshot));
         }
         catch (Exception)
         {
@@ -98,8 +98,9 @@ public sealed class MeetingWatcher
         }
     }
 
-    private void Apply(bool inMeeting)
+    private void Apply(TeamsMeetingSnapshot? snapshot)
     {
+        var inMeeting = snapshot is not null;
         var began = inMeeting && !_inMeeting;
         var ended = !inMeeting && _inMeeting;
         _inMeeting = inMeeting;
@@ -126,6 +127,11 @@ public sealed class MeetingWatcher
         if (inMeeting)
         {
             _meetingSeenWhileRecording = true;
+            // Unknown (the meeting controls could not be read) keeps the last state.
+            if (snapshot!.MicrophoneMuted is { } muted)
+            {
+                _recording.SetMicrophoneMuted(muted);
+            }
         }
         else if (_meetingSeenWhileRecording)
         {

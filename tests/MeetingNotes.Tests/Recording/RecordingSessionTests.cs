@@ -40,8 +40,27 @@ public sealed class RecordingSessionTests
         Assert.AreEqual(existing, Assert.ContainsSingle(Directory.GetFiles(profile.Folder)));
     }
 
+    [TestMethod]
+    public async Task MutedMicrophoneIsRecordedAsSilenceWhileTheOtherTrackKeepsItsSound()
+    {
+        using var profile = TestProfile.Create();
+        var me = new StubSource();
+        var others = new StubSource();
+        var session = RecordingSession.Start(Process.GetCurrentProcess(), profile.Folder, me, others, usedFallbackMicrophone: false);
+
+        session.SetMicrophoneMuted(true);
+        me.Deliver(TestAudio.Pcm(440, 0.5));
+        others.Deliver(TestAudio.Pcm(440, 0.5));
+        await session.StopAsync();
+
+        Assert.AreEqual(0, TestAudio.Peak(Path.Combine(profile.Folder, "me.wav")));
+        Assert.IsGreaterThan(0.1, TestAudio.Peak(Path.Combine(profile.Folder, "others.wav")));
+    }
+
     private sealed class StubSource : IAudioSource
     {
+        private PcmHandler? onData;
+
         public bool FailOnStart { get; init; }
 
         public bool Disposed { get; private set; }
@@ -52,7 +71,11 @@ public sealed class RecordingSessionTests
             {
                 throw new InvalidOperationException("device lost");
             }
+
+            this.onData = onData;
         }
+
+        public void Deliver(byte[] pcm) => onData!(pcm, null);
 
         public void Dispose() => Disposed = true;
     }

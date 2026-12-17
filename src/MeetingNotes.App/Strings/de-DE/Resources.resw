@@ -84,6 +84,9 @@
   <data name="OthersTrackFailedInfoBar.Message" xml:space="preserve">
     <value>Microsoft Teams wurde beendet. Die Aufnahme läuft mit dem Mikrofon weiter.</value>
   </data>
+  <data name="MicrophoneMutedInfoBar.Message" xml:space="preserve">
+    <value>Du bist in Teams stummgeschaltet. Dein Mikrofon wird so lange nicht aufgenommen.</value>
+  </data>
   <data name="MeTrackFailedInfoBar.Message" xml:space="preserve">
     <value>Das Mikrofon ist nicht mehr verfügbar. Die Aufnahme läuft mit dem Teams-Ton weiter.</value>
   </data>

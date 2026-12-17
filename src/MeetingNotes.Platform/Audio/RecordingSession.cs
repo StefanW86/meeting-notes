@@ -99,6 +99,8 @@ internal sealed class RecordingSession : IRecordingSession
         return writer;
     }
 
+    public void SetMicrophoneMuted(bool muted) => me.Muted = muted;
+
     public async Task<TimeSpan> StopAsync()
     {
         await levelTimer.DisposeAsync();
@@ -154,12 +156,21 @@ internal sealed class RecordingSession : IRecordingSession
 
         public IAudioSource Source => source;
 
+        /// <summary>Silence is written instead of the source's data, on the same timeline.</summary>
+        public bool Muted { get; set; }
+
         public void Write(ReadOnlySpan<byte> pcm, long? capturedAt)
         {
             lock (gate)
             {
                 if (failed || closed)
                 {
+                    return;
+                }
+
+                if (Muted)
+                {
+                    writer.Write(new byte[pcm.Length], capturedAt);
                     return;
                 }
 

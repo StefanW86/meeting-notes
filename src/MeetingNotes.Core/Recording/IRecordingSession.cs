@@ -15,6 +15,9 @@ public interface IRecordingSession
     /// <summary>A source stopped delivering; its track is filled with silence until the recording stops. Raised once per track.</summary>
     event EventHandler<Track>? TrackFailed;
 
+    /// <summary>While muted, the own track is recorded as silence.</summary>
+    void SetMicrophoneMuted(bool muted);
+
     /// <returns>The duration of the recording.</returns>
     Task<TimeSpan> StopAsync();
 }

@@ -56,6 +56,19 @@ public sealed class RecordingViewModelTests : MeetingWatcherTestBase
     }
 
     [TestMethod]
+    public async Task MutingInTeamsIsShownUntilTheNextRecording()
+    {
+        await Service.StartAsync();
+
+        Service.SetMicrophoneMuted(true);
+        Assert.IsTrue(viewModel.MicrophoneMuted);
+
+        await Service.StopAsync();
+        await Service.StartAsync();
+        Assert.IsFalse(viewModel.MicrophoneMuted);
+    }
+
+    [TestMethod]
     public async Task ViewCreatedAfterStartShowsTheRunningRecording()
     {
         await Service.StartAsync();

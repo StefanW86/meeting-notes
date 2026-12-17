@@ -106,4 +106,38 @@ public sealed class TeamsWindowReaderTests
             snapshot.Participants.ToArray());
         Assert.AreEqual("Giandomenico Cammarota", snapshot.ActiveSpeaker);
     }
+
+    [TestMethod]
+    public void ReadsParticipantsOnlyFromTheMeetingWindowWhenTheMainWindowShowsAChat()
+    {
+        var main = Window(Node("Pane", "Chat", Node("List", "Personen", Item("Chat Kollegin"), Item("Chat Kollege, Verfügbar"))));
+        var meeting = Window(Node("Button", "Stummschalten (Strg+Umschalt+M)"), Roster(Item("Anna Beispiel, spricht"), Item("Ben Test")));
+
+        var snapshot = TeamsWindowReader.Read([main, meeting]);
+
+        CollectionAssert.AreEqual(new[] { "Anna Beispiel", "Ben Test" }, snapshot.Participants.ToArray());
+        Assert.AreEqual("Anna Beispiel", snapshot.ActiveSpeaker);
+    }
+
+    [TestMethod]
+    [DataRow("Stummschaltung aufheben (Strg+Umschalt+M)", true)]
+    [DataRow("Unmute (Ctrl+Shift+M)", true)]
+    [DataRow("Stummschalten (Strg+Umschalt+M)", false)]
+    [DataRow("Mute (Ctrl+Shift+M)", false)]
+    public void ReadsWhetherTheOwnMicrophoneIsMutedFromItsButton(string button, bool muted)
+    {
+        var meeting = Window(Node("Button", button), Roster(Item("Ben Test, Stummschaltung aufgehoben"), Node("Button", "Alle stummschalten")));
+
+        var snapshot = TeamsWindowReader.Read([meeting]);
+
+        Assert.AreEqual(muted, snapshot.MicrophoneMuted);
+    }
+
+    [TestMethod]
+    public void MicrophoneStateIsUnknownWithoutTheMeetingControls()
+    {
+        var snapshot = TeamsWindowReader.Read([Window(Roster(Item("Ben Test, stummgeschaltet")))]);
+
+        Assert.IsNull(snapshot.MicrophoneMuted);
+    }
 }

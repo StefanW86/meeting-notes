@@ -62,6 +62,10 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
     [ObservableProperty]
     public partial bool OthersTrackFailed { get; private set; }
 
+    /// <summary>The own microphone is muted in Teams, so the own track records silence.</summary>
+    [ObservableProperty]
+    public partial bool MicrophoneMuted { get; private set; }
+
     /// <summary>The participants of the running recording; null before the first recording.</summary>
     [ObservableProperty]
     public partial ParticipantsViewModel? Participants { get; private set; }
@@ -116,6 +120,7 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
             MeTrackFailed |= track == Track.Me;
             OthersTrackFailed |= track == Track.Others;
         });
+        service.MicrophoneMutedChanged += (_, _) => dispatcher.Post(() => MicrophoneMuted = service.MicrophoneMuted);
         live.Changed += (_, _) => dispatcher.Post(RefreshTranscript);
         collector.Changed += (_, _) => dispatcher.Post(() => Participants?.Refresh());
     }
@@ -163,6 +168,7 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
         LevelOthers = 0;
         MeTrackFailed = false;
         OthersTrackFailed = false;
+        MicrophoneMuted = _service.MicrophoneMuted;
         Participants = new ParticipantsViewModel(info.MeetingId, _participants, _persons, _strings);
         RefreshTranscript();
     }

@@ -13,7 +13,7 @@ public sealed class FileTeamsMeeting(string path) : ITeamsMeeting
         try
         {
             var state = JsonSerializer.Deserialize<State>(File.ReadAllText(path), Options);
-            return state is { InMeeting: true } ? new TeamsMeetingSnapshot(state.Participants ?? [], state.ActiveSpeaker) : null;
+            return state is { InMeeting: true } ? new TeamsMeetingSnapshot(state.Participants ?? [], state.ActiveSpeaker, state.MicrophoneMuted) : null;
         }
         catch (Exception)
         {
@@ -21,5 +21,5 @@ public sealed class FileTeamsMeeting(string path) : ITeamsMeeting
         }
     }
 
-    private sealed record State(bool InMeeting, IReadOnlyList<string>? Participants, string? ActiveSpeaker);
+    private sealed record State(bool InMeeting, IReadOnlyList<string>? Participants, string? ActiveSpeaker, bool? MicrophoneMuted);
 }
