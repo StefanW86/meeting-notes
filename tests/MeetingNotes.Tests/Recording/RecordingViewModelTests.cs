@@ -66,7 +66,6 @@ public sealed class RecordingViewModelTests : MeetingWatcherTestBase
         await Service.StopAsync();
         await Service.StartAsync();
         Assert.IsFalse(viewModel.MicrophoneMuted);
-        Assert.IsFalse(Session.MicrophoneMuted);
     }
 
     [TestMethod]

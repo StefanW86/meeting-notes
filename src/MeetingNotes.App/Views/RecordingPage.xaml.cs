@@ -30,6 +30,9 @@ public sealed partial class RecordingPage : Page
         {
             if (_atEnd)
             {
+                // The scroller learns the new height of its content only in its own layout pass; without it, it would
+                // scroll to the old end, and the view-changed handler would then take that for the user scrolling up.
+                LiveScroller.UpdateLayout();
                 LiveScroller.ChangeView(null, LiveScroller.ScrollableHeight, null, disableAnimation: true);
             }
         };

@@ -120,6 +120,7 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
             MeTrackFailed |= track == Track.Me;
             OthersTrackFailed |= track == Track.Others;
         });
+        service.MicrophoneMutedChanged += (_, _) => dispatcher.Post(() => MicrophoneMuted = service.MicrophoneMuted);
         live.Changed += (_, _) => dispatcher.Post(RefreshTranscript);
         collector.Changed += (_, _) => dispatcher.Post(() => Participants?.Refresh());
     }
@@ -167,6 +168,7 @@ public sealed partial class RecordingViewModel : EditableTitleViewModel
         LevelOthers = 0;
         MeTrackFailed = false;
         OthersTrackFailed = false;
+        MicrophoneMuted = _service.MicrophoneMuted;
         Participants = new ParticipantsViewModel(info.MeetingId, _participants, _persons, _strings);
         RefreshTranscript();
     }
