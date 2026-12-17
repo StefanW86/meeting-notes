@@ -231,7 +231,8 @@ public sealed class RecordingTests
 
         app.Element("StartRecordingButton").Click();
 
-        app.Element("MicrophoneMutedInfoBar");
+        // In sight without scrolling, also in a narrow window beside Teams.
+        Assert.IsTrue(InsideWindow(app, "MicrophoneMutedInfoBar"), "The muted note lies outside the window.");
         Thread.Sleep(1000);
         Assert.AreEqual(0, app.Element("LevelMe").AsProgressBar().Value);
 
