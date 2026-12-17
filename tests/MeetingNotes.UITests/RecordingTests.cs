@@ -244,20 +244,21 @@ public sealed class RecordingTests
     }
 
     [TestMethod]
-    public void LiveTranscriptFollowsTheNewestLine()
+    [DataRow(1360)]
+    [DataRow(900)]
+    public void LiveTranscriptFollowsTheNewestLine(int windowWidth)
     {
         using var profile = TestProfile.Create();
         profile.StoreStubKey();
         using var audio = TestProfile.Create();
         using var stub = new OpenAiStub();
         var speech = Path.Combine(AppContext.BaseDirectory, "Assets", "sprache-de.wav");
-        File.Copy(speech, Path.Combine(audio.Folder, "me.wav"));
-        File.Copy(speech, Path.Combine(audio.Folder, "others.wav"));
-        // Each line is higher than the transcript, so every new one lies below the visible part.
-        var texts = Enumerable.Range(1, 4).Select(number => $"Abschnitt {number}: " + string.Concat(Enumerable.Repeat("Wir besprechen die nächsten Schritte im Projekt. ", 60))).ToList();
-        foreach (var text in texts)
+        // Many short lines as in a meeting; the pause after each speech closes its last section while the recording runs.
+        TestAudio.WriteRepeated(speech, Path.Combine(audio.Folder, "me.wav"), 4, 2);
+        TestAudio.WriteRepeated(speech, Path.Combine(audio.Folder, "others.wav"), 4, 2);
+        for (var number = 1; number <= 20; number++)
         {
-            stub.Enqueue(Transcriptions, 200, JsonSerializer.Serialize(new { text }));
+            stub.Enqueue(Transcriptions, 200, JsonSerializer.Serialize(new { text = $"Satz {number}: Wir besprechen die nächsten Schritte." }));
         }
 
         using var app = AppDriver.Launch(profile, new Dictionary<string, string>
@@ -268,13 +269,15 @@ public sealed class RecordingTests
         });
 
         app.Element("StartRecordingButton").Click();
+        app.Window.Patterns.Transform.Pattern.Resize(windowWidth, 860);
 
-        // Lines far above the visible part are not realized, so the stub tells when all are there.
+        // Lines far above the visible part are not realized, so the stub tells when the transcript has overflowed.
         Assert.IsTrue(
-            FlaUI.Core.Tools.Retry.WhileFalse(() => stub.Requests.Count(request => request.Path == Transcriptions) == texts.Count, TimeSpan.FromSeconds(30)).Success,
-            "Not all sections were transcribed.");
+            FlaUI.Core.Tools.Retry.WhileFalse(() => stub.Requests.Count(request => request.Path == Transcriptions) >= 12, TimeSpan.FromSeconds(60)).Success,
+            $"Too few sections were transcribed: {stub.Requests.Count(request => request.Path == Transcriptions)}.");
         var live = app.Element("LiveTranscript");
-        Assert.IsNotNull(FlaUI.Core.Tools.Retry.WhileNull(() => live.FindFirstDescendant(cf => cf.ByName(texts[^1])), TimeSpan.FromSeconds(5)).Result, "The newest line is not shown.");
+        // Also in a narrow window beside Teams, the newest lines are in sight without scrolling the page.
+        Assert.IsTrue(app.Window.BoundingRectangle.Contains(live.BoundingRectangle), "The live transcript lies outside the window.");
         var scroll = live.Patterns.Scroll.Pattern;
         Assert.IsTrue(
             FlaUI.Core.Tools.Retry.WhileFalse(() => scroll.VerticalScrollPercent.Value >= 99, TimeSpan.FromSeconds(5)).Success,

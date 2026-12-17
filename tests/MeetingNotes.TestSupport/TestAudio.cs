@@ -32,6 +32,25 @@ public static class TestAudio
         }
     }
 
+    /// <summary>Writes a WAV in the same format the given number of times, each followed by the pause.</summary>
+    public static void WriteRepeated(string source, string path, int times, double pauseSeconds)
+    {
+        byte[] pcm;
+        using (var reader = new WaveFileReader(source))
+        {
+            pcm = new byte[reader.Length];
+            reader.ReadExactly(pcm);
+        }
+
+        var pause = new byte[(int)Math.Round(pauseSeconds * SampleRate) * 2];
+        using var writer = new WaveFileWriter(path, new WaveFormat(SampleRate, 16, 1));
+        for (var i = 0; i < times; i++)
+        {
+            writer.Write(pcm);
+            writer.Write(pause);
+        }
+    }
+
     /// <summary>Writes the first seconds of a WAV in the same format after leading silence; past its end, silence.</summary>
     public static void WriteFrom(string source, string path, double seconds, double leadingSilenceSeconds = 0)
     {
