@@ -1,11 +1,34 @@
 using MeetingNotes.Core.Navigation;
 using MeetingNotes.Core.Recording;
+using MeetingNotes.Core.Teams;
 
 namespace MeetingNotes.Tests.Teams;
 
 [TestClass]
 public sealed class MeetingWatcherTests : MeetingWatcherTestBase
 {
+    [TestMethod]
+    public async Task MutingInTeamsMutesTheOwnTrackUntilTeamsShowsItUnmuted()
+    {
+        Teams.InMeeting = true;
+        Watcher.Start();
+        await Service.StartAsync();
+
+        Teams.Snapshot = new TeamsMeetingSnapshot([], null, MicrophoneMuted: true);
+        Wait(2);
+        Assert.IsTrue(Session.MicrophoneMuted);
+        Assert.IsTrue(Service.MicrophoneMuted);
+
+        Teams.Snapshot = new TeamsMeetingSnapshot([], null, MicrophoneMuted: null);
+        Wait(2);
+        Assert.IsTrue(Session.MicrophoneMuted, "A read without the meeting controls changed the state.");
+
+        Teams.Snapshot = new TeamsMeetingSnapshot([], null, MicrophoneMuted: false);
+        Wait(2);
+        Assert.IsFalse(Session.MicrophoneMuted);
+        Assert.IsFalse(Service.MicrophoneMuted);
+    }
+
     [TestMethod]
     public void BeginningMeetingIsAnnouncedOnce()
     {

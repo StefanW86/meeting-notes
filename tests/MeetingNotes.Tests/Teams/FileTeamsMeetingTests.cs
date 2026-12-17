@@ -27,6 +27,18 @@ public sealed class FileTeamsMeetingTests
     }
 
     [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    [DataRow(null)]
+    public void FileGivesWhetherTheMicrophoneIsMuted(bool? muted)
+    {
+        using var profile = TestProfile.Create();
+        TeamsFile.Write(profile, inMeeting: true, microphoneMuted: muted);
+
+        Assert.AreEqual(muted, new FileTeamsMeeting(TeamsFile.PathOf(profile)).Read(true)!.MicrophoneMuted);
+    }
+
+    [TestMethod]
     public void ValidFileGivesParticipantsAndSpeaker()
     {
         using var profile = TestProfile.Create();

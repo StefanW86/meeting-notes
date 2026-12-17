@@ -123,6 +123,13 @@ public sealed class RecordingService(
         return meetings.Get(id)!;
     }
 
+    /// <summary>Whether the own microphone is muted in Teams, so the own track records silence.</summary>
+    public bool MicrophoneMuted { get; private set; }
+
+    public void SetMicrophoneMuted(bool muted)
+    {
+    }
+
     /// <returns>False, and the old title stays, when the new one is blank.</returns>
     public bool SetTitle(string title) =>
         Current is { } current && meetings.SetTitle(current.MeetingId, title);

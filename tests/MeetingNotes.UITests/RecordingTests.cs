@@ -215,6 +215,74 @@ public sealed class RecordingTests
         Assert.IsTrue(InsideWindow(app, "LiveTranscriptEmpty"));
     }
 
+    [TestMethod]
+    public void MutingInTeamsPausesTheOwnTrackAndSaysSo()
+    {
+        using var profile = TestProfile.Create();
+        using var audio = TestProfile.Create();
+        TestAudio.WriteWav(Path.Combine(audio.Folder, "me.wav"), (440, 30));
+        TestAudio.WriteWav(Path.Combine(audio.Folder, "others.wav"), (0, 30));
+        TeamsFile.Write(profile, inMeeting: true, microphoneMuted: true);
+        using var app = AppDriver.Launch(profile, new Dictionary<string, string>
+        {
+            ["MEETINGNOTES_AUDIO_FILES"] = audio.Folder,
+            ["MEETINGNOTES_TARGET_PROCESS"] = Process.GetCurrentProcess().ProcessName,
+        });
+
+        app.Element("StartRecordingButton").Click();
+
+        app.Element("MicrophoneMutedInfoBar");
+        Thread.Sleep(1000);
+        Assert.AreEqual(0, app.Element("LevelMe").AsProgressBar().Value);
+
+        TeamsFile.Write(profile, inMeeting: true, microphoneMuted: false);
+
+        Assert.IsTrue(FlaUI.Core.Tools.Retry.WhileFalse(() => app.Element("LevelMe").AsProgressBar().Value > 0, TimeSpan.FromSeconds(10)).Success, "The own track stays silent.");
+        Retry(() => app.Window.FindFirstDescendant(cf => cf.ByAutomationId("MicrophoneMutedInfoBar")) is null);
+        app.Element("StopRecordingButton").Click();
+        app.Element("MeetingTitle");
+    }
+
+    [TestMethod]
+    public void LiveTranscriptFollowsTheNewestLine()
+    {
+        using var profile = TestProfile.Create();
+        profile.StoreStubKey();
+        using var audio = TestProfile.Create();
+        using var stub = new OpenAiStub();
+        var speech = Path.Combine(AppContext.BaseDirectory, "Assets", "sprache-de.wav");
+        File.Copy(speech, Path.Combine(audio.Folder, "me.wav"));
+        File.Copy(speech, Path.Combine(audio.Folder, "others.wav"));
+        // Each line is higher than the transcript, so every new one lies below the visible part.
+        var texts = Enumerable.Range(1, 4).Select(number => $"Abschnitt {number}: " + string.Concat(Enumerable.Repeat("Wir besprechen die nächsten Schritte im Projekt. ", 60))).ToList();
+        foreach (var text in texts)
+        {
+            stub.Enqueue(Transcriptions, 200, JsonSerializer.Serialize(new { text }));
+        }
+
+        using var app = AppDriver.Launch(profile, new Dictionary<string, string>
+        {
+            ["MEETINGNOTES_AUDIO_FILES"] = audio.Folder,
+            ["MEETINGNOTES_TARGET_PROCESS"] = Process.GetCurrentProcess().ProcessName,
+            ["MEETINGNOTES_OPENAI_BASEURL"] = stub.BaseUrl,
+        });
+
+        app.Element("StartRecordingButton").Click();
+
+        // Lines far above the visible part are not realized, so the stub tells when all are there.
+        Assert.IsTrue(
+            FlaUI.Core.Tools.Retry.WhileFalse(() => stub.Requests.Count(request => request.Path == Transcriptions) == texts.Count, TimeSpan.FromSeconds(30)).Success,
+            "Not all sections were transcribed.");
+        var live = app.Element("LiveTranscript");
+        Assert.IsNotNull(FlaUI.Core.Tools.Retry.WhileNull(() => live.FindFirstDescendant(cf => cf.ByName(texts[^1])), TimeSpan.FromSeconds(5)).Result, "The newest line is not shown.");
+        var scroll = live.Patterns.Scroll.Pattern;
+        Assert.IsTrue(
+            FlaUI.Core.Tools.Retry.WhileFalse(() => scroll.VerticalScrollPercent.Value >= 99, TimeSpan.FromSeconds(5)).Success,
+            $"The live transcript stays at {scroll.VerticalScrollPercent.Value:0} % instead of the end.");
+        app.Element("StopRecordingButton").Click();
+        app.Element("MeetingTitle");
+    }
+
     // Scrolling into view is animated, so the place is only right a moment later.
     private static bool InsideWindow(AppDriver app, string automationId) => FlaUI.Core.Tools.Retry.WhileFalse(
         () => app.Window.BoundingRectangle.Contains(app.Element(automationId).BoundingRectangle), TimeSpan.FromSeconds(5)).Success;

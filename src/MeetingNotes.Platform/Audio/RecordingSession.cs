@@ -99,6 +99,10 @@ internal sealed class RecordingSession : IRecordingSession
         return writer;
     }
 
+    public void SetMicrophoneMuted(bool muted)
+    {
+    }
+
     public async Task<TimeSpan> StopAsync()
     {
         await levelTimer.DisposeAsync();
