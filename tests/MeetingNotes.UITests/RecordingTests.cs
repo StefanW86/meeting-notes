@@ -216,6 +216,27 @@ public sealed class RecordingTests
     }
 
     [TestMethod]
+    public void WideWindowShowsTheTranscriptBesideTheCards()
+    {
+        using var profile = TestProfile.Create();
+        using var audio = TestProfile.Create();
+        TestAudio.WriteWav(Path.Combine(audio.Folder, "me.wav"), (440, 20));
+        TestAudio.WriteWav(Path.Combine(audio.Folder, "others.wav"), (1000, 20));
+        using var app = AppDriver.Launch(profile, new Dictionary<string, string>
+        {
+            ["MEETINGNOTES_AUDIO_FILES"] = audio.Folder,
+            ["MEETINGNOTES_TARGET_PROCESS"] = Process.GetCurrentProcess().ProcessName,
+        });
+
+        app.Element("StartRecordingButton").Click();
+
+        Retry(() => app.Element("LiveTranscriptEmpty").BoundingRectangle.Left > app.Element("LevelOthers").BoundingRectangle.Right);
+        Assert.IsTrue(InsideWindow(app, "LiveTranscriptEmpty"));
+        app.Element("StopRecordingButton").Click();
+        app.Element("MeetingTitle");
+    }
+
+    [TestMethod]
     public void MutingInTeamsPausesTheOwnTrackAndSaysSo()
     {
         using var profile = TestProfile.Create();
