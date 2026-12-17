@@ -61,6 +61,14 @@
             Style="{StaticResource CaptionTextBlockStyle}"
             Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
       </StackPanel>
+      <!-- Under the title, so it is in sight in every layout without scrolling. -->
+      <InfoBar
+          x:Uid="MicrophoneMutedInfoBar"
+          Margin="0,12,0,0"
+          Severity="Informational"
+          IsClosable="False"
+          IsOpen="{x:Bind ViewModel.MicrophoneMuted, Mode=OneWay}"
+          AutomationProperties.AutomationId="MicrophoneMutedInfoBar" />
     </StackPanel>
 
     <ScrollViewer x:Name="CardsScroller" Grid.Row="2" VerticalScrollBarVisibility="Disabled">
@@ -174,12 +182,6 @@
           <controls:ParticipantsView ViewModel="{x:Bind ViewModel.Participants, Mode=OneWay}" />
         </Border>
 
-        <InfoBar
-            x:Uid="MicrophoneMutedInfoBar"
-            Severity="Informational"
-            IsClosable="False"
-            IsOpen="{x:Bind ViewModel.MicrophoneMuted, Mode=OneWay}"
-            AutomationProperties.AutomationId="MicrophoneMutedInfoBar" />
         <InfoBar
             x:Uid="OthersTrackFailedInfoBar"
             Severity="Warning"
